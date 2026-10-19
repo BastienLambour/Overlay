@@ -7,7 +7,7 @@
        'pied' : le personnage EN PIED, sur le squelette du bouffon de Patagrain (src/squelette.js : mêmes articulations .bf-…,
        mêmes gestes). Un filtre qui ne se découpe pas en morceaux (écusson) dessine le pied en aplat.
    Venus des overlays de la famille : Néon (Mordethrhedan), Sticker (Ambries), Écusson (John Von Gurt),
-   Vitrail (les facettes de cristal), Aplat (le dessin de base), Conte (le bouffon de Patagrain : aplats sans contour).
+   Vitrail (les facettes de cristal), Aplat (le style du bouffon de Patagrain : aplats sans contour ; « conte » = son ancien nom).
    ===================================================================== */
 const Filtres = (() => {
   const T = Apparence.teinte;
@@ -21,8 +21,9 @@ const Filtres = (() => {
 
   const FILTRES = {
     aplat: {
-      nom: 'Aplat', texte: 'Des aplats de couleur simples, avec un contour doux.',
-      rendu: (f, o) => svg(o, Apparence.calques(f, o).map(c => `<path ${attr(c, c.fond, c.trait, c.epaisseur)}/>`).join('')),
+      nom: 'Aplat', texte: 'Le style du bouffon de Patagrain : des aplats de couleur francs, SANS contour ; seuls les traits du visage (sourcils, nez, bouche, lunettes) sont dessinés au trait fin.',
+      // les formes pleines : la couleur seule ; les traits (calques sans fond) : leur couleur, un peu plus fins
+      rendu: (f, o) => svg(o, Apparence.calques(f, o).map(c => `<path ${c.fond ? `d="${c.d}" fill="${c.fond}"` : attr(c, null, c.trait, Math.max(2, c.epaisseur * .9))}/>`).join('')),
     },
     neon: {
       nom: 'Néon', texte: 'Le personnage en traits de néon sur le noir, comme une enseigne : chaque partie garde sa couleur, en lumière.',
@@ -80,12 +81,11 @@ const Filtres = (() => {
           <g filter="url(#${id}h)">${L.filter(c => c.id === 'epaules').map(c => `<path d="${c.d}" fill="none" stroke="${accent}" stroke-width="2.4"/>`).join('')}</g>`);
       },
     },
-    conte: {
-      nom: 'Conte', texte: 'Le style du bouffon de Patagrain : des aplats de couleur francs, SANS contour ; seuls les traits du visage (sourcils, nez, bouche, lunettes) sont dessinés au trait fin.',
-      // Les formes pleines : la couleur seule (aucun contour) ; les traits (calques sans fond) : leur couleur, un peu plus fins
-      rendu: (f, o) => svg(o, Apparence.calques(f, o).map(c => `<path ${c.fond ? `d="${c.d}" fill="${c.fond}"` : attr(c, null, c.trait, Math.max(2, c.epaisseur * .9))}/>`).join('')),
-    },
+
   };
+
+  // Les anciens noms (adresses et réglages déjà écrits) : conte = aplat (le style du bouffon, devenu l'aplat)
+  const ALIAS = { conte: 'aplat' };
 
   // ---------- En pied : le squelette de Patagrain, habillé des traits (src/squelette.js) ; chaque morceau dessiné par le filtre ----------
   // Un filtre qui ne se découpe pas en morceaux (l'écusson) dessine le pied en aplat.
@@ -96,10 +96,10 @@ const Filtres = (() => {
 
   return {
     liste: Object.entries(FILTRES).map(([id, f]) => ({ id, nom: f.nom, texte: f.texte })),
-    existe: id => !!FILTRES[id],
-    rendu: (id, fiche, o = {}) => o.cadrage === 'pied' && !o.partie ? pied(id, fiche, o)
+    existe: id => !!FILTRES[ALIAS[id] || id],
+    rendu: (id0, fiche, o = {}) => { const id = ALIAS[id0] || id0; return  o.cadrage === 'pied' && !o.partie ? pied(id, fiche, o)
       // mi-corps : le personnage du squelette, cadré de la tête à la taille (silhouette élancée, comme les anciens héros de Patagrain)
       : o.cadrage === 'mi-corps' ? pied(id, fiche, { ...o, cadrage: 'pied' }).replace('viewBox="0 -110 400 920"', 'viewBox="50 80 300 440"')
-      : (FILTRES[id] || FILTRES.aplat).rendu(fiche, o),
+      : (FILTRES[id] || FILTRES.aplat).rendu(fiche, o); },
   };
 })();

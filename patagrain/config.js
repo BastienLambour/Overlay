@@ -182,7 +182,7 @@ window.CONFIG = {
   //             en attendant, et dans l'arène des jets). nom / titre : vide = ceux du dessin ; pour « autre », nom = celui de la fiche CodexVTT.
   jdr: {
     titre: "La Malédiction de Pangée",
-    dessin: "conte",           // le style des personnages dessinés (boîte à outils de CodexVTT) : neon | sticker | ecusson | vitrail | conte | aplat
+    dessin: "aplat",           // le style des personnages dessinés (boîte à outils de CodexVTT) : neon | sticker | ecusson | vitrail | aplat
     attenue: true,                 // ceux qui se taisent sont un peu éteints
     ajouterAutres: false,          // true = les personnages de CodexVTT qui n'ont pas de place ont aussi leur carte (en bout de table)
     monPerso: "",                  // ton personnage dans CodexVTT si tu JOUES (pas le MJ) : sa carte en avant. Vide = tu es le MJ.
@@ -195,7 +195,7 @@ window.CONFIG = {
     codex: { actif: true, adresse: "", cle: "" },
     // Discord : le bot « voix » du VPS dit qui parle (serveur/voix). adresse vide = celle des mises à jour + /voix
     // (wss://overlays.bastien-lambour.fr/voix). La CLÉ est un SECRET : colle-la dans reglages.html › Scène JDR.
-    discord: { actif: true, adresse: "", cle: "" },
+    discord: { actif: false, adresse: "", cle: "" },
     places: {
       mj: { present: true, joueur: "", perso: "mj", nom: "", titre: "", discord: "" },
       p1: { present: true, joueur: "", perso: "zokhran", nom: "", titre: "", discord: "" },

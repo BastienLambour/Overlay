@@ -9,7 +9,7 @@
          (anciens noms toujours compris : humaine = ovale, longue = allongee, orc = large, draconide = anguleuse + museau dragon),
        museau: ''|'dragon'   (museau, crête et collerette de dragon ; ni cheveux ni oreilles), carrure: 'normale'|'large'|'petite',
        peau, yeux: { couleur, forme: 'rond'|'amande'|'fendu'|'grand'|'petit'|'mi-clos', lueur },
-       cheveux: { coupe: 'court'|'long'|'queue'|'chignon'|'frange'|'herisse'|'boucle'|'carre'|'tresses'|'couettes'|'iroquoise'|'rase'|'chauve',
+       cheveux: { coupe: 'court'|'long'|'queue'|'chignon'|'frange'|'herisse'|'boucle'|'carre'|'tresses'|'couettes'|'iroquoise'|'rase'|'raie'|'chauve',
                   couleur, meche }   (meche = la couleur de la 2e couche : elle dépasse sous la 1re, et colore les cheveux de derrière),
        oreilles: 'petites'|'pointues'|'longues'|'rondes'|'decollees'|'tombantes'|'nageoires'   (ancien nom compris : humaines = petites),
        cornes: ''|'petites'|'belier'|'arriere'|'longues'|'courbes'|'licorne'|'bois',
@@ -82,18 +82,19 @@ const Apparence = (() => {
   const COL = { tunique: 'M80 182 L100 210 L120 182 Z', robe: 'M72 180 L100 226 L128 180 Z', armure: 'M64 178 C76 196 88 204 100 204 C112 204 124 196 136 178 L136 190 C124 210 112 216 100 216 C88 216 76 210 64 190 Z', cape: 'M70 176 C80 190 90 196 100 196 C110 196 120 190 130 176 L134 186 C122 202 110 208 100 208 C90 208 78 202 66 186 Z',
     cuir: 'M80 182 L100 210 L120 182 Z', mage: 'M72 180 L100 226 L128 180 Z' };
   const DOS = {
-    long: 'M100 34 C58 34 44 70 46 112 C48 150 46 186 40 214 L160 214 C154 186 152 150 154 112 C156 70 142 34 100 34 Z',
+    long: 'M100 19.6 C49.7 19.6 32.9 60.2 34.3 111.9 C35.7 160.9 34.3 202.8 31.5 239.2 L168.5 239.2 C165.7 202.8 164.3 160.9 165.7 111.9 C167.1 60.2 150.3 19.6 100 19.6 Z',
     queue: 'M114 40 C150 34 164 70 158 110 C154 140 158 170 168 196 C146 186 138 160 140 128 C142 96 138 66 118 56 Z',
     boucle: rond(64, 70, 18) + rond(136, 70, 18) + rond(54, 104, 16) + rond(146, 104, 16) + rond(100, 46, 26),
     frange: 'M100 36 C62 36 50 66 52 100 C54 124 54 136 52 148 L148 148 C146 136 146 124 148 100 C150 66 138 36 100 36 Z',
     chignon: rond(100, 26, 18, 15),
     carre: 'M100 34 C60 34 44 66 46 104 C48 128 50 144 54 156 L146 156 C150 144 152 128 154 104 C156 66 140 34 100 34 Z',
     tresses: 'M100 36 C62 36 50 66 52 100 C54 124 54 136 52 148 L148 148 C146 136 146 124 148 100 C150 66 138 36 100 36 Z',
+    raie: 'M100 19.6 C49.7 19.6 32.9 60.2 34.3 111.9 C35.7 160.9 34.3 202.8 31.5 239.2 L168.5 239.2 C165.7 202.8 164.3 160.9 165.7 111.9 C167.1 60.2 150.3 19.6 100 19.6 Z',
   };
   const CALOTTE = 'M56 94 C52 58 74 36 100 36 C126 36 148 58 144 94 C134 70 118 60 100 60 C82 60 66 70 56 94 Z';
   const DEVANT = {
     court: CALOTTE, chignon: CALOTTE,
-    long: CALOTTE + ' ' + paire('M58 84 C50 110 52 140 48 168 L60 168 C60 140 62 112 66 92 Z'),
+    long: CALOTTE + ' ' + paire('M100 29.4 C72 30.8 52.4 49 49.7 84 C46.9 118.9 48.3 160.9 44.8 197.2 C42.7 215.4 43.4 228 46.2 239.2 L72 239.2 C69.2 219.6 66.4 195.8 65 167.9 C63.6 132.9 62.2 97.9 66.4 77 C72 57.4 84.6 43.4 100 40.6 Z'),   // les mêmes mèches souples que la raie de Patagrain, sous un dessus de tête arrondi (pas de raie)
     queue: 'M56 94 C52 58 74 36 100 36 C126 36 148 58 144 94 C136 74 124 64 108 62 C94 72 74 82 56 94 Z',
     frange: 'M54 100 C50 60 74 38 100 38 C126 38 150 60 146 100 C140 84 132 76 124 74 C118 84 110 80 104 72 C96 82 86 80 80 72 C72 80 64 84 54 100 Z',
     herisse: 'M56 94 L48 62 L66 68 L64 40 L82 56 L92 28 L102 52 L116 30 L120 56 L140 42 L136 68 L154 64 L144 94 C134 72 118 62 100 62 C82 62 66 72 56 94 Z',
@@ -104,6 +105,7 @@ const Apparence = (() => {
     couettes: CALOTTE + ' ' + paire('M54 72 C32 70 20 94 28 118 C34 134 46 130 50 118 C46 108 46 90 58 82 Z'),
     iroquoise: 'M88 66 C86 40 90 16 100 4 C110 16 114 40 112 66 C106 62 94 62 88 66 Z',
     rase: 'M58 92 C56 60 76 40 100 40 C124 40 144 60 142 92 C132 72 118 64 100 64 C82 64 68 72 58 92 Z',
+    raie: paire('M100 29.4 C72 30.8 52.4 49 49.7 84 C46.9 118.9 48.3 160.9 44.8 197.2 C42.7 215.4 43.4 228 46.2 239.2 L72 239.2 C69.2 219.6 66.4 195.8 65 167.9 C63.6 132.9 62.2 97.9 66.4 77 C72 57.4 84.6 43.4 100 40.6 Z'),   // raie au milieu, longues mèches qui tombent devant les épaules (Patagrain) ; pas de frange à part : elle annulait les mèches (trou)
   };
   const OREILLE = { petites: rond(57, 106, 7.5, 11.5), pointues: 'M60 100 L26 76 L40 98 L58 120 Z', longues: 'M60 98 L16 88 L34 106 L58 122 Z',
     rondes: rond(52, 104, 12, 15), decollees: 'M60 94 C38 80 26 98 32 116 C36 128 50 126 60 118 Z',
@@ -112,7 +114,7 @@ const Apparence = (() => {
   const OREILLE_D = { petites: rond(143, 106, 7.5, 11.5), rondes: rond(148, 104, 12, 15) };
   const CORNES = {
     petites: paire('M74 50 L64 22 L84 44 Z'),
-    belier: paire('M74 58 C44 38 18 60 28 90 C34 108 58 112 66 94 C72 82 62 70 50 74 C42 78 44 90 54 90 C46 96 36 88 38 76 C42 58 62 58 74 68 Z'),
+    belier: paire('M74.7 55.8 C39.3 32.2 8.6 58.2 20.4 93.6 C27.5 114.8 55.8 119.6 65.3 98.3 C72.4 84.2 60.6 70 46.4 74.7 C37 79.4 39.3 93.6 51.1 93.6 C41.7 100.7 29.9 91.2 32.2 77.1 C37 55.8 60.6 55.8 74.7 67.6 Z'),
     longues: paire('M76 52 L66 4 L86 46 Z'),
     courbes: paire('M74 54 C54 44 48 22 60 2 C62 22 72 36 86 46 Z'),
     licorne: 'M95 46 L100 2 L105 46 Z',
@@ -140,12 +142,14 @@ const Apparence = (() => {
     menton: 'M80 146 C84 162 92 172 100 174 C108 172 116 162 120 146 C112 152 106 154 100 154 C94 154 88 152 80 146 Z',
     bouc: 'M100 126 C90 122 80 126 78 134 C78 148 86 162 100 166 C114 162 122 148 122 134 C120 126 110 122 100 126 Z',
     favoris: paire('M56 94 C54 116 58 134 68 144 L74 136 C66 126 64 110 64 94 Z'),
-    anneau: 'M100 125 C88 121 78 127 77 137 C76 151 86 165 100 167 C114 165 124 151 123 137 C122 127 112 121 100 125 Z M100 133 C110 133 115 137 115 143 C114 151 108 157 100 158 C92 157 86 151 85 143 C85 137 90 133 100 133 Z',
+    anneau: 'M86.7 128.8 C91.6 125.3 96.5 126 100 127.4 C103.5 126 108.4 125.3 113.3 128.8 C116.1 135.8 116.1 146.3 111.2 153.3 C107.7 158.2 104.2 160.3 100 160.3 C95.8 160.3 92.3 158.2 88.8 153.3 C83.9 146.3 83.9 135.8 86.7 128.8 Z M89.5 133.7 C88.1 141.4 90.9 150.5 100 154 C109.1 150.5 111.9 141.4 110.5 133.7 C104.9 135.8 95.1 135.8 89.5 133.7 Z',   // (la barbe de Patagrain, d'après son ancien dessin : le trou laisse voir la bouche)
   };
   const ACCESSOIRE = {
     capuche: { dos: 'M100 22 C46 22 30 80 34 132 C36 162 44 186 54 200 L146 200 C156 186 164 162 166 132 C170 80 154 22 100 22 Z', devant: 'M100 30 C60 30 44 70 46 104 C50 80 70 58 100 58 C130 58 150 80 154 104 C156 70 140 30 100 30 Z' },
     chapeau: { devant: 'M22 72 C40 60 70 56 100 56 C130 56 160 60 178 72 C160 78 130 80 100 80 C70 80 40 78 22 72 Z M64 64 C66 30 82 14 100 14 C118 14 134 30 136 64 C124 58 112 56 100 56 C88 56 76 58 64 64 Z' },
-    toque: { devant: 'M64 66 L68 40 C56 36 54 18 70 16 C74 4 92 2 100 10 C108 2 126 4 130 16 C146 18 144 36 132 40 L136 66 C124 60 112 58 100 58 C88 58 76 60 64 66 Z', blanc: true },
+    // la toque : un gros chapeau bouffant, plus large que la tête, et son bandeau (une teinte plus foncée)
+    toque: { devant: 'M38.4 50 C2 46 -3.6 12 35.6 6 C41.2 -16 88.8 -20 100 -6 C111.2 -20 158.8 -16 164.4 6 C203.6 12 198 46 161.6 50 C139.2 42 60.8 42 38.4 50 Z',
+      bande: 'M31.8 72 C57.4 62 142.6 62 168.2 72 L165.3 50 C139.8 42 60.2 42 34.7 50 Z', blanc: true },   // (aussi large que les cheveux longs : rien ne dépasse)
     couronne: { devant: 'M64 52 L70 26 L84 44 L100 18 L116 44 L130 26 L136 52 C124 48 112 46 100 46 C88 46 76 48 64 52 Z', or: true },
     bandeau: { devant: 'M56 74 C70 66 86 62 100 62 C114 62 130 66 144 74 L144 84 C130 76 114 72 100 72 C86 72 70 76 56 84 Z' },
     lunettes: { trait: rond(82, 100, 14, 12) + rond(118, 100, 14, 12) + ' M96 100 L104 100 M68 98 L56 94 M132 98 L144 94' },
@@ -247,7 +251,6 @@ const Apparence = (() => {
     pousser('col', etirer(COL[tt], kCarrure), 'tenue', t.couleur2 || teinte(tc, .35));
     accs.forEach(([, a]) => { if (a.epaules) pousser('accessoire-corps', etirer(a.epaules, kCarrure), 'accessoire', a.couleur, teinte(a.couleur, -.45), 1.5); });
     pousser('cou', COU[carrure], 'peau', ombre);
-    if (f.cornes && CORNES[f.cornes]) { const cc2 = f.couleurCornes || (dragon ? teinte(peau, -.35) : '#E8DCC2'); pousser('cornes', CORNES[f.cornes], 'detail', cc2, teinte(cc2, -.5), 2.2); }   // (un contour : elles se voient sur toutes les peaux)
     if (dragon) pousser('collerette', COLLERETTE, 'peau', teinte(peau, -.25));
     else if (!accDos || accDos[0] === 'casque') { const nomOr = f.oreilles === 'humaines' || !OREILLE[f.oreilles] ? 'petites' : f.oreilles, or = OREILLE[nomOr]; pousser('oreille-g', or, 'peau', peau); pousser('oreille-d', OREILLE_D[nomOr] || miroir(or), 'peau', peau); }
     pousser('visage', VISAGE[tete], 'peau', peau);
@@ -283,12 +286,19 @@ const Apparence = (() => {
     if (f.dents) pousser('dents', dents(f.dents, expression, yb), 'detail', '#F4EEDC', '#3A2A1A', 1.2);
     // devant
     if (!accDos || accDos[0] === 'casque') {
-      if (ch.meche && DEVANT[coupe]) pousser('meche', deplacer(DEVANT[coupe], 0, 7), 'cheveux', ch.meche);   // la 2e couche, juste dessous
-      pousser('cheveux', DEVANT[coupe], 'cheveux', cc);
+      // chaque morceau de la chevelure est une pièce à part : dans UN seul tracé, deux morceaux qui se chevauchent en tournant
+      // en sens inverse (le dessus de la tête et une mèche) s'annuleraient là où ils se touchent (trou, mèche « détachée »)
+      const morceaux = d => String(d || '').split(/(?=M)/).map(x => x.trim()).filter(Boolean);
+      if (ch.meche && DEVANT[coupe]) morceaux(deplacer(DEVANT[coupe], 0, 7)).forEach(m => pousser('meche', m, 'cheveux', ch.meche));   // la 2e couche, juste dessous
+      morceaux(DEVANT[coupe]).forEach(m => pousser('cheveux', m, 'cheveux', cc));
     }
+    // les cornes DEVANT les cheveux (sinon une longue chevelure les cache presque toutes), sous les coiffes
+    if (f.cornes && CORNES[f.cornes]) { const cc2 = f.couleurCornes || (dragon ? teinte(peau, -.35) : '#E8DCC2'); pousser('cornes', CORNES[f.cornes], 'detail', cc2, teinte(cc2, -.5), 2.2); }   // (un contour : elles se voient sur toutes les peaux)
     accs.forEach(([nom, a]) => {
       const coiffe = f.couleurCoiffe && ['toque', 'turban', 'chapeau', 'capuche', 'bandeau'].includes(nom) ? f.couleurCoiffe : null;
-      if (a.devant) pousser('accessoire', a.devant, 'accessoire', coiffe || (a.or ? '#F5C542' : a.blanc ? '#F7F4EC' : nom === 'bandeau' ? (t.couleur2 || teinte(tc, .3)) : teinte(tc, -.1)));
+      const couleurAcc = coiffe || (a.or ? '#F5C542' : a.blanc ? '#F7F4EC' : nom === 'bandeau' ? (t.couleur2 || teinte(tc, .3)) : teinte(tc, -.1));
+      if (a.devant) pousser('accessoire', a.devant, 'accessoire', couleurAcc);
+      if (a.bande) pousser('accessoire', a.bande, 'accessoire', teinte(couleurAcc, -.18));
       if (a.verre) pousser('verres', a.verre, 'accessoire', 'rgba(255,255,255,.14)');
       if (a.trait) pousser('accessoire', a.trait, 'accessoire', null, '#16181C', 3.5);
       if (a.bijou) pousser('bijoux', a.bijou, 'accessoire', '#F5C542', '#8A6A1A', 1);

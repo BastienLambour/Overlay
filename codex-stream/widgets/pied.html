@@ -38,7 +38,7 @@
 <script type="module">
   import { CodexStream, Apparence } from './codex-stream.js';
   const persos = (globalThis.PERSOS || window.PERSOS || []);
-  let filtre = new URLSearchParams(location.search).get('filtre') || 'conte';
+  let filtre = new URLSearchParams(location.search).get('filtre') || 'aplat';
   const GESTES = [['courir', 'Courir (Athlétisme)'], ['frapper', 'Frapper (attaque)'], ['sort', 'Lancer un sort'], ['tirer', 'Tirer à l’arc'],
     ['parer', 'Parer (sauvegarde)'], ['grimper', 'Grimper'], ['danser', 'Danser (Représentation)'], ['lire', 'Lire (Arcanes)'],
     ['observer', 'Observer (Perception)'], ['parler', 'Parler (Persuasion)'], ['menacer', 'Menacer (Intimidation)'], ['soigner', 'Soigner'], ['cacher', 'Se cacher (Discrétion)']];

@@ -3,7 +3,7 @@
    Paramètres d'adresse communs :
      cle=…          la clé spectateur de la table (OBLIGATOIRE, sauf demo=1)
      theme=neon     neon | conte | mission | comics : couleurs, police et filtre d'un coup (les paramètres ci-dessous passent avant)
-     filtre=neon    sticker | ecusson | vitrail | aplat | neon | conte (le dessin des personnages)
+     filtre=neon    sticker | ecusson | vitrail | aplat | neon (le dessin des personnages ; « conte » = aplat)
      moi=Kenai      « mon » personnage (sa carte marquée « toi », ses jets mis en avant)
      accent=1EE88A  fond=0E1014  texte=F2F5F3  police=Bungee   (couleurs sans #)
      demo=1         une partie inventée, pour essayer sans CodexVTT

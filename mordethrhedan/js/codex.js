@@ -42,13 +42,16 @@ const Codex = (() => {
     noter('connexion à', adresse);
     const socket = io(adresse + '/spectator', { path: '/socket.io', transports: ['websocket'], auth: { spectatorKey: cle },
       reconnectionDelay: 5000, reconnectionDelayMax: 60000 });
-    socket.on('connect', () => { etatJournal('connecté', '#3FA34A'); noter('connecté'); });
-    let revoque = false;
+    let revoque = false, accueilli = false;          // accueilli : CodexVTT a envoyé la table (la clé est acceptée)
+    socket.on('connect', () => { accueilli = false; etatJournal('connexion…', '#C9A227'); noter('connecté au serveur, vérification de la clé…'); });
+    socket.on('state', () => { if (!accueilli) { accueilli = true; etatJournal('connecté', '#3FA34A'); noter('clé acceptée : la table arrive'); } });
     socket.on('disconnect', raison => {
-      etatJournal('déconnecté', '#C9302C');
-      if (raison !== 'io server disconnect' || revoque) return noter('déconnecté', raison);
-      // CodexVTT a fermé la porte (clé inconnue, table supprimée…) : on ne réessaie que de temps en temps
-      noter('refusé par CodexVTT : la clé est-elle la bonne ? (nouvel essai dans 1 minute)');
+      if (raison !== 'io server disconnect' || revoque) { etatJournal('déconnecté', '#C9302C'); return noter('déconnecté', raison); }
+      // CodexVTT a fermé la porte juste après la connexion, sans rien envoyer : la clé est inconnue SUR CE SERVEUR
+      // (chaque CodexVTT a sa propre base : une clé créée en local ou sur une autre instance n'existe pas ici)
+      etatJournal(accueilli ? 'refusé' : 'clé refusée', '#C9302C');
+      noter(accueilli ? 'CodexVTT a fermé la connexion (table supprimée ?) — nouvel essai dans 1 minute'
+        : `clé inconnue sur ${adresse} : crée la clé spectateur sur CE CodexVTT (Modifier la table) et colle-la dans reglages.html › Scène JDR — nouvel essai dans 1 minute`);
       setTimeout(() => socket.connect(), 60000);
     });
     socket.on('connect_error', e => { etatJournal('erreur', '#C9302C'); noter('connexion impossible', e && e.message); });

@@ -7,7 +7,7 @@ seule : aucun effet sur l'application ni sur les joueurs) et fournit :
   OBS vierge ;
 - un **module JS** (`codex-stream.js`) pour ceux qui fabriquent leur propre overlay (nos overlays de la famille, par exemple).
 
-Le **filtre** (`aplat`, `neon`, `sticker`, `ecusson`, `vitrail`, `conte`) choisit la façon de dessiner ; un **thème** (`neon`,
+Le **filtre** (`aplat` = le style du bouffon de Patagrain, `neon`, `sticker`, `ecusson`, `vitrail` ; `conte` = ancien nom d'aplat) choisit la façon de dessiner ; un **thème** (`neon`,
 `conte`, `mission`, `comics`) règle d'un coup couleurs, police et filtre. L'**apparence** d'un
 personnage (cheveux, peau, tenue…) est la même partout : elle est enregistrée dans CodexVTT et liée à sa fiche
 (labo › Personnages, réservé au MJ).
@@ -65,7 +65,7 @@ Paramètres communs (toutes les pages) :
 - `cle=…` : la clé spectateur de la table. **Obligatoire**, sauf `demo=1`. C'est un SECRET : ne pas montrer l'adresse
   à l'écran.
 - `theme=neon|conte|mission|comics` : couleurs, police et filtre d'un coup (les paramètres ci-dessous passent avant).
-- `filtre=aplat|neon|sticker|ecusson|vitrail|conte` : le dessin.
+- `filtre=aplat|neon|sticker|ecusson|vitrail` : le dessin (`conte` = aplat).
 - `moi=Kenai` : « mon » personnage (nom ou id de fiche).
 - Couleurs sans `#` : `accent=1EE88A`, `fond=0E1014`, `texte=F2F5F3`.
 - `police=Bungee` : une police Google Fonts.

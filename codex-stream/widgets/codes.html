@@ -13,6 +13,8 @@
   .perso b { font-size: 18px; } .perso small { opacity: .7; }
   textarea { width: 100%; box-sizing: border-box; height: 64px; margin-top: 6px; font: 12px ui-monospace, Consolas, monospace; background: #12151B; color: #CFE; border: 1px solid #445; border-radius: 8px; padding: 8px; resize: vertical; }
   button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 2px solid #1EE88A; background: #1E222B; color: #1EE88A; cursor: pointer; margin-top: 6px; }
+  .formes { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .forme { display: inline-flex; flex-direction: column; align-items: center; } .forme svg { width: 56px; height: 60px; }
   .essai { background: #1E222B; border-radius: 14px; padding: 14px 16px; margin-top: 28px; }
   .essai .rendu svg { width: 140px; height: 168px; }
 </style>
@@ -34,8 +36,12 @@
   import { CodexStream } from './codex-stream.js';
   const persos = window.PERSOS || [];
   const echapper = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  document.getElementById('liste').innerHTML = persos.map((p, i) => `<div class="perso">${CodexStream.dessiner(p, { filtre: 'conte' })}
+  // les formes (Trayss : Dragon, Humaine, Entre deux) : elles sont DANS le code ; CodexVTT choisit la forme d'après le portrait actif
+  const formes = p => Object.keys(p.formes || {}).filter(n => Object.keys(p.formes[n] || {}).length)
+    .map(n => `<span class="forme">${CodexStream.dessiner(p, { filtre: 'aplat', forme: n, cadrage: 'tete' })}<small>${echapper(n)}</small></span>`).join('');
+  document.getElementById('liste').innerHTML = persos.map((p, i) => `<div class="perso">${CodexStream.dessiner(p, { filtre: 'aplat' })}
     <div><b>${echapper(p.nom)}</b> <small>${echapper(p.titre || '')}</small>
+      ${p.formes ? `<div class="formes"><small>Ses formes (comprises dans le code) :</small> ${formes(p)}</div>` : ''}
       <textarea readonly id="code${i}">${CodexStream.code(p)}</textarea>
       <button data-i="${i}">Copier le code</button></div></div>`).join('');
   document.getElementById('liste').addEventListener('click', async e => {
@@ -46,7 +52,7 @@
   });
   document.getElementById('colle').addEventListener('input', e => {
     const f = CodexStream.depuisCode(e.target.value);
-    document.getElementById('rendu').innerHTML = f ? CodexStream.dessiner(f, { filtre: 'conte' }) + ' ' + CodexStream.dessiner(f, { filtre: 'conte', cadrage: 'pied' }) : (e.target.value.trim() ? '<small>Code illisible.</small>' : '');
+    document.getElementById('rendu').innerHTML = f ? CodexStream.dessiner(f, { filtre: 'aplat' }) + ' ' + CodexStream.dessiner(f, { filtre: 'aplat', cadrage: 'pied' }) : (e.target.value.trim() ? '<small>Code illisible.</small>' : '');
   });
 </script>
 </body>

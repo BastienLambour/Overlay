@@ -12,7 +12,7 @@ window.PERSOS = [
     tenue: { type: 'cape', couleur: '#26305E', couleur2: '#C9B26A' }, accessoire: ['bandeau', 'boucles'], signe: 'tatouage', objet: 'baton' },
   // Les héros de Patagrain, REFAITS AVEC LES TRAITS (plus aucun dessin à la main) : mêmes couleurs que ses anciens héros dessinés
   { id: 'patagrain', nom: 'Patagrain', titre: 'Maître du jeu', couleur: '#F5B82E',
-    peau: '#F0C8A4', yeux: { couleur: '#86A08F', forme: 'rond' }, cheveux: { coupe: 'long', couleur: '#B98B58', meche: '#9C7043' }, oreilles: 'petites',
+    peau: '#F0C8A4', yeux: { couleur: '#86A08F', forme: 'rond' }, cheveux: { coupe: 'raie', couleur: '#B98B58', meche: '#9C7043' }, oreilles: 'petites',
     pilosite: { type: 'anneau', couleur: '#8F6540' }, signe: 'grain', tenue: { type: 'mage', couleur: '#1F2F5A', couleur2: '#D9A72E' }, accessoire: ['lunettes-carrees', 'boucle-droite'], objet: 'livre' },
   { id: 'kenai', nom: 'Kenai', titre: 'Le gardien aux ombres', couleur: '#C0743C', tete: 'large',
     peau: '#7C8D3C', yeux: { couleur: '#2A1A06', forme: 'rond' }, cheveux: { coupe: 'chignon', couleur: '#1A1714' }, oreilles: 'pointues', dents: 'crocs',

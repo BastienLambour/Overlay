@@ -35,8 +35,8 @@ const JDR = (() => {
   // la couleur d'un personnage « autre » : tirée de son nom (toujours la même pour le même nom)
   const TEINTES = ['#4F7CAC', '#2F7A4F', '#8E3A3A', '#7A5A9C', '#B07A2E', '#2E8A8A', '#9C4F7A', '#5E6E8C'];
   const teinte = nom => TEINTES[[...String(nom)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % TEINTES.length];
-  // Le style des personnages : un filtre de js/codex-stream.js (réglages › Scène JDR › Style des personnages ; Conte par défaut)
-  const DESSIN = ((window.CONFIG || {}).jdr || {}).dessin || 'conte';
+  // Le style des personnages : un filtre de js/codex-stream.js (réglages › Scène JDR › Style des personnages ; Aplat, le style du bouffon, par défaut)
+  const DESSIN = ((window.CONFIG || {}).jdr || {}).dessin || 'aplat';
   const catalogue = id => (window.PERSOS || []).find(p => p.id === id) || null;
   // La fiche d'un héros de la table (et sa forme), sinon un aventurier encapuchonné à la couleur donnée
   function ficheDe(perso, nom = '', couleur = '') {

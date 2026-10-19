@@ -234,7 +234,7 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   CodexVTT), `CodexStream.dessiner(fiche, { filtre, expression, forme, cadrage })` (la bouche bouge quand il parle, K.O. à 0 PV, forme de CodexVTT),
   `JDR.scenette(ecran, zone, jet)` → `CodexStream.Scenette.jouer` (pendant un jet, le perso passe AU-DESSUS DU CHAT, joue son geste puis réagit ;
   classes `.cs-scenette .cs-fond .cs-carte .cs-perso .cs-effet` habillées dans `css/jdr.css`). Le style = `config.js › jdr.dessin` (réglages ›
-  Scène JDR › « Style des personnages ») : mordethrhedan neon, johnvongurt ecusson, ambries sticker, patagrain conte.
+  Scène JDR › « Style des personnages ») : mordethrhedan neon, johnvongurt ecusson, ambries sticker, patagrain aplat (aplat = le style du bouffon : aplats sans contour ; « conte » = son ancien nom, compris).
   EN PIED = LE SQUELETTE DU BOUFFON DE PATAGRAIN (`cadrage: 'pied'`, codex-stream/src/squelette.js) : la fiche est HABILLÉE sur ses articulations
   (.bf-tout › .bf-hanche-g/d › .bf-genou-g/d · .bf-haut › .bf-cheveux, .bf-tete · .bf-epaule-g/d › .bf-coude-g/d ; tête = le buste sans le corps ;
   corps d'après tenue, carrure, taille, objets). Le MOTEUR DES GESTES (marche, saute, chute, hop, danse, salut, attaque, gj-courir, gj-sort… :
@@ -365,11 +365,19 @@ filtres.js ; scenette.js ; squelette.js + squelette.css (en pied, moteur des ges
 (un module ES, version = date + commit) + widgets (table, perso, jets, scenette, combat, demo), ET `_modele/js/codex-stream.js` (version
 classique, un `<script>` ordinaire : à recopier dans les 4 overlays après chaque construction). SEULE source du dessin des personnages : on
 modifie `codex-stream/src/`, jamais une copie. `dist/` est copié par la session CodexVTT dans `codex-web/public/stream/` : widgets à coller
-dans OBS par n'importe quel streamer (`?cle=…&filtre=…&moi=…`). Filtres génériques : aplat, neon, sticker, ecusson, vitrail, conte ; thèmes
+dans OBS par n'importe quel streamer (`?cle=…&filtre=…&moi=…`). Filtres génériques : aplat (style du bouffon), neon, sticker, ecusson, vitrail (« conte » = aplat) ; thèmes
 (`?theme=`, `CodexStream.themes()`) : neon, conte, mission, comics (couleurs + police Google Fonts + filtre). L'apparence est enregistrée dans CodexVTT (labo, MJ seulement ; champ `appearance` du spectateur). Nos scènes JDR passent par ce module
 (version classique).
+DÉCIDÉ (2026-10-19) — LE KIT DE STREAM JDR DE CODEXVTT : `codex-stream/PLAN-KIT-JDR.md` (la référence). Le moteur (dessin + animation des
+personnages) DÉMÉNAGE dans CodexVTT (cœur TypeScript + module Angular + fichiers FABRIQUÉS pour OBS) ; CodexVTT fournit un kit (adresses en ligne
+ou pack zip local : données de la table, animations des jets, réglages adresse + clé) ; « il parle » = Discord StreamKit + CSS généré par
+CodexVTT, SANS BOT (notre bot « voix » est retiré : serveur/voix/RETIRER-LE-BOT.md ; jdr.discord.actif = false par défaut). Nos overlays
+deviennent des CLIENTS du kit ; codex-stream/ sera gelé puis retiré.
 DÉCIDÉ (2026-10-15) : le créateur de personnage sera UNIQUEMENT dans CodexVTT (interface graphique du labo, apparence liée à la fiche).
 CODE DE PERSONNAGE : `CodexStream.code(fiche)` → « PERSO1-… » (l'apparence en une ligne, à passer d'une table à l'autre ; page dist/codes.html),
 `CodexStream.depuisCode(texte)`. Toute fiche est nettoyée avant d'être dessinée (`Apparence.nettoyer` : traits connus, couleurs #…, noms courts).
+⚠ Le serveur de CodexVTT nettoie aussi les apparences à l'enregistrement, avec la MÊME règle (cleanAppearance,
+codex-api/src/room/appearance-clean.util.ts) : toute NOUVELLE CLÉ ou sous-clé d'apparence (dans Apparence.nettoyer) doit être signalée à la
+session CodexVTT, sinon le serveur la retire. Une nouvelle VALEUR d'une clé existante : la signaler aussi (libellés fr/en du créateur).
 Le catalogue (`codex-stream/src/exemples.js`, les héros de Patagrain refaits avec les traits) est PROVISOIRE : on le retire quand leurs
 apparences sont enregistrées dans le créateur de CodexVTT et liées à leurs fiches.

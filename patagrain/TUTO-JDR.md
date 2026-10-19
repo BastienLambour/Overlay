@@ -120,7 +120,7 @@ Ouvre `reglages.html` (dans le dossier de l'overlay), section **Scène JDR**.
 | Jouer aussi les jets de mes PNJ et créatures | tes jets **publics** de PNJ, joués par un aventurier encapuchonné (4.4) |
 | Couleur de la cape des PNJ | bordeaux par défaut |
 | Ajouter aussi les personnages de CodexVTT qui n'ont pas de place | décoché (conseillé) : seules les places du tableau ont une carte (3.4) |
-| Style des personnages | la façon de dessiner TOUS les personnages (tes héros compris) : Conte par défaut ; aussi Néon, Sticker, Écusson, Vitrail, Aplat |
+| Style des personnages | la façon de dessiner TOUS les personnages (tes héros compris) : Aplat par défaut (le style de ton bouffon) ; aussi Néon, Sticker, Écusson, Vitrail |
 | Mon personnage (si je joue au lieu d'être MJ) | vide pour toi (tu es le MJ) ; le jour où tu joues dans la partie de quelqu'un d'autre : le nom de ton personnage dans CodexVTT |
 
 ### 3.2 Le tableau « la table de jeu »
@@ -147,7 +147,7 @@ Pas besoin de dessin : chaque personnage est décrit par ses traits (son **appar
 2. **Nom du personnage** : exactement le nom de sa fiche CodexVTT. Un début suffit : « Elwen » retrouve
    « Elwen la Rousse ».
 3. Si son **apparence** est enregistrée dans CodexVTT (labo, liée à sa fiche), sa carte la montre **dessinée au style
-   Conte** (réglages › Scène JDR › « Style des personnages »), et ce dessin s'affiche aussi sur la carte de ses jets.
+   Aplat** (réglages › Scène JDR › « Style des personnages »), et ce dessin s'affiche aussi sur la carte de ses jets.
    Sinon, sa carte prend l'**image de sa fiche** dès que CodexVTT est branché. Avant, et dans l'arène des jets,
    c'est un **aventurier encapuchonné** à la couleur de sa carte.
 
@@ -246,7 +246,8 @@ Un cadre **« 🎲 CodexVTT »** apparaît en haut à droite :
 |---|---|
 | vert, « connecté » | tout va bien : chaque jet et chaque PV reçus s'affichent dans le cadre |
 | rouge, « pas d'adresse ou pas de clé » | remplis les deux champs dans les réglages (4.1) |
-| rouge, « refusé par CodexVTT » | la clé n'est pas la bonne |
+| jaune, « connexion… » | le serveur répond, il vérifie la clé (quelques secondes) |
+| rouge, « clé refusée » | ce CodexVTT ne connaît pas cette clé. Chaque CodexVTT a sa propre base : une clé créée sur une autre adresse (ton PC, la version de test…) n'existe pas ici. Crée la clé sur **le CodexVTT de l'adresse réglée** (Modifier la table › clé spectateur), puis colle-la dans les réglages |
 | rouge, « clé révoquée » | une nouvelle clé a été créée : recolle-la |
 
 Retire `?journal=1` ensuite.
@@ -390,6 +391,7 @@ Pendant que le faux tourne, mets dans la colonne Discord les noms `Patagrain`, `
 |---|---|
 | La table est noire | dans OBS, la capture « Table » n'a pas trouvé la fenêtre : rouvre CodexVTT, puis Propriétés de la source › choisis la fenêtre |
 | La table déborde ou laisse des bords | refais Ctrl + E avec les chiffres de 2.3 |
+| Rien ne se connecte (« clé refusée ») | la clé vient d'un autre CodexVTT : recrée-la sur celui de l'adresse réglée (4.5) |
 | Aucun jet ne s'affiche | `?journal=1` (4.5) ; le jet était-il **public** ? la fiche est-elle à la table (3.4) ? |
 | Un héros ne joue pas ses jets | le nom de sa fiche CodexVTT ne commence pas comme celui de sa carte (3.4) |
 | Les PV ne bougent pas | la fiche s'est-elle bien enregistrée dans CodexVTT (pas de message d'erreur) ? Puis `?journal=1` : les « hp » doivent arriver |

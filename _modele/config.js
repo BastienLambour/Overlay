@@ -149,7 +149,7 @@ window.CONFIG = {
   // Les CLÉS sont des SECRETS : laisse-les vides ici, colle-les dans reglages.html › Scène JDR (elles vont dans mes-reglages.js).
   jdr: {
     titre: "",                     // le nom de la campagne (en haut à droite)
-    dessin: "aplat",           // le style des personnages dessinés (boîte à outils de CodexVTT) : neon | sticker | ecusson | vitrail | conte | aplat
+    dessin: "aplat",           // le style des personnages dessinés (boîte à outils de CodexVTT) : neon | sticker | ecusson | vitrail | aplat
     enPied: false,                 // true = dans les scénettes, le personnage EN PIED (il court, frappe, lève les bras…) au lieu du buste
     monPerso: "",                  // TON personnage dans CodexVTT (son nom, ex. "Kenai") : sa carte en avant (« toi »), tes jets en grand.
                                    // Vide = tu es le MJ, ou tu regardes : toute la table pareil.
@@ -163,7 +163,7 @@ window.CONFIG = {
     dureeResultat: 4,              // secondes : le résultat d'un jet reste affiché une fois les dés posés
     attenue: true,                 // quand quelqu'un parle, les autres cartes s'éteignent un peu
     codex: { actif: true, adresse: "", cle: "" },     // l'adresse de CodexVTT (la même pour toute la table) ; clé donnée par le MJ
-    discord: { actif: true, adresse: "", cle: "" },   // le bot « voix » du VPS ; adresse vide = celle des mises à jour + /voix
+    discord: { actif: false, adresse: "", cle: "" },   // le bot « voix » du VPS ; adresse vide = celle des mises à jour + /voix
   },
 
   // --- Mises à jour : le serveur d'où l'overlay se met à jour (bouton « Mettre à jour l'overlay » du

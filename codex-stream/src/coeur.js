@@ -236,7 +236,7 @@ const CodexStream = (() => {
   // ---------- Thèmes : couleurs, police et filtre d'un coup (widgets : ?theme=…) ; noms génériques ----------
   const THEMES = {
     neon: { nom: 'Néon', filtre: 'neon', accent: '#1EE88A', fond: '#050607', texte: '#F2F5F3', police: 'Righteous' },
-    conte: { nom: 'Conte', filtre: 'conte', accent: '#F5B82E', fond: '#152238', texte: '#FFF3DC', police: 'Grenze Gotisch' },
+    conte: { nom: 'Conte', filtre: 'aplat', accent: '#F5B82E', fond: '#152238', texte: '#FFF3DC', police: 'Grenze Gotisch' },
     mission: { nom: 'Mission', filtre: 'ecusson', accent: '#FF9F1C', fond: '#0B0E13', texte: '#E6EAEE', police: 'Barlow Condensed' },
     comics: { nom: 'Comics', filtre: 'sticker', accent: '#FF4FD8', fond: '#12081F', texte: '#F6EEFF', police: 'Bungee' },
   };
