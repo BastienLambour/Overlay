@@ -93,7 +93,7 @@ const JDR = (() => {
   function scenette(ecran, z, j, { duree = DUREE, denouement = DENOUEMENT } = {}) {
     const q = j.perso || j.inconnu || {}, f = CodexStream.fiche(q, { nom: j.characterName });
     const pied = J.enPied === true;                               // en pied : un pantin qui joue le geste (réglages › Scène JDR)
-    return CodexStream.Scenette.jouer(ecran, j, { zone: z, duree, denouement, pied, dessin: e => CodexStream.dessiner(f, { filtre: DESSIN, forme: q.forme, expression: e, cadrage: pied ? 'pied' : undefined }) });
+    return CodexStream.Scenette.jouer(ecran, j, { zone: z, duree, denouement, pied, fiche: f, forme: q.forme, filtre: DESSIN, dessin: e => CodexStream.dessiner(f, { filtre: DESSIN, forme: q.forme, expression: e, cadrage: pied ? 'pied' : undefined }) });
   }
 
   function file(jouer) {

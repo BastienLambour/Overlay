@@ -18,7 +18,7 @@ G:\Projets\Overlay\
 ├── johnvongurt/         ← espace / mission control, le frère (port 5501)
 ├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502)
 └── ambries/             ← néon mauve comics/humour, au stade du moodboard (port 5503)
-codex-stream/            ← boîte à outils de stream LIVRÉE À CodexVTT (port 5510, LISEZMOI.md) : pas un overlay
+codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexVTT a repris le dessin) ; sort encore _modele/css/squelette.css
 ```
 
 - **Un dossier par streamer, nommé d'après son pseudo Twitch** en minuscules (pas d'après le thème).
@@ -227,26 +227,29 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   en grand, cartes dessous, titre + chat à droite) dans mordethrhedan (néon), johnvongurt (mission control), ambries (comics) : chacun a `css/jdr.css`
   + `js/jdr.js` avec la MÊME interface `JDR.carte(ecran, z, perso, opts)` (.maj .coup .tour .parler .oter), `JDR.jet(ecran, z, jet, { petit })`,
   `JDR.file(jouer)` : seul le dessin change. Patagrain garde sa scène (héros dessinés, arène), branchée sur le même moteur.
-- **Personnages (module JDR)** : AUCUNE logique de dessin dans les overlays. Tout vient de `js/codex-stream.js` (FICHIER COMMUN GÉNÉRÉ :
-  la version classique de la boîte à outils `codex-stream/`, voir plus bas ; donne `CodexStream`, `Apparence`, `Filtres`, `Scenette`,
-  `window.PERSOS` = catalogue PROVISOIRE). Les scènes JDR : `CodexStream.fiche(perso, { aventurier })` (apparence liée dans le LABO de
-  CodexVTT, champ `appearance` → `perso.apparence` dans Partie ; sinon le catalogue par le nom ; sinon aventurier, ou null pour garder le portrait
-  CodexVTT), `CodexStream.dessiner(fiche, { filtre, expression, forme, cadrage })` (la bouche bouge quand il parle, K.O. à 0 PV, forme de CodexVTT),
-  `JDR.scenette(ecran, zone, jet)` → `CodexStream.Scenette.jouer` (pendant un jet, le perso passe AU-DESSUS DU CHAT, joue son geste puis réagit ;
-  classes `.cs-scenette .cs-fond .cs-carte .cs-perso .cs-effet` habillées dans `css/jdr.css`). Le style = `config.js › jdr.dessin` (réglages ›
-  Scène JDR › « Style des personnages ») : mordethrhedan neon, johnvongurt ecusson, ambries sticker, patagrain aplat (aplat = le style du bouffon : aplats sans contour ; « conte » = son ancien nom, compris).
-  EN PIED = LE SQUELETTE DU BOUFFON DE PATAGRAIN (`cadrage: 'pied'`, codex-stream/src/squelette.js) : la fiche est HABILLÉE sur ses articulations
-  (.bf-tout › .bf-hanche-g/d › .bf-genou-g/d · .bf-haut › .bf-cheveux, .bf-tete · .bf-epaule-g/d › .bf-coude-g/d ; tête = le buste sans le corps ;
-  corps d'après tenue, carrure, taille, objets). Le MOTEUR DES GESTES (marche, saute, chute, hop, danse, salut, attaque, gj-courir, gj-sort… :
-  codex-stream/src/squelette.css → `css/squelette.css`, FICHIER COMMUN GÉNÉRÉ, aussi embarqué dans js/codex-stream.js) est le MÊME pour les
-  personnages et pour le bouffon : les pages de Patagrain chargent css/squelette.css AVANT css/bouffon.css (qui ne garde que chapeau, grelots,
-  décors). L'ARÈNE (`CodexStream.Arene` : le personnage en pied joue le geste du jet puis réagit ; classes .arene-perso, .arene-carte…, habillées
-  par l'overlay) = la mise en scène de l'ancienne arène de Patagrain. Patagrain : PLUS AUCUN DESSIN de personnage (heros.js, dessins-jdr.js, jets.js,
-  generer-heros.mjs retirés) : cartes en buste et arène en pied par la boîte à outils, ses héros = des fiches du catalogue (patagrain, zokhran,
-  namerya, kenai, trayss [formes Dragon / Humaine / Entre deux], baheng, dvergrost), refaites avec les traits. Cartes : médaillon posé en bas.
+- **Personnages (module JDR)** : AUCUNE logique de dessin dans les overlays. Tout vient de `js/codex-stream.js` = LE LECTEUR DE CODEXVTT
+  (FICHIER COMMUN, copié tel quel depuis `G:ProjetsCodexcodex-webpublicstreamcodex-stream-classique.js`, compilé par CodexVTT
+  [`tools/lecteur/construire.mjs`, depuis `src/app/stream-kit/`] → `_modele/js/` → les 4 overlays, en LF ; on ne le modifie JAMAIS ici : un écart
+  se signale à la session CodexVTT). Il donne `CodexStream`, `Apparence`, `Filtres`, `Scenette`, `window.PERSOS` (catalogue PROVISOIRE).
+  Les scènes JDR : `CodexStream.fiche(perso, { aventurier, catalogue, nom })` (apparence liée dans le LABO de CodexVTT, champ `appearance` →
+  `perso.apparence` dans Partie ; sinon le catalogue par le nom ; sinon aventurier, ou null pour garder le portrait CodexVTT),
+  `CodexStream.dessiner(fiche, { filtre, expression, forme, cadrage })` (cadrages buste, tete, mi-corps, pied ; la bouche bouge quand il parle,
+  K.O. à 0 PV, forme de CodexVTT), `JDR.scenette(ecran, zone, jet)` → `CodexStream.Scenette.jouer(el, jet, { fiche, forme, filtre, dessin, zone, pied,
+  duree, denouement })` (pendant un jet, le perso passe AU-DESSUS DU CHAT, joue son geste puis réagit ; AVEC `fiche` il est ANIMÉ membre par membre,
+  sans elle le `dessin` fixe bouge d'un bloc ; classes `.cs-scenette .cs-fond .cs-carte .cs-perso .cs-effet` habillées dans `css/jdr.css`).
+  Le style = `config.js › jdr.dessin` (réglages › Scène JDR › « Style des personnages ») : mordethrhedan neon, johnvongurt ecusson, ambries sticker,
+  patagrain aplat (aplat = le style du bouffon : aplats sans contour ; « conte » = son ancien nom, compris).
+  EN PIED = LE PANTIN de CodexVTT (groupes `data-slot` / `data-os`, animé par le moteur JS du lecteur, mêmes noms de gestes) : plus de classes
+  .bf- sur les personnages, plus de SQUELETTE_CSS dans le lecteur. L'ARÈNE (`CodexStream.Arene.monter(zone, { dessin, duree, filtre })` : le personnage
+  en pied joue le geste du jet puis réagit ; il est animé d'après `jet.fiche` / `jet.forme`, filtre = option ou `CONFIG.jdr.dessin` ; `dessin` seulement
+  si le jet n'a pas de fiche ; classes .arene-perso, .arene-carte…, habillées par l'overlay) = la mise en scène de l'ancienne arène de Patagrain.
+  LE BOUFFON DE PATAGRAIN garde SON moteur : `css/squelette.css` (classes .bf-*, gestes marche, saute, chute, hop, danse…, généré par
+  codex-stream/construire.mjs dans `_modele/css/`), chargé AVANT `css/bouffon.css` (chapeau, grelots, décors) sur ses 12 pages.
+  Patagrain : PLUS AUCUN DESSIN de personnage : cartes en mi-corps et arène en pied par le lecteur, ses héros = des fiches du catalogue (patagrain,
+  zokhran, namerya, kenai, trayss [formes Dragon / Humaine / Entre deux], baheng, dvergrost). Cartes : médaillon posé en bas.
   Option `jdr.enPied` (Mordeth, John, Ambries ; réglages « Personnages en pied dans les scénettes », non par défaut) : la scénette = l'arène, en pied.
   LE CRÉATEUR DE PERSONNAGE est dans CodexVTT (/labo/persos) : plus de createur.html dans les overlays (retiré le 2026-10-15).
-  `design/moodboard-persos.html` (les 6 styles) dessine via codex-stream.
+  `design/moodboard-persos.html` (les 6 styles) dessine via le lecteur.
 - `chaine/reseaux.js` : logos des réseaux (Discord, YouTube, TikTok, Instagram, X, Twitch, Kick, Bluesky), d'une couleur
   (currentColor) ; `Reseaux.svg(titre, taille, style)` → le logo si le titre d'un panneau est un réseau, sinon '' (l'overlay garde
   alors son icône) ; `Reseaux.cle(titre)`. Chargé par `kit.html` avant `elements.js`.
@@ -358,21 +361,23 @@ Le chat garde en mémoire ses derniers messages entre les scènes (localStorage 
 - Vérification visuelle : si les captures du panneau navigateur échouent (panneau masqué), utiliser
   `node outils/capturer.mjs <page> [instants…]` et lire le PNG.
 
-## codex-stream (la boîte à outils de stream de CodexVTT)
+## codex-stream (l'ancienne boîte à outils, figée) et le lecteur de CodexVTT
 
-`codex-stream/` : `src/` (apparence.js = la fiche de traits → formes d'un buste 200×240 ; exemples.js = le catalogue PROVISOIRE ;
-filtres.js ; scenette.js ; squelette.js + squelette.css (en pied, moteur des gestes) ; arene.js ; coeur.js = `CodexStream.brancher` + `fiche`/`dessiner`/thèmes) → `node construire.mjs` → `dist/codex-stream.js`
-(un module ES, version = date + commit) + widgets (table, perso, jets, scenette, combat, demo), ET `_modele/js/codex-stream.js` (version
-classique, un `<script>` ordinaire : à recopier dans les 4 overlays après chaque construction). SEULE source du dessin des personnages : on
-modifie `codex-stream/src/`, jamais une copie. `dist/` est copié par la session CodexVTT dans `codex-web/public/stream/` : widgets à coller
-dans OBS par n'importe quel streamer (`?cle=…&filtre=…&moi=…`). Filtres génériques : aplat (style du bouffon), neon, sticker, ecusson, vitrail (« conte » = aplat) ; thèmes
-(`?theme=`, `CodexStream.themes()`) : neon, conte, mission, comics (couleurs + police Google Fonts + filtre). L'apparence est enregistrée dans CodexVTT (labo, MJ seulement ; champ `appearance` du spectateur). Nos scènes JDR passent par ce module
-(version classique).
+`codex-stream/` : FIGÉ (2026-10-20), gardé pour mémoire et pour UN fichier : `_modele/css/squelette.css` (le moteur des gestes du bouffon de
+Patagrain, sorti par `node construire.mjs`, qui écrit aussi `dist/` mais PLUS `_modele/js/codex-stream.js`). `src/` (apparence, exemples, filtres,
+scenette, squelette, arene, coeur) a servi de référence à la réécriture TypeScript de CodexVTT. Filtres : aplat (style du bouffon), neon, sticker,
+ecusson, vitrail (« conte » = aplat) ; thèmes (`?theme=`, `CodexStream.themes()`) : neon, conte, mission, comics. Les widgets OBS (table, perso, jets,
+scenette, combat, demo) sont désormais servis et retouchés par CodexVTT (`codex-web/public/stream/`, doc `docs/KIT-STREAM.md`).
 DÉCIDÉ (2026-10-19) — LE KIT DE STREAM JDR DE CODEXVTT : `codex-stream/PLAN-KIT-JDR.md` (la référence). Le moteur (dessin + animation des
 personnages) DÉMÉNAGE dans CodexVTT (cœur TypeScript + module Angular + fichiers FABRIQUÉS pour OBS) ; CodexVTT fournit un kit (adresses en ligne
 ou pack zip local : données de la table, animations des jets, réglages adresse + clé) ; « il parle » = Discord StreamKit + CSS généré par
 CodexVTT, SANS BOT (notre bot « voix » est retiré : serveur/voix/RETIRER-LE-BOT.md ; jdr.discord.actif = false par défaut). Nos overlays
 deviennent des CLIENTS du kit ; codex-stream/ sera gelé puis retiré.
+GELÉ (2026-10-20) : CodexVTT est MAÎTRE du dessin et du créateur (cœur TypeScript dans codex-web/src/app/stream-kit/core/, testé à
+l'identique contre notre dist 43beb14). On ne change PLUS le dessin dans codex-stream/src : toute retouche (coiffe, forme, trait) se demande
+à la session CodexVTT. INTÉGRÉ (2026-10-20) : les 4 overlays utilisent le lecteur de CodexVTT (v3.27.1) comme `js/codex-stream.js` ; mise à jour =
+recopier `codex-web/public/stream/codex-stream-classique.js` dans `_modele/js/codex-stream.js` et les 4 overlays (LF), puis vérifier les 4
+`scenes/jdr.html?test=1` et `design/moodboard-persos.html`. Restent à faire (étape 6 du plan) : retirer le catalogue, `js/voix.js`, puis codex-stream/.
 DÉCIDÉ (2026-10-15) : le créateur de personnage sera UNIQUEMENT dans CodexVTT (interface graphique du labo, apparence liée à la fiche).
 CODE DE PERSONNAGE : `CodexStream.code(fiche)` → « PERSO1-… » (l'apparence en une ligne, à passer d'une table à l'autre ; page dist/codes.html),
 `CodexStream.depuisCode(texte)`. Toute fiche est nettoyée avant d'être dessinée (`Apparence.nettoyer` : traits connus, couleurs #…, noms courts).

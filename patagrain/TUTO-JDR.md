@@ -154,8 +154,8 @@ Pas besoin de dessin : chaque personnage est décrit par ses traits (son **appar
 ### Les personnages : d'où viennent leurs dessins
 
 Tes héros ne sont plus dessinés à la main : chacun est une **fiche d'apparence** (tête, cheveux, tenue, objets en main…),
-et la boîte à outils de CodexVTT le dessine, en buste sur sa carte et **en pied dans l'arène**, sur le squelette de ton bouffon (les mêmes
-gestes que lui). Pour changer l'allure d'un personnage : **CodexVTT › labo › Personnages** (le créateur), sur sa fiche. Son apparence
+et CodexVTT le dessine et l'anime, en buste sur sa carte et **en pied dans l'arène** (il court, lance un sort, frappe… puis réagit au
+résultat, comme ton bouffon). Pour changer l'allure d'un personnage : **CodexVTT › labo › Personnages** (le créateur), sur sa fiche. Son apparence
 enregistrée là passe avant tout, même pour un héros de la table.
 
 ### 3.4 Comment l'overlay reconnaît les personnages

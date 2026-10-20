@@ -1,5 +1,10 @@
 # codex-stream : la boîte à outils de stream de CodexVTT
 
+> **FIGÉE (2026-10-20).** CodexVTT a repris le dessin et l'animation des personnages (cœur TypeScript, `codex-web/src/app/stream-kit/`).
+> Les widgets OBS sont servis et retouchés par CodexVTT (`codex-web/public/stream/`, doc `docs/KIT-STREAM.md`). Les overlays de la famille
+> utilisent son **lecteur** (`codex-web/public/stream/codex-stream-classique.js`) comme `js/codex-stream.js`. Ce dossier ne sert plus qu'à
+> produire `_modele/css/squelette.css` (le moteur des gestes du bouffon de Patagrain). Ce qui suit décrit l'ancienne boîte à outils, pour mémoire.
+
 Les personnages de la partie, **dessinés**, dans OBS. Le module lit la table CodexVTT en **mode spectateur** (lecture
 seule : aucun effet sur l'application ni sur les joueurs) et fournit :
 
@@ -121,10 +126,10 @@ L'écusson ne se découpe pas en morceaux : en pied, il est dessiné en aplat.
 
 ## Les overlays de la famille
 
-Ils n'ont plus de logique de dessin : leurs scènes JDR chargent `js/codex-stream.js` (la version classique, copiée depuis
-`_modele/js/`) et dessinent avec `CodexStream.fiche` + `CodexStream.dessiner` (filtre réglé par `config.js › jdr.dessin`),
-les scénettes avec `CodexStream.Scenette`. Après chaque `node construire.mjs` : recopier `_modele/js/codex-stream.js` dans les
-overlays (`patagrain`, `johnvongurt`, `mordethrhedan`, `ambries`). Le client Socket.IO est chargé à côté du module (`socket.io.min.js`), sauf si la page a déjà `window.io`.
+Ils n'ont plus de logique de dessin : leur `js/codex-stream.js` est le lecteur de CodexVTT (copié dans `_modele/js/` puis dans les 4 overlays ;
+on ne le modifie jamais ici). Leurs scènes JDR dessinent avec `CodexStream.fiche` + `CodexStream.dessiner` (filtre réglé par `config.js › jdr.dessin`),
+les scénettes avec `CodexStream.Scenette.jouer(…, { fiche, forme, filtre })` (animées membre par membre), l'arène de Patagrain avec `CodexStream.Arene.monter`.
+`node construire.mjs` n'écrit plus `_modele/js/codex-stream.js` (seulement `dist/` et `_modele/css/squelette.css`).
 
 **Vocabulaire des jets** :
 - `verdict` : `crit` | `fumble` | `ok` | `rate` | `''`.

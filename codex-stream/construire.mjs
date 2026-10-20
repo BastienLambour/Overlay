@@ -2,8 +2,10 @@
    Assemble la boîte à outils : src/*.js → dist/codex-stream.js (UN module ES, sans dépendance),
    avec son numéro de version en tête. dist/ est ce qu'on livre à CodexVTT (codex-web/public/stream/),
    avec dist/socket.io.min.js et les pages de widgets/.
-   Et la version CLASSIQUE (un <script> ordinaire : marche en fichiers locaux, file://, comme dans OBS) pour les overlays
-   de la famille : ../_modele/js/codex-stream.js, recopiée dans chaque overlay qui a une scène JDR.
+   Et la version CLASSIQUE (un <script> ordinaire) : dist/codex-stream-classique.js, gardée pour mémoire.
+   GELÉ (2026-10-20) : les overlays n'utilisent PLUS cette construction. Leur js/codex-stream.js est le lecteur de CodexVTT
+   (codex-web/public/stream/codex-stream-classique.js, copié dans _modele/js/ puis dans chaque overlay). Seul
+   ../_modele/css/squelette.css (le moteur des gestes du bouffon de Patagrain) sort encore d'ici.
      node construire.mjs
    ===================================================================== */
 import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
@@ -50,9 +52,9 @@ const BASE_SCRIPT = (typeof document !== 'undefined' && document.currentScript &
 ${embarque}${morceaux.map(f => `\n// ----- ${f} -----\n` + lire(f)).join('\n')}
 `.replace("typeof import.meta !== 'undefined' ? import.meta.url : location.href", 'BASE_SCRIPT');
 if (classique.includes('import.meta')) throw new Error('import.meta reste dans la version classique');
-writeFileSync(join(ICI, '..', '_modele', 'js', 'codex-stream.js'), classique);
+writeFileSync(join(ICI, 'dist', 'codex-stream-classique.js'), classique);   // plus vers _modele/ : les overlays ont le lecteur de CodexVTT
 cpSync(join(ICI, 'widgets'), join(ICI, 'dist'), { recursive: true });
 writeFileSync(join(ICI, 'dist', 'squelette.css'), CSS);
 mkdirSync(join(ICI, '..', '_modele', 'css'), { recursive: true });
 writeFileSync(join(ICI, '..', '_modele', 'css', 'squelette.css'), CSS);
-console.log(`dist/codex-stream.js  (version ${VERSION}, ${Math.round(texte.length / 1024)} Ko) + widgets ; _modele/js/codex-stream.js (classique)`);
+console.log(`dist/codex-stream.js  (version ${VERSION}, ${Math.round(texte.length / 1024)} Ko) + widgets ; dist/codex-stream-classique.js ; _modele/css/squelette.css`);
