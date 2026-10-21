@@ -281,9 +281,9 @@ la partie, le dépannage). En bref :
 
 | Source | Position (x, y) | Taille (l × h) |
 |---|---|---|
-| CodexVTT | `60`, `80` | `1400` × `788` |
-| Animations des jets | `60`, `80` | `1400` × `788` |
-| Cartes des personnages | `53`, `908` | `1414` × `130` |
+| CodexVTT | `60`, `60` | `1440` × `810` |
+| Animations des jets | `60`, `60` | `1440` × `810` |
+| Cartes des personnages | `60`, `896` | `1440` × `150` |
 
 6. Ordre final : `Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `CodexVTT`.
 7. Facultatif : **Qui parle** (le personnage de la carte parle quand son joueur parle sur Discord) : TUTO-JDR, 3.9.

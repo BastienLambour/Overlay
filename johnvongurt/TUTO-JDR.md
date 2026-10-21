@@ -98,14 +98,14 @@ Le nom de la campagne se change dans `reglages.html` › **Scène JDR**, puis **
 
 1. **Sources › + › Navigateur**, nomme-la « Cartes des personnages ».
 2. **Décoche** Fichier local ; **URL** : l'adresse des cartes (2.2).
-3. **Largeur** `1414`, **Hauteur** `130`. Coche **Actualiser le navigateur quand la scène devient active**. **OK**.
+3. **Largeur** `1440`, **Hauteur** `150`. Coche **Actualiser le navigateur quand la scène devient active**. **OK**.
 4. Glisse-la **au-dessus** de « Overlay JDR », puis **Ctrl + E** avec les chiffres du tableau 3.6.
 
 ### 3.5 Les animations des jets
 
 1. **Sources › + › Navigateur**, nomme-la « Animations des jets ».
 2. **Décoche** Fichier local ; **URL** : l'adresse des animations (2.2).
-3. **Largeur** `1400`, **Hauteur** `788`. Coche **Actualiser le navigateur quand la scène devient active**. **OK**.
+3. **Largeur** `1440`, **Hauteur** `810`. Coche **Actualiser le navigateur quand la scène devient active**. **OK**.
 4. Glisse-la **tout en haut** (sous les alertes), puis **Ctrl + E** avec les chiffres du tableau 3.6 : la même zone que la table.
 
 Pour la couper un soir : l'œil 👁 à côté de son nom.
@@ -114,10 +114,10 @@ Pour la couper un soir : l'œil 👁 à côté de son nom.
 
 | Source | Position 1080p | Taille 1080p | Position 1440p | Taille 1440p |
 |---|---|---|---|---|
-| CodexVTT | `60`, `80` | `1400` × `788` | `80`, `107` | `1867` × `1051` |
-| Animations des jets | `60`, `80` | `1400` × `788` | `80`, `107` | `1867` × `1051` |
-| Cartes des personnages | `53`, `908` | `1414` × `130` | `71`, `1211` | `1885` × `173` |
-| Qui parle (3.9) | `53`, `908` | `1414` × `130` | `71`, `1211` | `1885` × `173` |
+| CodexVTT | `60`, `60` | `1440` × `810` | `80`, `80` | `1920` × `1080` |
+| Animations des jets | `60`, `60` | `1440` × `810` | `80`, `80` | `1920` × `1080` |
+| Cartes des personnages | `60`, `896` | `1440` × `150` | `80`, `1195` | `1920` × `200` |
+| Qui parle (3.9) | `60`, `896` | `1440` × `150` | `80`, `1195` | `1920` × `200` |
 
 > 💡 Pour voir les zones : ouvre `scenes/jdr.html?apercu=1` dans ton navigateur.
 
@@ -146,11 +146,11 @@ source de plus, posée **exactement sur les cartes**. Il faut **OBS 30 ou plus r
 2. **Le CSS, dans CodexVTT** (ou demandé au MJ) : Sources pour OBS (ouverte avec `&themes=famille`, 2.2) ›
    **Les cartes des personnages**, avec **le thème Mission, le MJ et les mêmes personnages, dans le même ordre** que ta source des cartes. Sous
    l'aperçu, section **Il parle (Discord StreamKit)** : colle l'identifiant de chacun, mets **Taille de la source des cartes** à
-   `1414` × `130`, clique **Fabriquer le CSS**, puis **Copier le CSS**.
+   `1440` × `150`, clique **Fabriquer le CSS**, puis **Copier le CSS**.
 3. **L'adresse, chez Discord** : ouvre <https://streamkit.discord.com/overlay> › **Install for OBS** › **Voice Widget** : autorise
    Discord, choisis le serveur et le salon vocal de la partie, puis copie l'adresse affichée.
-4. **Dans OBS** : **Sources › + › Navigateur**, nomme-la « Qui parle ». **URL** : l'adresse de Discord. **Largeur** `1414`,
-   **Hauteur** `130`. Dans **CSS personnalisé** : efface tout et colle le CSS de CodexVTT. **OK**.
+4. **Dans OBS** : **Sources › + › Navigateur**, nomme-la « Qui parle ». **URL** : l'adresse de Discord. **Largeur** `1440`,
+   **Hauteur** `150`. Dans **CSS personnalisé** : efface tout et colle le CSS de CodexVTT. **OK**.
 5. Glisse-la **juste au-dessus** de « Cartes des personnages », puis **Ctrl + E** avec la même ligne que les cartes (3.6).
 
 - Un joueur sans identifiant : sa carte ne s'anime pas, rien d'autre ne change. Les autres membres du salon ne s'affichent jamais.

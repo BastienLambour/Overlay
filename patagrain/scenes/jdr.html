@@ -11,10 +11,10 @@
 <!--
   Scène « JDR » (disposition A, « table en bas ») : source Navigateur 1920 × 1080. Même structure dans les 4 overlays :
   le décor de la chaîne, le titre de la campagne, le chat à droite, et deux zones pour les sources de CodexVTT :
-    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 40 · y 36 · 1500 × 844
-                                                        (canevas 1440p : x 53 · y 48 · 2000 × 1125)
-    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=conte) : x 40 · y 898 · 1500 × 146
-                                                        (canevas 1440p : x 53 · y 1197 · 2000 × 195)
+    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 60 · y 60 · 1440 × 810
+                                                        (canevas 1440p : x 80 · y 80 · 1920 × 1080)
+    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=conte) : x 60 · y 896 · 1440 × 150
+                                                        (canevas 1440p : x 80 · y 1195 · 1920 × 200)
   Les jets : source « Les animations des jets » de CodexVTT, au-dessus de tout, sur la zone de la table. Voir TUTO-JDR.
   Réglages : reglages.html › Scène JDR (le nom de la campagne).
   ?apercu=1 : les zones · ?chat=0 : pas de chat · ?titre=…
@@ -34,8 +34,8 @@
   const C = CONFIG.jdr || {};
   const p = Commun.params;
   // --- La disposition A : la table, la rangée des cartes, le titre, le chat ---
-  const TABLE = { x: 40, y: 36, l: 1500, h: 844 }, CARTES = { x: 40, y: 898, l: 1500, h: 146 };
-  const COLONNE = { x: 1580, l: 300 };            // à droite de la table : le titre, puis le chat
+  const TABLE = { x: 60, y: 60, l: 1440, h: 810 }, CARTES = { x: 60, y: 896, l: 1440, h: 150 };   // les MÊMES dans les 4 overlays
+  const COLONNE = { x: 1540, l: 320 };            // à droite de la table : le titre, puis le chat
   const voir = cle => p.get(cle) !== '0';
 
   // --- le décor : la table de jeu est un trou transparent (OBS y place la capture de CodexVTT) ---
@@ -53,7 +53,7 @@
   ecran.appendChild(fronton);
 
   // --- à droite, sous le titre : le chat ---
-  const BAS = { x: COLONNE.x, y: TABLE.y + 240, l: COLONNE.l, h: 1044 - (TABLE.y + 240) };
+  const BAS = { x: COLONNE.x, y: TABLE.y + 240, l: COLONNE.l, h: CARTES.y + CARTES.h - (TABLE.y + 240) };
   if (voir('chat')) Composants.chat(ecran, BAS);
 
   Commun.demarrer();

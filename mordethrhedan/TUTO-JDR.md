@@ -125,10 +125,10 @@ Les noms des cartes et des jets s'écrivent dans **ta** police, Dyer, seulement 
 
 | Source | Position 1080p | Taille 1080p | Position 1440p | Taille 1440p |
 |---|---|---|---|---|
-| CodexVTT | `45`, `45` | `1440` × `810` | `60`, `60` | `1920` × `1080` |
-| Animations des jets | `45`, `45` | `1440` × `810` | `60`, `60` | `1920` × `1080` |
-| Cartes des personnages | `45`, `888` | `1440` × `150` | `60`, `1184` | `1920` × `200` |
-| Qui parle (3.11) | `45`, `888` | `1440` × `150` | `60`, `1184` | `1920` × `200` |
+| CodexVTT | `60`, `60` | `1440` × `810` | `80`, `80` | `1920` × `1080` |
+| Animations des jets | `60`, `60` | `1440` × `810` | `80`, `80` | `1920` × `1080` |
+| Cartes des personnages | `60`, `896` | `1440` × `150` | `80`, `1195` | `1920` × `200` |
+| Qui parle (3.11) | `60`, `896` | `1440` × `150` | `80`, `1195` | `1920` × `200` |
 
 > 💡 Pour voir les zones : ouvre `scenes/jdr.html?apercu=1` dans ton navigateur.
 

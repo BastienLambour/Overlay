@@ -323,9 +323,9 @@ la partie, le dépannage). En bref :
 
 | Source | Position (x, y) | Taille (l × h) |
 |---|---|---|
-| CodexVTT | `45`, `45` | `1440` × `810` |
-| Animations des jets | `45`, `45` | `1440` × `810` |
-| Cartes des personnages | `45`, `888` | `1440` × `150` |
+| CodexVTT | `60`, `60` | `1440` × `810` |
+| Animations des jets | `60`, `60` | `1440` × `810` |
+| Cartes des personnages | `60`, `896` | `1440` × `150` |
 
 6. **La police Dyer** sur les deux sources de CodexVTT : TUTO-JDR, 3.6.
 7. Ordre final : `Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `CodexVTT` · `Fond`.

@@ -221,8 +221,9 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
     · « Les animations des jets » (`/stream/animations.html?cle=…&theme=…`), au-dessus de tout, sur la zone TABLE.
   Thèmes (cachés par défaut dans CodexVTT, `themes=famille` pour les montrer ; ou `&theme=` à la main) : mordethrhedan neon (+ police Dyer :
   `obs/police-dyer.css` à coller dans le CSS personnalisé des deux sources + `&police-titre=Dyer`), johnvongurt mission, ambries comics,
-  patagrain conte. Zones TABLE / CARTES (1080p) : mordethrhedan 45,45 1440×810 / 45,888 1440×150 · johnvongurt 60,80 1400×788 / 53,908 1414×130 ·
-  ambries 60,60 1400×788 / 60,896 1400×140 · patagrain 40,36 1500×844 / 40,898 1500×146. `?apercu=1` les montre ; `?chat=0`, `?titre=`.
+  patagrain conte. MÊMES TAILLES PARTOUT (2026-10-21 : le CSS « Qui parle » de CodexVTT ne tombe juste que pour UNE taille de cartes) :
+  la MÊME disposition dans les 4 overlays : TABLE 60,60 1440×810 · CARTES 60,896 1440×150 (1440p : 80,80 1920×1080 · 80,1195 1920×200 ;
+  la taille par défaut de CodexVTT) · colonne titre + chat x 1540, 320 px de large, de y 60 (50 chez Ambries) à 1046. `?apercu=1` les montre ; `?chat=0`, `?titre=`.
   Le choix des personnages, du MJ, des sous-titres se fait dans CodexVTT (plus de tableau des places chez Patagrain). `reglages.js › oublierJdr`
   efface des mes-reglages.js toutes les anciennes clés JDR sauf `titre` (dont la clé spectateur et la clé du bot : des secrets inutiles ici).
   « QUI PARLE » (2026-10-21, facultatif) : une 4ᵉ source, le « Voice Widget » de Discord StreamKit, posée EXACTEMENT sur la zone CARTES, juste

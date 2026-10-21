@@ -324,9 +324,9 @@ le dépannage). En bref :
 
 | Source | Position 1440p | Taille 1440p | Position 1080p | Taille 1080p |
 |---|---|---|---|---|
-| Table | `53`, `48` | `2000` × `1125` | `40`, `36` | `1500` × `844` |
-| Animations des jets | `53`, `48` | `2000` × `1125` | `40`, `36` | `1500` × `844` |
-| Cartes des personnages | `53`, `1197` | `2000` × `195` | `40`, `898` | `1500` × `146` |
+| Table | `80`, `80` | `1920` × `1080` | `60`, `60` | `1440` × `810` |
+| Animations des jets | `80`, `80` | `1920` × `1080` | `60`, `60` | `1440` × `810` |
+| Cartes des personnages | `80`, `1195` | `1920` × `200` | `60`, `896` | `1440` × `150` |
 
 7. **+ › Capture audio d'application** › Discord (pour que le stream entende les joueurs).
 8. Ordre final : `Global — Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `Table` · `Discord`.

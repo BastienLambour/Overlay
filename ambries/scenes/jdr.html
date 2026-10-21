@@ -11,8 +11,8 @@
 <!--
   Scène « JDR » (disposition A, « table en bas ») : source Navigateur 1920 × 1080. Même structure dans les 4 overlays :
   le décor de la chaîne, le titre de la campagne, le chat à droite, et deux zones pour les sources de CodexVTT :
-    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 60 · y 60 · 1400 × 788
-    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=comics) : x 60 · y 896 · 1400 × 140
+    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 60 · y 60 · 1440 × 810
+    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=comics) : x 60 · y 896 · 1440 × 150
   Les jets : source « Les animations des jets » de CodexVTT, au-dessus de tout, sur la zone de la table. Voir TUTO (fiche JDR).
   Réglages : reglages.html › Scène JDR (le nom de la campagne).
   ?apercu=1 : les zones · ?chat=0 : pas de chat · ?titre=…
@@ -33,8 +33,8 @@
   const J = CONFIG.jdr || {};
   const p = Commun.params;
   // --- La disposition A : la table, la rangée des cartes, le titre, le chat ---
-  const TABLE = { x: 60, y: 60, l: 1400, h: 788 }, CARTES = { x: 60, y: 896, l: 1400, h: 140 };
-  const TITRE = { x: 1500, y: 40, l: 380, h: 150 }, CHAT = { x: 1500, y: 230, l: 360, h: 806 };
+  const TABLE = { x: 60, y: 60, l: 1440, h: 810 }, CARTES = { x: 60, y: 896, l: 1440, h: 150 };   // les MÊMES dans les 4 overlays
+  const TITRE = { x: 1540, y: 50, l: 320, h: 150 }, CHAT = { x: 1540, y: 230, l: 320, h: 816 };
   Composants.fondDecoupe(ecran, [TABLE]);
   Composants.cadre(ecran, TABLE, { titre: 'La partie', nom: false, doodle: false, jeu: true });
   Composants.zoneApercu(ecran, CARTES, 'Cartes des personnages (CodexVTT)');
