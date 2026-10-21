@@ -18,7 +18,7 @@ G:\Projets\Overlay\
 ├── johnvongurt/         ← espace / mission control, le frère (port 5501)
 ├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502)
 └── ambries/             ← néon mauve comics/humour, au stade du moodboard (port 5503)
-codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexVTT a repris le dessin) ; sort encore _modele/css/squelette.css
+codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexVTT a repris le dessin) ; sort encore _modele/css/squelette.css (le bouffon)
 ```
 
 - **Un dossier par streamer, nommé d'après son pseudo Twitch** en minuscules (pas d'après le thème).
@@ -207,49 +207,27 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   (`node outils/capturer.mjs "transitions/x.html?mode=complet" 0 700 1400 --dossier=…`) ;
   signale aussi les erreurs JavaScript. L'outil de vérification visuelle par défaut. `--transparent` (fond transparent), `--decoupe=x,y,l,h`,
   `--fichier=<png>` : faire une IMAGE d'une source (ex. `mordethrhedan/outils/cadre-image.mjs` : le cadre néon en PNG).
-- **Module JDR (facultatif : seulement les overlays qui ont `scenes/jdr.html`)** : `js/socket.io.min.js` (client Socket.IO 4.8, copié : rien
-  téléchargé au chargement), `js/codex.js` (CodexVTT en mode SPECTATEUR, lecture seule : `Codex.brancher(rappels)`, `Codex.url()`, `?journal=1` ;
-  protocole `G:\Projets\Codex\codex-web\docs\SPECTATEUR.md`), `js/partie.js` (objet `Partie`, ne dessine RIEN) : la table construite depuis
-  CodexVTT (`state.characters` : nom, portrait, PV, forme ; plus rien à recopier dans les réglages), `config.js › jdr.monPerso` (nom du perso ou
-  id de fiche : l'overlay d'un JOUEUR met sa carte en avant, `moi: true`, et joue ses jets en grand), lecture des jets (`geste` d'après la
-  compétence, `verdict`, `mot`, `resultat`), PNJ, tour de combat, démo `?test=1`. Table RÉGLÉE facultative (`{ places: [{ nom, mj, fiche, …} ] }`) : affichée tout
-  de suite même sans CodexVTT, le MJ (`mj: true`) n'étant pas un personnage CodexVTT ; reliée aux fiches par id ou par nom, les autres persos s'ajoutent. Rappels : `table`, `perso`, `coup`, `tour`, `jet`, `etat`.
-  `ajouter` (persos CodexVTT hors des places) : non par défaut s'il y a des places (`jdr.ajouterAutres`), sauf démo sans joueur réglé ;
-  un jet d'un perso de joueur sans carte arrive avec `perso: null`, `pnj: false` et `inconnu: { nom, portrait, apparence, forme… }` :
-  une scène joue TOUS les jets (perso, sinon inconnu, sinon PNJ). Règle : cartes = seulement les persos/joueurs réglés ; scènes = tout jet.
-  Chaque overlay DESSINE à son style (cartes, arène des jets). Plusieurs streamers d'une même partie (MJ + joueurs) : même adresse, même clé
-  spectateur ; chacun mixe son overlay sur sa vidéo, le retard Twitch est donc le même : rien à synchroniser. Les commandes du chat restent
-  propres à chaque chaîne. `js/voix.js` (bot Discord « voix » du VPS) + `Partie.voix((perso, oui) => …)` : qui parle, d'après le champ `discord`
-  des places ; `Partie.placesReglees()` = la table réglée de `jdr.mj { nom, discord }` (le MJ a sa carte) + `jdr.joueurs [[perso, pseudo Discord]…]`. Un overlay qui a son propre format de table (Patagrain : `jdr.places`) le garde
-  et passe ses places converties à `Partie.brancher(…, { places })` (ne jamais casser un format que des mes-reglages.js utilisent déjà).
-  Config : `jdr { titre, monPerso, mj, joueurs, autresJets, pnj, dureeResultat, attenue, codex { actif, adresse, cle }, discord { actif, adresse, cle } }`
-  (clés = SECRETS → mes-reglages.js). Scène JDR (disposition A « table en bas » : table CodexVTT
-  en grand, cartes dessous, titre + chat à droite) dans mordethrhedan (néon), johnvongurt (mission control), ambries (comics) : chacun a `css/jdr.css`
-  + `js/jdr.js` avec la MÊME interface `JDR.carte(ecran, z, perso, opts)` (.maj .coup .tour .parler .oter), `JDR.jet(ecran, z, jet, { petit })`,
-  `JDR.file(jouer)` : seul le dessin change. Patagrain garde sa scène (héros dessinés, arène), branchée sur le même moteur.
-- **Personnages (module JDR)** : AUCUNE logique de dessin dans les overlays. Tout vient de `js/codex-stream.js` = LE LECTEUR DE CODEXVTT
-  (FICHIER COMMUN, copié tel quel depuis `G:ProjetsCodexcodex-webpublicstreamcodex-stream-classique.js`, compilé par CodexVTT
-  [`tools/lecteur/construire.mjs`, depuis `src/app/stream-kit/`] → `_modele/js/` → les 4 overlays, en LF ; on ne le modifie JAMAIS ici : un écart
-  se signale à la session CodexVTT). Il donne `CodexStream`, `Apparence`, `Filtres`, `Scenette`, `window.PERSOS` (catalogue PROVISOIRE).
-  Les scènes JDR : `CodexStream.fiche(perso, { aventurier, catalogue, nom })` (apparence liée dans le LABO de CodexVTT, champ `appearance` →
-  `perso.apparence` dans Partie ; sinon le catalogue par le nom ; sinon aventurier, ou null pour garder le portrait CodexVTT),
-  `CodexStream.dessiner(fiche, { filtre, expression, forme, cadrage })` (cadrages buste, tete, mi-corps, pied ; la bouche bouge quand il parle,
-  K.O. à 0 PV, forme de CodexVTT), `JDR.scenette(ecran, zone, jet)` → `CodexStream.Scenette.jouer(el, jet, { fiche, forme, filtre, dessin, zone, pied,
-  duree, denouement })` (pendant un jet, le perso passe AU-DESSUS DU CHAT, joue son geste puis réagit ; AVEC `fiche` il est ANIMÉ membre par membre,
-  sans elle le `dessin` fixe bouge d'un bloc ; classes `.cs-scenette .cs-fond .cs-carte .cs-perso .cs-effet` habillées dans `css/jdr.css`).
-  Le style = `config.js › jdr.dessin` (réglages › Scène JDR › « Style des personnages ») : mordethrhedan neon, johnvongurt ecusson, ambries sticker,
-  patagrain aplat (aplat = le style du bouffon : aplats sans contour ; « conte » = son ancien nom, compris).
-  EN PIED = LE PANTIN de CodexVTT (groupes `data-slot` / `data-os`, animé par le moteur JS du lecteur, mêmes noms de gestes) : plus de classes
-  .bf- sur les personnages, plus de SQUELETTE_CSS dans le lecteur. L'ARÈNE (`CodexStream.Arene.monter(zone, { dessin, duree, filtre })` : le personnage
-  en pied joue le geste du jet puis réagit ; il est animé d'après `jet.fiche` / `jet.forme`, filtre = option ou `CONFIG.jdr.dessin` ; `dessin` seulement
-  si le jet n'a pas de fiche ; classes .arene-perso, .arene-carte…, habillées par l'overlay) = la mise en scène de l'ancienne arène de Patagrain.
-  LE BOUFFON DE PATAGRAIN garde SON moteur : `css/squelette.css` (classes .bf-*, gestes marche, saute, chute, hop, danse…, généré par
-  codex-stream/construire.mjs dans `_modele/css/`), chargé AVANT `css/bouffon.css` (chapeau, grelots, décors) sur ses 12 pages.
-  Patagrain : PLUS AUCUN DESSIN de personnage : cartes en mi-corps et arène en pied par le lecteur, ses héros = des fiches du catalogue (patagrain,
-  zokhran, namerya, kenai, trayss [formes Dragon / Humaine / Entre deux], baheng, dvergrost). Cartes : médaillon posé en bas.
-  Option `jdr.enPied` (Mordeth, John, Ambries ; réglages « Personnages en pied dans les scénettes », non par défaut) : la scénette = l'arène, en pied.
-  LE CRÉATEUR DE PERSONNAGE est dans CodexVTT (/labo/persos) : plus de createur.html dans les overlays (retiré le 2026-10-15).
-  `design/moodboard-persos.html` (les 6 styles) dessine via le lecteur.
+- **Scène JDR (facultative : `scenes/jdr.html`, dans les 4 overlays) — HARMONISÉE le 2026-10-21** : la MÊME structure partout,
+  seul le décor change. L'overlay n'a que le DÉCOR, le TITRE de la campagne (`config.js › jdr.titre`, seul réglage JDR) et le CHAT ;
+  il ne se branche plus du tout sur CodexVTT (plus de js/codex.js, partie.js, socket.io.min.js, codex-stream.js, jdr.js, voix.js).
+  Trois sources OBS de CodexVTT se posent avec lui (adresses composées par CodexVTT : `<adresse>/dashboard?labs=stream&themes=famille`
+  › Sources pour OBS ; doc `G:/Projets/Codex/codex-web/docs/KIT-STREAM.md`) :
+    · la CAPTURE de la fenêtre CodexVTT, SOUS l'overlay, dans son trou transparent (zone TABLE) ;
+    · « Les cartes des personnages » (`/stream/cartes.html?cle=…&theme=…&mj=1&persos=…&sous=…`), AU-DESSUS de l'overlay, zone CARTES
+      (pas de trou : la source est transparente entre les cartes, le décor doit se voir) ;
+    · « Les animations des jets » (`/stream/animations.html?cle=…&theme=…`), au-dessus de tout, sur la zone TABLE.
+  Thèmes (cachés par défaut dans CodexVTT, `themes=famille` pour les montrer ; ou `&theme=` à la main) : mordethrhedan neon (+ police Dyer :
+  `obs/police-dyer.css` à coller dans le CSS personnalisé des deux sources + `&police-titre=Dyer`), johnvongurt mission, ambries comics,
+  patagrain conte. Zones TABLE / CARTES (1080p) : mordethrhedan 45,45 1440×810 / 45,888 1440×150 · johnvongurt 60,80 1400×788 / 53,908 1414×130 ·
+  ambries 60,60 1400×788 / 60,896 1400×140 · patagrain 40,36 1500×844 / 40,898 1500×146. `?apercu=1` les montre ; `?chat=0`, `?titre=`.
+  Le choix des personnages, du MJ, des sous-titres se fait dans CodexVTT (plus de tableau des places chez Patagrain). `reglages.js › oublierJdr`
+  efface des mes-reglages.js toutes les anciennes clés JDR sauf `titre` (dont la clé spectateur et la clé du bot : des secrets inutiles ici).
+  Retirés le 2026-10-21 : le bot Discord « voix » (« qui parle » reviendra par Discord StreamKit, via CodexVTT), l'arène et les scénettes, les
+  cartes dessinées par l'overlay, les héros préfaits, `design/moodboard-persos.html`, le moodboard et la maquette JDR de Mordeth.
+- **Personnages** : AUCUN dessin de personnage dans les overlays : tout est dessiné et animé par CodexVTT (MAÎTRE du dessin et du créateur,
+  labo › Personnages). Les overlays n'ont plus le lecteur (`js/codex-stream.js`). LE BOUFFON DE PATAGRAIN garde SON moteur :
+  `css/squelette.css` (classes .bf-*, gestes marche, saute, chute, hop, danse…, généré par codex-stream/construire.mjs dans `_modele/css/`),
+  chargé AVANT `css/bouffon.css` (chapeau, grelots, décors) sur ses 11 pages.
 - `chaine/reseaux.js` : logos des réseaux (Discord, YouTube, TikTok, Instagram, X, Twitch, Kick, Bluesky), d'une couleur
   (currentColor) ; `Reseaux.svg(titre, taille, style)` → le logo si le titre d'un panneau est un réseau, sinon '' (l'overlay garde
   alors son icône) ; `Reseaux.cle(titre)`. Chargé par `kit.html` avant `elements.js`.
@@ -295,12 +273,8 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   existant `/etc/ssl/private/bastien-lambour.fr.cer` (vérifié : il doit couvrir le nom) ; UN fichier Nginx, aucun autre site touché
   (le VPS héberge d'autres sites !), retiré si `nginx -t` refuse ; services systemd
   `overlays-webhook` + `overlays-maj.timer`, Nginx (ou Caddy s'il est là). Testé en conteneur (systemd simulé, vrai Nginx).
-- `voix/` : **bot Discord « voix »** (qui parle dans un salon vocal → overlays ; scène JDR de Patagrain, `js/voix.js`). `voix.mjs` (discord.js +
-  @discordjs/voice + ws : SEULE partie avec des bibliothèques npm, `npm ci` sur le VPS, node_modules jamais dans Git) : suit `SUIVRE` (le MJ) dans
-  les salons vocaux, micro coupé, `selfDeaf: false`, repère qui parle à l'arrivée des paquets (rien de déchiffré) ; WebSocket 127.0.0.1:9322 `/voix`
-  (Nginx/Caddy : `location /voix` ajouté par installer.sh), `{ type:'bonjour', cle }` puis `salon` / `parle` ; `--simulation` (faux salon).
-  `installer-voix.sh` (après installer.sh) : jeton demandé, `/etc/overlays-voix.env` (DISCORD_JETON, SUIVRE, SALON, CLE — SECRETS), services
-  `overlays-voix` + `overlays-voix-maj.path` (relance quand le dépôt change). Testé : simulation → overlay ; pas le vrai Discord ni le VPS.
+- `voix/` : l'ancien bot Discord « voix » est RETIRÉ (code effacé le 2026-10-21, `location /voix` retiré d'installer.sh) ; reste
+  `voix/RETIRER-LE-BOT.md` (l'effacer d'un VPS : services, /etc/overlays-voix.env, node_modules, l'appli Discord). Fait chez l'utilisateur.
 - On ne se connecte JAMAIS au VPS à la place de l'utilisateur (pas de mot de passe saisi par nous) : il lance installer.sh lui-même.
 
 Pour `chat.js`, `son.js`, `transition.js`, `commun.js` : partir de la version d'un overlay
@@ -327,7 +301,8 @@ Le chat garde en mémoire ses derniers messages entre les scènes (localStorage 
 - **OBS** : source Navigateur 1920×1080, cocher « Actualiser le navigateur quand la scène
   devient active » pour les écrans animés. Webcam : Ctrl+E, zone de délimitation
   « Mettre à l'échelle à l'extérieur » + « Rogner ».
-- **Aperçu** : `preview_start` avec le nom de l'overlay (`outils/serveur-apercu.mjs`, sans cache) ;
+- **Aperçu** : `preview_start` avec le nom de l'overlay (`outils/serveur-apercu.mjs`, sans cache) ; `codexvtt-stream` (port 5511) sert les
+  sources OBS de CodexVTT (`codex-web/public/stream/`, en démo : `cartes.html?demo=1&theme=…`, `animations.html?demo=1`) ;
   l'aperçu en `file://` ne charge pas les fichiers voisins. Un serveur avec cache (ex. `python -m
   http.server`) ressert d'anciens SVG/JS après modification : c'est pour ça qu'on ne l'utilise plus.
   Côté streamer : Ctrl+F5 dans le navigateur, et dans OBS › Propriétés de la source ›
@@ -371,18 +346,17 @@ scenette, combat, demo) sont désormais servis et retouchés par CodexVTT (`code
 DÉCIDÉ (2026-10-19) — LE KIT DE STREAM JDR DE CODEXVTT : `codex-stream/PLAN-KIT-JDR.md` (la référence). Le moteur (dessin + animation des
 personnages) DÉMÉNAGE dans CodexVTT (cœur TypeScript + module Angular + fichiers FABRIQUÉS pour OBS) ; CodexVTT fournit un kit (adresses en ligne
 ou pack zip local : données de la table, animations des jets, réglages adresse + clé) ; « il parle » = Discord StreamKit + CSS généré par
-CodexVTT, SANS BOT (notre bot « voix » est retiré : serveur/voix/RETIRER-LE-BOT.md ; jdr.discord.actif = false par défaut). Nos overlays
+CodexVTT, SANS BOT (notre bot « voix » est retiré : serveur/voix/RETIRER-LE-BOT.md). Nos overlays
 deviennent des CLIENTS du kit ; codex-stream/ sera gelé puis retiré.
 GELÉ (2026-10-20) : CodexVTT est MAÎTRE du dessin et du créateur (cœur TypeScript dans codex-web/src/app/stream-kit/core/, testé à
 l'identique contre notre dist 43beb14). On ne change PLUS le dessin dans codex-stream/src : toute retouche (coiffe, forme, trait) se demande
-à la session CodexVTT. INTÉGRÉ (2026-10-20) : les 4 overlays utilisent le lecteur de CodexVTT (v3.27.1) comme `js/codex-stream.js` ; mise à jour =
-recopier `codex-web/public/stream/codex-stream-classique.js` dans `_modele/js/codex-stream.js` et les 4 overlays (LF), puis vérifier les 4
-`scenes/jdr.html?test=1` et `design/moodboard-persos.html`. Restent à faire (étape 6 du plan) : retirer le catalogue, `js/voix.js`, puis codex-stream/.
+à la session CodexVTT. Le 2026-10-20 les overlays ont lu son lecteur ; le 2026-10-21 ils n'en ont plus besoin (scène JDR = sources OBS
+de CodexVTT). Reste à faire : retirer codex-stream/ (en gardant la fabrication de _modele/css/squelette.css pour le bouffon, ou en la figeant).
 DÉCIDÉ (2026-10-15) : le créateur de personnage sera UNIQUEMENT dans CodexVTT (interface graphique du labo, apparence liée à la fiche).
 CODE DE PERSONNAGE : `CodexStream.code(fiche)` → « PERSO1-… » (l'apparence en une ligne, à passer d'une table à l'autre ; page dist/codes.html),
 `CodexStream.depuisCode(texte)`. Toute fiche est nettoyée avant d'être dessinée (`Apparence.nettoyer` : traits connus, couleurs #…, noms courts).
 ⚠ Le serveur de CodexVTT nettoie aussi les apparences à l'enregistrement, avec la MÊME règle (cleanAppearance,
 codex-api/src/room/appearance-clean.util.ts) : toute NOUVELLE CLÉ ou sous-clé d'apparence (dans Apparence.nettoyer) doit être signalée à la
 session CodexVTT, sinon le serveur la retire. Une nouvelle VALEUR d'une clé existante : la signaler aussi (libellés fr/en du créateur).
-Le catalogue (`codex-stream/src/exemples.js`, les héros de Patagrain refaits avec les traits) est PROVISOIRE : on le retire quand leurs
-apparences sont enregistrées dans le créateur de CodexVTT et liées à leurs fiches.
+Le catalogue (`codex-stream/src/exemples.js`, les héros de Patagrain refaits avec les traits) est repris par CodexVTT (PROVISOIRE chez lui
+aussi, jusqu'à ce que leurs apparences soient enregistrées dans son créateur et liées à leurs fiches).

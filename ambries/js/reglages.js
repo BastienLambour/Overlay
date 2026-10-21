@@ -242,9 +242,17 @@ window.MES_REGLAGES = ${formater(perso)};
       delete ob.type;
     }
     // Réglages qui n'existent plus (streamerbot, streamlabs : remplacés par StreamElements) : oubliés au prochain « Enregistrer »
+    // Scène JDR : elle n'a plus que le nom de la campagne (2026-10-21). Le bot Discord, l'animation des jets et les cartes sont
+    // retirés (les cartes et les jets : sources OBS de CodexVTT, réglées là-bas) : on oublie tous les autres réglages JDR,
+    // la clé spectateur de CodexVTT et la clé du bot comprises (des SECRETS qui ne servent plus ici).
+    function oublierJdr(o) {
+      const j = o && o.jdr; if (!j) return;
+      Object.keys(j).forEach(k => { if (k !== 'titre') delete j[k]; });
+    }
     const OBSOLETES = ['streamerbot', 'streamlabs'];
     OBSOLETES.forEach(k => delete enregistre[k]);
     if (enregistre.chaine) delete enregistre.chaine.reseaux;   // ancien champ « Réseaux » du kit (les logos viennent des panneaux)
+    oublierJdr(enregistre);
     let valeurs = copie(enregistre);                   // ce qu'il y a dans le formulaire
     const nom = enregistre.nomChaine || enregistre.id || 'Overlay';
     document.title = `${nom} — Réglages`;
@@ -729,6 +737,7 @@ window.MES_REGLAGES = ${formater(perso)};
       delete repris.id;
       OBSOLETES.forEach(k => delete repris[k]);
       if (repris.chaine) delete repris.chaine.reseaux;
+      oublierJdr(repris);
       const chemins = feuilles(repris);
       chemins.forEach(c => ecrireCle(valeurs, c, copie({ v: lire(repris, c) }).v));
       if (Array.isArray(repris.ambiances)) valeurs.ambiances = copie(repris.ambiances);

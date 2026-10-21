@@ -175,36 +175,12 @@ window.CONFIG = {
     jeuAuFollow: true,
     bulles: ["Merci d'être venus !", "À bientôt, aventuriers !"],
   },
-  // --- La scène JDR (scenes/jdr.html) : la table de jeu. Une place = qui joue (joueur), quel personnage (perso),
-  //     son Discord (pseudo, nom affiché ou identifiant : sa carte s'anime quand il parle). present: false = place vide ce soir.
-  //     perso : mj, zokhran, namerya, kenai, trayss (dragon), trayss-mi (entre les deux), trayss-humaine, baheng, dvergrost,
-  //             ou "autre" : un personnage sans dessin → la carte prend le portrait de sa fiche CodexVTT (un aventurier encapuchonné
-  //             en attendant, et dans l'arène des jets). nom / titre : vide = ceux du dessin ; pour « autre », nom = celui de la fiche CodexVTT.
+  // --- Scène JDR : les parties de jeu de rôle sur CodexVTT ---
+  // La scène n'a que le décor, le titre et le chat. La table (capture), les cartes des personnages et les jets viennent de
+  // CodexVTT, en sources OBS à part (« Les cartes des personnages », « Les animations des jets » : CodexVTT › labo › Sources
+  // pour OBS) ; leurs réglages (personnages, MJ, sous-titres, thème) se font là-bas. Voir le TUTO, fiche JDR.
   jdr: {
-    titre: "La Malédiction de Pangée",
-    dessin: "aplat",           // le style des personnages dessinés (boîte à outils de CodexVTT) : neon | sticker | ecusson | vitrail | aplat
-    attenue: true,                 // ceux qui se taisent sont un peu éteints
-    ajouterAutres: false,          // true = les personnages de CodexVTT qui n'ont pas de place ont aussi leur carte (en bout de table)
-    monPerso: "",                  // ton personnage dans CodexVTT si tu JOUES (pas le MJ) : sa carte en avant. Vide = tu es le MJ.
-    dureeResultat: 4,              // secondes : le résultat d'un jet reste affiché dans l'arène une fois les dés posés
-    // les jets PUBLICS de tes PNJ et créatures (CodexVTT) : joués dans l'arène par un aventurier encapuchonné à cette couleur
-    pnj: { jouer: true, couleur: "#5A2A3A" },
-    // CodexVTT en mode spectateur (lecture seule) : jets de dés, PV, tour de combat, forme de Trayss.
-    // adresse = celle de CodexVTT (ex. "https://codex.exemple.fr") ; la CLÉ est un SECRET : laisse-la vide ici,
-    // colle-la dans reglages.html › Scène JDR (elle va dans mes-reglages.js, jamais dans les zips).
-    codex: { actif: true, adresse: "", cle: "" },
-    // Discord : le bot « voix » du VPS dit qui parle (serveur/voix). adresse vide = celle des mises à jour + /voix
-    // (wss://overlays.bastien-lambour.fr/voix). La CLÉ est un SECRET : colle-la dans reglages.html › Scène JDR.
-    discord: { actif: false, adresse: "", cle: "" },
-    places: {
-      mj: { present: true, joueur: "", perso: "mj", nom: "", titre: "", discord: "" },
-      p1: { present: true, joueur: "", perso: "zokhran", nom: "", titre: "", discord: "" },
-      p2: { present: true, joueur: "", perso: "namerya", nom: "", titre: "", discord: "" },
-      p3: { present: true, joueur: "", perso: "kenai", nom: "", titre: "", discord: "" },
-      p4: { present: true, joueur: "", perso: "trayss", nom: "", titre: "", discord: "" },
-      p5: { present: true, joueur: "", perso: "baheng", nom: "", titre: "", discord: "" },
-      p6: { present: false, joueur: "", perso: "dvergrost", nom: "", titre: "", discord: "" },
-    },
+    titre: "La Malédiction de Pangée", // le nom de la campagne (en haut à droite)
   },
 
   // --- Les Grelots : spectacles du bouffon payés avec les points StreamElements de la chaîne.

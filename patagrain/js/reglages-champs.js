@@ -104,34 +104,9 @@ window.ReglagesChamps = {
       { cle: 'bouffon.jeuAuFollow', type: 'case', label: 'Scène Jeu : il sort la tête à chaque follow' },
       { cle: 'bouffon.bulles', type: 'liste', label: 'Écran Fin : ce que dit sa bulle', aide: 'Une phrase par ligne ; elles s\'alternent.' },
     ] },
-    { titre: 'Scène JDR', icone: '🎲', aide: 'La scène des parties de jeu de rôle (scenes/jdr.html) : la table CodexVTT en grand, les cartes des héros en bas, à droite le titre de la campagne puis le chat, et l’arène des jets qui passe par-dessus le chat pendant un jet. Le tableau dit qui est à la table ce soir : décoche « Présent » pour une place vide, choisis le personnage de chacun. CodexVTT : la table envoie toute seule les jets de dés, les PV et le tour de combat (tuto, fiche JDR). Discord : le bot du VPS dit qui parle, et la carte du joueur s’anime (tuto, fiche JDR).', champs: [
-      { cle: 'jdr.titre', type: 'texte', label: 'Nom de la campagne', aide: 'Affiché en haut à droite, au-dessus de l’arène des jets.' },
-      { cle: 'jdr.attenue', type: 'case', label: 'Ceux qui se taisent sont un peu éteints' },
-      { cle: 'jdr.pnj.jouer', type: 'case', label: 'Jouer aussi les jets de mes PNJ et créatures dans l’arène', aide: 'Seulement les jets PUBLICS lancés dans CodexVTT (un jet privé n’arrive jamais à l’overlay). Joués par un aventurier encapuchonné, avec le nom du PNJ.' },
-      { cle: 'jdr.pnj.couleur', type: 'couleur', label: 'Couleur de la cape des PNJ' },
-      { cle: 'jdr.ajouterAutres', type: 'case', label: 'Ajouter aussi les personnages de CodexVTT qui n’ont pas de place', aide: 'Décoché (conseillé) : seules les places du tableau ont une carte. Coché : tous les personnages de joueurs de ta table CodexVTT s’ajoutent en bout de table.' },
-      { cle: 'jdr.monPerso', type: 'texte', label: 'Mon personnage (si je joue au lieu d’être MJ)', aide: 'Son nom dans CodexVTT. Vide = tu es le maître du jeu (Patagrain).' },
-      { cle: 'jdr.dessin', type: 'choix', label: 'Style des personnages', aide: 'La façon de dessiner tous les personnages (cartes et arène) : le même personnage, son apparence, dessiné autrement.', options: [['neon', 'Néon (traits lumineux)'], ['sticker', 'Sticker (autocollant)'], ['ecusson', 'Écusson (brodé, mission spatiale)'], ['vitrail', 'Vitrail (facettes de cristal)'], ['aplat', 'Aplat (le style du bouffon de Patagrain)']] },
-      { cle: 'jdr.dureeResultat', type: 'nombre', label: 'Le résultat d’un jet reste affiché … secondes', min: 1, max: 20, aide: 'Une fois les dés posés. S’il y a d’autres jets qui attendent, il reste moins longtemps (2 secondes au plus).' },
-      { cle: 'jdr.codex.actif', type: 'case', label: 'Brancher CodexVTT (jets de dés, PV, combat)' },
-      { cle: 'jdr.codex.adresse', type: 'texte', label: 'Adresse de CodexVTT', aide: 'Celle que tu tapes dans ton navigateur pour jouer, ex. https://codex.exemple.fr (sans rien après).' },
-      { cle: 'jdr.codex.cle', type: 'secret', label: 'Clé spectateur de la table', aide: 'CodexVTT › Tableau de bord › Modifier la table › « Overlay de stream (spectateur) » › Créer une clé. Elle ne s’affiche qu’une fois : colle-la ici tout de suite. Elle ne permet que de regarder.' },
-      { cle: 'jdr.discord.actif', type: 'case', label: 'Brancher Discord (la carte de celui qui parle s’anime)' },
-      { cle: 'jdr.discord.adresse', type: 'texte', label: 'Adresse du bot Discord', aide: 'Vide = celle du serveur des mises à jour (wss://overlays.bastien-lambour.fr/voix). À changer seulement si le bot est ailleurs.' },
-      { cle: 'jdr.discord.cle', type: 'secret', label: 'Clé du bot Discord', aide: 'Affichée à la fin de l’installation du bot sur le VPS (serveur/voix/installer-voix.sh), et dans /etc/overlays-voix.env (CLE=…).' },
+    { titre: 'Scène JDR', icone: '🎲', aide: 'La scène des parties de jeu de rôle (scenes/jdr.html) : le décor, le nom de la campagne et le chat. La table (capture de CodexVTT), les cartes des personnages et les jets de dés viennent de CodexVTT, en sources OBS à part (CodexVTT › labo › Sources pour OBS) : les personnages, le MJ, les sous-titres et le thème se règlent là-bas. Voir le tuto, fiche JDR.', champs: [
+      { cle: 'jdr.titre', type: 'texte', label: 'Nom de la campagne', aide: 'Affiché en haut à droite, au-dessus du chat.' },
     ] },
-    { titre: 'Scène JDR : la table de jeu', icone: '🧙', aide: 'Nom et sous-titre vides = ceux du héros. Un nouveau personnage : choisis « Autre » et écris son nom exactement comme sur sa fiche CodexVTT ; il est dessiné d’après son apparence enregistrée dans CodexVTT (labo › Personnages), sinon sa carte prend le portrait de la fiche (un aventurier encapuchonné tant que CodexVTT n’est pas branché).', tableau: {
-      lignes: [['jdr.places.mj', '👑 Maître du jeu'], ['jdr.places.p1', 'Place 1'], ['jdr.places.p2', 'Place 2'], ['jdr.places.p3', 'Place 3'],
-        ['jdr.places.p4', 'Place 4'], ['jdr.places.p5', 'Place 5'], ['jdr.places.p6', 'Place 6']],
-      colonnes: [
-        { cle: 'present', type: 'case', label: 'Présent' },
-        { cle: 'joueur', type: 'texte', label: 'Joueur' },
-        { cle: 'perso', type: 'choix', label: 'Personnage', options: [['mj', 'Patagrain (maître du jeu)'], ['zokhran', 'Zokhran'], ['namerya', 'Namerya'], ['kenai', 'Kenai'], ['trayss', 'Trayss (forme dragon)'], ['trayss-mi', 'Trayss (entre les deux)'], ['trayss-humaine', 'Trayss (forme humaine)'], ['baheng', 'Ba Heng Ze'], ['dvergrost', 'Dvergrost'], ['autre', 'Autre : portrait de sa fiche CodexVTT']] },
-        { cle: 'nom', type: 'texte', label: 'Nom du personnage' },
-        { cle: 'titre', type: 'texte', label: 'Sous-titre' },
-        { cle: 'discord', type: 'texte', label: 'Discord (pseudo ou nom)' },
-      ],
-    }, champs: [] },
     { titre: 'Les Grelots', icone: '🔔', aide: 'Les spectateurs paient un spectacle du bouffon avec leurs grelots (les points StreamElements), avec une commande mystère par prix : !spectacle10, !spectacle25… Le spectacle reste une surprise. Pour essayer gratuitement en direct : écris « !essai catapulte » dans ton chat (ou chute, tarte, serenade, destin, potion, chifoumi, coffre, duel, dragon). Mise en place : TUTO, section 6.9.', champs: [
       { cle: 'grelots.actif', type: 'case', label: 'Les spectacles sont actifs' },
       { cle: 'grelots.rival', type: 'texte', label: 'Nom du bouffon maléfique' },
@@ -179,7 +154,7 @@ window.ReglagesChamps = {
   ],
 
   tests: [
-    ['🎲 Scène JDR', 'scenes/jdr.html?test=1'],
+    ['🎲 Scène JDR (avec ses zones)', 'scenes/jdr.html?apercu=1'],
     ['🔔 Alertes', 'sources/alertes.html?test=1'],
     ['🎭 Un spectacle des Grelots (la catapulte)', 'sources/alertes.html?grelots=catapulte'],
     ['🎭 Starting soon (12 s)', 'scenes/demarrage.html?minutes=0.2'],

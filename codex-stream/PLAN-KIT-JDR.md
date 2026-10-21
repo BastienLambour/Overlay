@@ -80,6 +80,10 @@ Seuls les jets, PV et tours passent par la connexion à CodexVTT ; les dessins s
 
 ## Nos overlays
 
+- **Décidé le 2026-10-21** : les overlays n'animent plus les jets. Ils posent la source « Animations des jets » de CodexVTT par-dessus la
+  capture de la table (même zone), au-dessus de l'overlay. Pas dans l'application : les joueurs ne la voient pas, elle ne gêne pas les dés 3D/2D,
+  l'œil d'OBS l'allume ou l'éteint. Leurs cartes : le personnage en mi-corps à gauche, sans cercle.
+
 - Ils deviennent des **clients du kit**, en ligne (adresse de CodexVTT réglée) ou pack. Ils gardent leur **mise en page** de scène JDR
   et leur style. Patagrain garde son **bouffon** (sa mascotte, avec son propre moteur de gestes : `css/squelette.css` + `bouffon.css`).
 - N'importe qui doit pouvoir les utiliser avec sa propre table CodexVTT.
@@ -94,7 +98,7 @@ Seuls les jets, PV et tours passent par la connexion à CodexVTT ; les dessins s
 | 3 | Le lecteur compilé ; les adresses en ligne servies par ce nouveau moteur ; `codex-stream/` gelé | CodexVTT — **fait** (v3.27.1, 2026-10-20) |
 | 4 | StreamKit : saisie des identifiants Discord des joueurs, CSS généré, images animées « il parle » | CodexVTT |
 | 5 | La fabrication du pack local (zip) et sa page de réglages ; cadres et dispositions prêts | CodexVTT |
-| 6 | Nos overlays branchés sur le kit ; retrait de `js/codex-stream.js`, du catalogue, de `js/voix.js` et du bot | overlays — **commencé** (2026-10-20) : `js/codex-stream.js` = le lecteur de CodexVTT dans les 4 overlays |
+| 6 | Nos overlays branchés sur le kit ; retrait de `js/codex-stream.js`, du catalogue, de `js/voix.js` et du bot | overlays — **fait** (2026-10-21) : scène JDR harmonisée = décor + titre + chat ; table, cartes et jets = sources de CodexVTT (cartes.html, animations.html) ; plus rien de CodexVTT dans les overlays |
 | 7 | Les tutos et la documentation, des deux côtés, **très précis** (voir plus bas) | les deux |
 
 ## La documentation (à tenir à jour à chaque étape)

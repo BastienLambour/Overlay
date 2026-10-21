@@ -7,15 +7,10 @@ Pourquoi : on n'utilise pas le bot. Plus tard, l'animation « il parle » viendr
 
 ---
 
-## 1. Dans les overlays : ne plus chercher le bot
+## 1. Dans les overlays : rien à faire
 
-Pour chaque overlay qui a une scène JDR :
-
-1. Ouvre `reglages.html` (dossier de l'overlay).
-2. Section **Scène JDR** : **décoche « Brancher Discord »**.
-3. **Enregistrer**.
-
-(Les nouvelles versions des overlays ont déjà cette case décochée par défaut.)
+Depuis le 2026-10-21, les overlays n'ont plus aucun réglage du bot : la mise à jour les retire. Au prochain
+**Enregistrer** dans `reglages.html`, l'ancienne clé du bot est effacée de `mes-reglages.js`.
 
 ## 2. Sur le VPS : arrêter et effacer le bot
 
@@ -61,8 +56,8 @@ systemctl status overlays-maj.timer
 
 Celui-là doit rester « active » : ce sont les mises à jour du site des overlays, qu'on garde.
 
-> Le site garde son passage `/voix`. Il ne mène plus nulle part (erreur 502 si on l'ouvre), et c'est sans danger.
-> Il disparaîtra quand le dépôt ne le prévoira plus et que tu relanceras `serveur/installer.sh`.
+> Le site garde son passage `/voix` jusqu'à la prochaine fois que tu relances `serveur/installer.sh` (le dépôt ne le prévoit plus).
+> En attendant, il ne mène nulle part (erreur 502 si on l'ouvre), et c'est sans danger.
 
 ## 3. Chez Discord : supprimer le bot
 

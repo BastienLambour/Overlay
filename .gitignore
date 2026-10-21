@@ -10,7 +10,7 @@ version.json
 **/captures/*.webp
 **/captures/*.gif
 
-# Le bot « voix » (serveur/voix) : ses bibliothèques sont installées sur le VPS (npm ci), jamais dans le dépôt
+# Bibliothèques npm (l'ancien bot « voix » en avait sur le VPS) : jamais dans le dépôt
 node_modules/
 
 # Fabriqués chez le streamer : demandes de reglages.html au script OBS, plannings de la semaine

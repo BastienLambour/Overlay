@@ -5,26 +5,19 @@
 <title>Scène — JDR</title>
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="stylesheet" href="../css/composants.css">
-<link rel="stylesheet" href="../css/squelette.css">
-<link rel="stylesheet" href="../css/bouffon.css">
 <link rel="stylesheet" href="../css/jdr.css">
 </head>
 <body>
 <!--
-  Scène « JDR » (disposition A, la table en grand) : la table CodexVTT en grand, les cartes des héros en dessous,
-  et à droite le titre de la campagne puis le chat ; pendant un jet de dés, l'arène (où le héros joue son jet)
-  passe par-dessus le chat, qui revient ensuite.
-  Dans OBS, place la capture de CodexVTT SOUS cette source, dans la zone :
-    Table : x 40 · y 36 · 1500 × 844 px   (canevas 1440p : x 53 · y 48 · 2000 × 1125)
-  La table de jeu (qui joue quel personnage) : reglages.html › Scène JDR (config.js › jdr).
-  Options : ?chat=0 · ?test=1 (paroles, PV et jets de dés au hasard, pour voir) · ?apercu=1 (la zone de la table) · ?titre=…
-  CodexVTT (mode spectateur, js/codex.js) : jets de dés joués dans l'arène, PV sous les cartes (« à terre » à 0),
-  coups et soins, tour de combat. Adresse + clé : reglages.html › Scène JDR. La forme de Trayss se choisit dans le
-  tableau des réglages (colonne Personnage), pas depuis CodexVTT.
-  ?journal=1 : l'état de la connexion à CodexVTT et les derniers événements, à l'écran.
-  CodexVTT et Discord passent par le moteur commun js/partie.js (objet Partie) ; Patagrain ne fait que dessiner.
-  Discord (bot « voix » du VPS, js/voix.js) : la carte de celui qui parle s'anime. Chaque place est reliée à son
-  joueur par la colonne « Discord » des réglages (pseudo, nom affiché ou identifiant). Clé : reglages.html › Scène JDR.
+  Scène « JDR » (disposition A, « table en bas ») : source Navigateur 1920 × 1080. Même structure dans les 4 overlays :
+  le décor de la chaîne, le titre de la campagne, le chat à droite, et deux zones pour les sources de CodexVTT :
+    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 40 · y 36 · 1500 × 844
+                                                        (canevas 1440p : x 53 · y 48 · 2000 × 1125)
+    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=conte) : x 40 · y 898 · 1500 × 146
+                                                        (canevas 1440p : x 53 · y 1197 · 2000 × 195)
+  Les jets : source « Les animations des jets » de CodexVTT, au-dessus de tout, sur la zone de la table. Voir TUTO-JDR.
+  Réglages : reglages.html › Scène JDR (le nom de la campagne).
+  ?apercu=1 : les zones · ?chat=0 : pas de chat · ?titre=…
 -->
 <div id="ecran"></div>
 
@@ -36,23 +29,19 @@
 <script src="../js/evenements.js"></script>
 <script src="../js/chat.js"></script>
 <script src="../js/composants.js"></script>
-<script src="../js/codex-stream.js"></script>
-<script src="../js/jdr.js"></script>
-<script src="../js/socket.io.min.js"></script>
-<script src="../js/codex.js"></script>
-<script src="../js/voix.js"></script>
-<script src="../js/partie.js"></script>
 <script>
   const ecran = document.getElementById('ecran');
   const C = CONFIG.jdr || {};
   const p = Commun.params;
-  const TABLE = { x: 40, y: 36, l: 1500, h: 844 };
-  const COLONNE = { x: 1580, l: 300 };            // à droite de la table : le titre, puis le chat et l'arène (au même endroit)
+  // --- La disposition A : la table, la rangée des cartes, le titre, le chat ---
+  const TABLE = { x: 40, y: 36, l: 1500, h: 844 }, CARTES = { x: 40, y: 898, l: 1500, h: 146 };
+  const COLONNE = { x: 1580, l: 300 };            // à droite de la table : le titre, puis le chat
   const voir = cle => p.get(cle) !== '0';
 
   // --- le décor : la table de jeu est un trou transparent (OBS y place la capture de CodexVTT) ---
   Composants.fondDecoupe(ecran, [TABLE]);
   Composants.cadre(ecran, TABLE, { decor: false, nom: false, apercuTitre: 'Table CodexVTT' });
+  Composants.zoneApercu(ecran, CARTES, 'Cartes des personnages (CodexVTT)', true);
 
   // --- le titre de la campagne, en haut à droite ---
   const titre = p.has('titre') ? p.get('titre') : (C.titre || '');
@@ -63,91 +52,9 @@
   fronton.querySelector('b').textContent = titre || 'Jeu de rôle';
   ecran.appendChild(fronton);
 
-  // --- à droite, sous le titre : le chat, et l'arène des jets qui passe par-dessus pendant un jet ---
+  // --- à droite, sous le titre : le chat ---
   const BAS = { x: COLONNE.x, y: TABLE.y + 240, l: COLONNE.l, h: 1044 - (TABLE.y + 240) };
-  const chat = voir('chat') ? Composants.chat(ecran, BAS) : null;
-  const arene = document.createElement('div');
-  arene.className = 'arene' + (chat ? ' sur-chat' : '');
-  Object.assign(arene.style, { left: BAS.x + 'px', top: BAS.y + 'px', width: BAS.l + 'px', height: BAS.h + 'px' });
-  ecran.appendChild(arene);
-  // un jet commence (l'arène se remplit) : le chat s'efface ; le jet fini, il revient
-  if (chat) new MutationObserver(() => chat.classList.toggle('sous-jet', arene.childElementCount > 0)).observe(arene, { childList: true });
-  // L'arène : la mise en scène des jets de la boîte à outils (CodexStream.Arene), le personnage EN PIED sur le squelette du bouffon
-  const jets = CodexStream.Arene.monter(arene, { duree: (Number(C.dureeResultat) || 4) * 1000,
-    dessin: (jet, expression) => CodexStream.dessiner(jet.fiche, { filtre: JDR.DESSIN, cadrage: 'pied', forme: jet.forme, expression }) });
-
-  // --- les cartes des héros, en bandeau sous la table ---
-  // La table est celle des réglages (jdr.places : le MJ, puis les places 1 à 6), affichée tout de suite, même sans
-  // CodexVTT. Le moteur commun (js/partie.js) la relie aux fiches CodexVTT (par le nom). Les personnages de CodexVTT
-  // qui n'ont pas de place ne s'ajoutent que si jdr.ajouterAutres est coché (dessinés en « autre » : le portrait de leur fiche).
-  // Le rang : toute la largeur sous la table, une carte horizontale par personnage (comme les autres overlays)
-  const RANG = { x: TABLE.x, y: TABLE.y + TABLE.h + 18, l: TABLE.l, h: 1044 - (TABLE.y + TABLE.h + 18) };
-  const bande = document.createElement('div');
-  bande.style.cssText = `position:absolute;left:0;top:0`;
-  ecran.appendChild(bande);
-  if (C.attenue !== false) document.body.classList.add('attenue');
-  const cartes = new Map();                      // clé (place réglée, ou « c<id de fiche> ») → la carte
-  const cle = p => p.place || 'c' + p.id;
-  const carte = p => p && cartes.get(cle(p));
-  // (Partie appelle « fiche » l'id de la fiche CodexVTT : on range la nôtre — nom, sous-titre, couleur — sous « infos »)
-  const PLACES = JDR.table().map(t => ({ ...t, infos: t.fiche, fiche: null, nom: t.fiche.nom, mj: t.place === 'mj' }));
-  // ce que CodexVTT sait d'un perso, posé sur sa carte : PV, portrait d'un perso sans dessin
-  function majCarte(p) {
-    const el = carte(p);
-    if (!el) return;
-    // son apparence liée dans CodexVTT passe avant tout (même pour un héros de la table) ; un « autre » sans apparence : son portrait
-    if (p.apparence) el.apparence(p.apparence, p.forme);
-    else if (el.dataset.perso === 'autre') { const f = CodexStream.fiche(p, { aventurier: false }); if (f) el.apparence(f, p.forme); else if (p.portrait) el.photo(p.portrait); }
-    if (p.pvMax > 0) el.pv(p.pv, p.pvMax);
-  }
-  function majTable(persos) {
-    const vues = new Set();
-    persos.forEach(p => {
-      const k = cle(p);
-      vues.add(k);
-      if (!cartes.has(k)) {
-        const t = p.place ? { ...p, fiche: p.infos } : { place: k, perso: 'autre', joueur: '', discord: '', fiche: { nom: p.nom, titre: '', couleur: JDR.teinte(p.nom) } };
-        cartes.set(k, JDR.portrait(t));
-      }
-      bande.appendChild(cartes.get(k));          // dans l'ordre de la table
-      cartes.get(k).moi(p.moi);
-      majCarte(p);
-    });
-    for (const [k, el] of cartes) if (!vues.has(k)) { el.remove(); cartes.delete(k); }
-    // largeur d'une carte : le rang partagé, sans dépasser 420 px (une carte seule ne s'étale pas) ; « toi » un peu plus haute
-    const n = Math.max(1, persos.length), ecart = 20, l = Math.min(420, (RANG.l - ecart * (n - 1)) / n);
-    persos.forEach((p, i) => {
-      const z = { x: Math.round(RANG.x + i * (l + ecart)), y: RANG.y, l: Math.round(l), h: RANG.h };
-      if (p.moi) { z.y -= 14; z.h += 14; }
-      cartes.get(cle(p)).placer(z, n > 6 ? 1.25 : n > 5 ? 1.5 : n > 4 ? 1.65 : 1.85);
-    });
-  }
-
-  // --- CodexVTT (moteur commun) : jets, PV, coups et soins, tour de combat, PNJ ---
-  const PNJ = C.pnj || {};
-  Partie.brancher({
-    table: majTable,
-    perso: majCarte,
-    coup: (p, delta) => carte(p)?.coup(delta),
-    tour: p => { cartes.forEach(el => el.tour(false)); carte(p)?.tour(true); },
-    jet: j => {
-      const el = carte(j.perso);
-      const nomJet = j.characterName || 'Aventurier';
-      if (el) { const { fiche, forme } = el.fiche(); return jets.jouer({ ...j, nom: (j.perso && j.perso.nom) || nomJet, fiche: fiche || JDR.ficheDe('autre', nomJet, el.style.getPropertyValue('--c')).fiche, forme, portrait: el.dataset.photo || '' }); }
-      // un PNJ ou une créature du MJ (jet PUBLIC) : joué par l'aventurier encapuchonné, à la couleur des PNJ
-      if (j.pnj) { if (PNJ.jouer !== false) jets.jouer({ ...j, nom: nomJet, fiche: JDR.ficheDe('autre', nomJet, PNJ.couleur || '#5A2A3A').fiche }); return; }
-      // Tous les autres jets sont joués aussi (règle du moteur commun : les cartes = le tableau, les scènes = tout le monde).
-      // Un personnage de joueur SANS carte arrive dans j.inconnu (nom, portrait, apparence) : joué avec son apparence CodexVTT,
-      // sinon le héros de la table du même nom, sinon le catalogue, sinon l'aventurier encapuchonné à sa couleur.
-      const q = j.inconnu, nom = (q && q.nom) || nomJet, heros = JDR.dessinDuNom(nom);
-      const { fiche, forme } = q && q.apparence ? { fiche: q.apparence, forme: q.forme } : heros ? JDR.ficheDe(heros) : { fiche: CodexStream.fiche(q || { nom }, { aventurier: false }) || JDR.ficheDe('autre', nom).fiche, forme: q && q.forme };
-      jets.jouer({ ...j, nom, fiche, forme, portrait: (q && q.portrait) || '' });
-    },
-  }, { places: PLACES, ajouter: C.ajouterAutres === true });   // par défaut : seulement les places des réglages
-
-  // --- Discord (moteur commun, bot « voix » du VPS) : la carte de celui qui parle s'anime ---
-  // ?test=1 : la démo du moteur commun (table, PV, un jet toutes les 6 s) et quelqu'un qui parle au hasard.
-  Partie.voix((p, oui) => carte(p)?.parler(oui));
+  if (voir('chat')) Composants.chat(ecran, BAS);
 
   Commun.demarrer();
   Evenements.demarrer();

@@ -110,9 +110,14 @@ Un **point** • à côté d'un réglage veut dire qu'il a changé et n'est pas 
 ---
 
 ### 3.x 🎲 JDR — `scenes/jdr.html` (FACULTATIVE : seulement si l'overlay a la scène JDR)
-<à quoi ça sert (la table CodexVTT en grand, les cartes dessous, MJ compris, titre + chat à droite ; tout vient de CodexVTT ; ta carte « toi », tes jets en grand) ;
- à régler une fois dans reglages.html › Scène JDR (mon perso, adresse + clé CodexVTT données par le MJ, « qui joue qui » sur Discord + pseudo du MJ, clé du bot) ;
- personnages dessinés (boîte à outils de CodexVTT : apparence CodexVTT ou catalogue, « Style des personnages » réglable, scénettes au-dessus du chat, le créateur est dans CodexVTT › labo › Personnages) ; étapes OBS (scène, alertes, overlay, capture de CodexVTT avec sa zone x/y/l/h) ; options ?chat=0 ?moi= ?titre= ?test=1 ?journal=1 ; vérifier>
+<à quoi ça sert (la table CodexVTT en grand, une carte par personnage dessous, titre + chat à droite, les jets joués en grand
+ sur la table) ; qui fait quoi : la scène = décor + titre + chat ; la table (capture), les cartes et les jets = CodexVTT (sources « Les cartes
+ des personnages » et « Les animations des jets ») ; à régler une fois : reglages.html › Scène JDR › nom de la campagne ; dans CodexVTT :
+ <adresse>/dashboard?labs=stream&themes=famille › Sources pour OBS › table + clé spectateur › chaque widget avec le THÈME DE LA CHAÎNE (MJ,
+ personnages, sous-titres) › copier l'adresse ; étapes OBS (scène, alertes, overlay, capture CodexVTT, source des cartes, source des animations,
+ tailles, tableau des positions : animations = la zone de la table ; ordre : Alertes · Animations · Cartes · Overlay · CodexVTT) ; options
+ ?chat=0 ?titre= ?apercu=1 ; vérifier (&demo=1 sur les adresses de CodexVTT) ; changer l'allure : CodexVTT › labo › Personnages ; « qui
+ parle » : plus tard par Discord StreamKit (CodexVTT)>
 
 ---
 

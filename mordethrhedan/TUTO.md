@@ -40,6 +40,7 @@ mordethrhedan/
 ├── transitions/         ← les transitions (+ videos/ : prêtes pour OBS)
 ├── chaine/              ← kit de chaîne Twitch (kit.html + export/ : les PNG)
 ├── assets/polices/      ← les polices (locales, sans internet), dont Dyer
+├── obs/police-dyer.css  ← la police Dyer pour les cartes et les jets de CodexVTT (scène JDR, voir 3.8)
 ├── outils/              ← les scripts (vidéos, images du kit, PDF) et actualiser-obs.lua pour OBS : voir 9
 ├── design/moodboard.html
 └── css/  js/            ← le moteur (pas besoin d'y toucher)
@@ -307,34 +308,54 @@ Pour l'avoir toujours : `reglages.html` › **Options des scènes** › « Speed
 
 ### 3.8 🎲 JDR — `scenes/jdr.html` (les parties de jeu de rôle sur CodexVTT)
 
-**À quoi ça sert** : quand tu **joues** une partie de jeu de rôle (Patagrain est le MJ) sur **CodexVTT**. La table CodexVTT en grand, les **cartes des personnages** dessous (le MJ compris), le nom de la campagne et le chat à droite. Tout vient **tout seul** de CodexVTT : les personnages, leurs portraits, leurs PV (« à terre » à 0), les coups et les soins, à qui c'est le tour, et les **jets de dés** : un compteur néon dont les chiffres défilent, puis se posent en même temps que les dés de CodexVTT, avec « Réussite ! », « Échec… », « Critique ! ». **Ta carte** est marquée « toi » et **tes jets** sont joués en grand sur la table ; ceux des autres en petit, en haut du chat. Sur Discord, la carte de **celui qui parle** s'anime.
+**À quoi ça sert** : tes parties de jeu de rôle sur **CodexVTT**. La table CodexVTT en grand, une **carte par personnage** dessous (le MJ compris), le nom de la campagne et le chat à droite, et les **jets de dés** joués en grand sur la table.
 
-**À régler une fois** (`reglages.html` › **Scène JDR**) :
-1. **Mon personnage** : son nom comme dans CodexVTT (ex. `Kenai`).
-2. **Adresse de CodexVTT** et **Clé spectateur** : demande-les au MJ (Patagrain). C'est la même pour tous ceux qui streament la partie ; la clé ne permet que de regarder.
-3. **Qui joue qui sur Discord** : une ligne par personnage, `Kenai | ton pseudo Discord` ; et le **pseudo Discord du MJ**.
-4. **Clé du bot Discord** : donnée par Bastien. **Enregistre**.
+**Qui fait quoi** : cette scène n'a que le **décor**, le **titre** et le **chat**. Le reste vient de **CodexVTT**, en trois sources OBS :
+- **CodexVTT** : la capture de ta fenêtre de jeu ;
+- **Cartes des personnages** : chaque personnage dessiné en mi-corps, son nom, ses PV, « à terre », « son tour », « toi » ;
+- **Animations des jets** : à chaque jet public, le personnage apparaît en entier sur la table, joue son geste (il court, frappe, lance un sort…) puis réagit au résultat. Tes spectateurs la voient, les joueurs non ; l'œil 👁 de la source la coupe.
+
+**À régler une fois** : `reglages.html` › **Scène JDR** › **Nom de la campagne**, puis **Enregistrer**. C'est tout côté overlay.
+
+**Dans CodexVTT (une fois) : récupérer les deux adresses**
+1. Dans ton navigateur, ouvre l'adresse de CodexVTT suivie de `/dashboard?labs=stream&themes=famille` (ex. `https://codex.exemple.fr/dashboard?labs=stream&themes=famille`). Connecte-toi si besoin. (Tu n'as accès qu'à tes tables : si c'est Patagrain le MJ, demande-lui la clé spectateur, ou les deux adresses toutes faites.)
+2. Clique sur **Sources pour OBS**.
+3. Choisis la table, et colle la **clé spectateur** (donnée par le MJ : Tableau de bord › Modifier la table › « Overlay de stream (spectateur) »).
+4. Widget **Les cartes des personnages** : thème **Néon (neon)** ; coche la carte du MJ ; choisis les personnages et leur ordre, et leurs sous-titres si tu veux. **Copie l'adresse**.
+5. Widget **Les animations des jets** : thème **Néon (neon)**. **Copie l'adresse**.
+
+> Pas de liste « Thème » ? Tu as oublié `&themes=famille` à l'étape 1. Tu peux aussi ajouter `&theme=neon` toi-même à la fin de l'adresse copiée.
+> Ces adresses contiennent la clé de la table : ne les montre pas en live. Une **nouvelle clé** remplace l'ancienne : il faudra recopier les deux adresses.
 
 **Dans OBS :**
 1. **Scènes › +** : « JDR ».
 2. Tes alertes en haut.
-3. Geste A avec `scenes/jdr.html` › « Overlay ».
-4. **+ › Capture de fenêtre** (ou Capture de navigateur) › la fenêtre de CodexVTT, puis geste B :
+3. **Geste A** avec `scenes/jdr.html` › nomme-la « Overlay ».
+4. **+ › Capture de fenêtre** (ou Capture de navigateur) › la fenêtre de CodexVTT ; nomme-la « CodexVTT ».
+5. **+ › Navigateur** › « Cartes des personnages ». **Décoche** Fichier local ; **URL** : l'adresse des cartes. Largeur `1440`, hauteur `150`. Coche « Actualiser le navigateur quand la scène devient active ». **OK**.
+6. **+ › Navigateur** › « Animations des jets ». **Décoche** Fichier local ; **URL** : l'adresse des animations. Largeur `1440`, hauteur `810`. Coche « Actualiser le navigateur quand la scène devient active ». **OK**.
+7. **La police Dyer** (sur les deux sources de CodexVTT) : clic droit sur la source › **Propriétés** › **CSS personnalisé** : à la fin, colle **tout** le fichier `obs/police-dyer.css` (ouvre-le avec le Bloc-notes, Ctrl + A, Ctrl + C). Et ajoute `&police-titre=Dyer` à la fin de l'adresse de la source. Sans ça, les noms s'écrivent en Righteous, une police proche.
+8. **Geste B** sur chacune des trois :
 
 | Source | Position (x, y) | Taille (l × h) |
 |---|---|---|
 | CodexVTT | `45`, `45` | `1440` × `810` |
+| Animations des jets | `45`, `45` | `1440` × `810` |
+| Cartes des personnages | `45`, `888` | `1440` × `150` |
 
-5. Geste A avec `sources/fond.html` › « Fond ».
-6. Ordre final : `Alertes` · `Overlay` · `CodexVTT` · `Fond`.
+9. **Geste A** avec `sources/fond.html` › « Fond ».
+10. Ordre final (de haut en bas) : `Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay` · `CodexVTT` · `Fond`. Les deux sources de CodexVTT sont **au-dessus** de l'overlay ; la capture **en dessous**.
 
-**Options** : `?chat=0` (pas de chat) · `?moi=Kenai` (ton perso, pour essayer) · `?titre=…` · `?test=1` (une table de démo, des jets et des voix au hasard) · `?journal=1` (l'état des connexions à CodexVTT et à Discord, à l'écran). Dans `reglages.html` › Scène JDR : montrer ou non les jets des autres et des PNJ, la durée d'affichage d'un résultat.
+**Options** (geste C, sur l'overlay) : `?chat=0` (pas de chat) · `?titre=…` (un autre titre pour un soir) · `?apercu=1` (montre la zone de la table et celle des cartes).
 
-**Vérifier** : avec `?test=1`, les cartes s'affichent et un jet passe toutes les 6 s. En vrai : `?journal=1` doit dire « connecté » pour CodexVTT (« clé refusée » : la clé vient d'un autre CodexVTT, chacun a sa propre base ; recrée-la sur celui de l'adresse réglée), et le salon Discord du MJ.
+**Vérifier** :
+- Ajoute `&demo=1` à la fin des deux adresses de CodexVTT : une partie inventée s'affiche (cartes, puis un jet toutes les quelques secondes). Retire-le ensuite.
+- En vrai : les cartes montrent les PV ; lance un jet **public** dans CodexVTT : il apparaît en grand sur la table, puis disparaît.
+- Rien ne s'affiche ? La clé est-elle celle de **ce** CodexVTT (chaque CodexVTT a sa propre base) et la plus récente ?
 
-**Les personnages dessinés** : un personnage dont l'**apparence** est enregistrée dans CodexVTT (ou un héros du catalogue de la famille, même nom) apparaît sur sa carte **dessiné au style de ta chaîne** (sa bouche bouge quand il parle, il est K.O. à 0 PV, sa forme suit CodexVTT) ; pendant un jet, il passe **au-dessus du chat** et joue la scène (il court, se cache, lance un sort, frappe…, puis rit, est choqué ou tombe K.O. selon le résultat). Le **style** se change dans reglages.html › Scène JDR › **Style des personnages** (Aplat, Néon, Sticker, Écusson, Vitrail) : le même personnage, dessiné autrement. Le dessin et les gestes viennent de **CodexVTT lui-même** : quand CodexVTT améliore un personnage, la retouche arrive ici avec la mise à jour de l'overlay. Un personnage dont l'apparence est enregistrée dans CodexVTT (labo) est dessiné avec elle. Case **Personnages en pied dans les scénettes** : pendant un jet, le personnage apparaît en entier et joue le geste avec ses bras et ses jambes (il court, frappe, lève les bras pour un sort…). Les autres gardent le portrait de leur fiche CodexVTT. Pour créer ou changer un personnage : **CodexVTT › labo › Personnages** (le créateur), sur sa fiche ; son apparence enregistrée là est dessinée partout, au style de chaque chaîne.
+**Changer l'allure d'un personnage** : dans **CodexVTT › labo › Personnages** (le créateur), sur sa fiche. Sans apparence, la carte prend le portrait de sa fiche.
 
-> Les cartes du MJ et des joueurs de la liste « Qui joue qui » s'affichent tout de suite ; leurs PV et portraits arrivent quand CodexVTT est branché. Un personnage de CodexVTT absent de la liste s'ajoute tout seul à la fin.
+> **Qui parle** (la carte qui s'anime quand un joueur parle sur Discord) : l'ancien bot Discord est retiré. Ça reviendra plus tard par **Discord StreamKit**, préparé par CodexVTT ; rien à faire pour l'instant.
 
 ---
 

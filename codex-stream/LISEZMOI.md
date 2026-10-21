@@ -2,7 +2,7 @@
 
 > **FIGÉE (2026-10-20).** CodexVTT a repris le dessin et l'animation des personnages (cœur TypeScript, `codex-web/src/app/stream-kit/`).
 > Les widgets OBS sont servis et retouchés par CodexVTT (`codex-web/public/stream/`, doc `docs/KIT-STREAM.md`). Les overlays de la famille
-> utilisent son **lecteur** (`codex-web/public/stream/codex-stream-classique.js`) comme `js/codex-stream.js`. Ce dossier ne sert plus qu'à
+> n'ont plus aucun code de CodexVTT (2026-10-21) : leur scène JDR pose ses sources OBS (cartes.html, animations.html). Ce dossier ne sert plus qu'à
 > produire `_modele/css/squelette.css` (le moteur des gestes du bouffon de Patagrain). Ce qui suit décrit l'ancienne boîte à outils, pour mémoire.
 
 Les personnages de la partie, **dessinés**, dans OBS. Le module lit la table CodexVTT en **mode spectateur** (lecture
@@ -126,10 +126,8 @@ L'écusson ne se découpe pas en morceaux : en pied, il est dessiné en aplat.
 
 ## Les overlays de la famille
 
-Ils n'ont plus de logique de dessin : leur `js/codex-stream.js` est le lecteur de CodexVTT (copié dans `_modele/js/` puis dans les 4 overlays ;
-on ne le modifie jamais ici). Leurs scènes JDR dessinent avec `CodexStream.fiche` + `CodexStream.dessiner` (filtre réglé par `config.js › jdr.dessin`),
-les scénettes avec `CodexStream.Scenette.jouer(…, { fiche, forme, filtre })` (animées membre par membre), l'arène de Patagrain avec `CodexStream.Arene.monter`.
-`node construire.mjs` n'écrit plus `_modele/js/codex-stream.js` (seulement `dist/` et `_modele/css/squelette.css`).
+Depuis le 2026-10-21, ils n'ont plus aucun code de CodexVTT : leur scène JDR (décor, titre, chat) pose les sources OBS de CodexVTT
+(la capture de la table, `cartes.html`, `animations.html`). Seul `_modele/css/squelette.css` (le bouffon de Patagrain) sort encore d'ici.
 
 **Vocabulaire des jets** :
 - `verdict` : `crit` | `fumble` | `ok` | `rate` | `''`.
