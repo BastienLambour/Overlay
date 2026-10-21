@@ -222,7 +222,11 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   ambries 60,60 1400×788 / 60,896 1400×140 · patagrain 40,36 1500×844 / 40,898 1500×146. `?apercu=1` les montre ; `?chat=0`, `?titre=`.
   Le choix des personnages, du MJ, des sous-titres se fait dans CodexVTT (plus de tableau des places chez Patagrain). `reglages.js › oublierJdr`
   efface des mes-reglages.js toutes les anciennes clés JDR sauf `titre` (dont la clé spectateur et la clé du bot : des secrets inutiles ici).
-  Retirés le 2026-10-21 : le bot Discord « voix » (« qui parle » reviendra par Discord StreamKit, via CodexVTT), l'arène et les scénettes, les
+  « QUI PARLE » (2026-10-21, facultatif) : une 4ᵉ source, le « Voice Widget » de Discord StreamKit, posée EXACTEMENT sur la zone CARTES, juste
+  au-dessus des cartes ; son « CSS personnalisé » = le CSS fabriqué par CodexVTT (Sources pour OBS › Les cartes des personnages › « Il parle » :
+  identifiants Discord dans l'ordre des cartes, taille de la source des cartes, même thème) ; OBS 30+. Pas de bot. Testé par CodexVTT sur une
+  copie de la page de Discord seulement.
+  Retirés le 2026-10-21 : le bot Discord « voix », l'arène et les scénettes, les
   cartes dessinées par l'overlay, les héros préfaits, `design/moodboard-persos.html`, le moodboard et la maquette JDR de Mordeth.
 - **Personnages** : AUCUN dessin de personnage dans les overlays : tout est dessiné et animé par CodexVTT (MAÎTRE du dessin et du créateur,
   labo › Personnages). Les overlays n'ont plus le lecteur (`js/codex-stream.js`). LE BOUFFON DE PATAGRAIN garde SON moteur :

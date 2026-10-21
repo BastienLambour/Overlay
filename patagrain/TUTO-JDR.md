@@ -128,10 +128,11 @@ Pour la couper un soir : l'œil 👁 à côté de son nom.
 
 1. `Global — Alertes`
 2. `Animations des jets`
-3. `Cartes des personnages`
-4. `Overlay JDR`
-5. `Table`
-6. `Discord` (son)
+3. `Qui parle` (si tu l'ajoutes, 3.10)
+4. `Cartes des personnages`
+5. `Overlay JDR`
+6. `Table`
+7. `Discord` (son)
 
 ### 3.9 Les options de l'overlay
 
@@ -143,6 +144,28 @@ par exemple `file:///G:/Projets/Overlay/patagrain/scenes/jdr.html?chat=0`) :
 | `?chat=0` | pas de chat (aussi dans `reglages.html` › Options des scènes) |
 | `?titre=…` | un autre titre que celui des réglages, pour un soir |
 | `?apercu=1` | montre la zone de la table et celle des cartes |
+
+### 3.10 Qui parle (Discord StreamKit, facultatif)
+
+Quand un joueur parle sur Discord, le héros de sa carte parle aussi : sa bouche bouge, une lueur l'entoure. C'est une source
+de plus, posée **exactement sur les cartes**. Il faut **OBS 30 ou plus récent**.
+
+1. **Les identifiants Discord** (une fois) : chaque joueur, et toi, active **Discord › Paramètres › Avancés › Mode développeur**,
+   puis fait clic droit sur son propre nom › **Copier l'identifiant de l'utilisateur** (17 à 20 chiffres). Les joueurs te l'envoient.
+2. **Le CSS, dans CodexVTT** : Sources pour OBS (ouverte avec `&themes=famille`, 2.2) › **Les cartes des personnages**, avec
+   **le thème Conte, le MJ et les mêmes personnages, dans le même ordre** que ta source des cartes. Sous l'aperçu, section
+   **Il parle (Discord StreamKit)** : colle l'identifiant de chacun, mets **Taille de la source des cartes** à `1500` × `146`,
+   clique **Fabriquer le CSS**, puis **Copier le CSS**.
+3. **L'adresse, chez Discord** : ouvre <https://streamkit.discord.com/overlay> › **Install for OBS** › **Voice Widget** : autorise
+   Discord, choisis ton serveur et le salon vocal de la partie, puis copie l'adresse affichée.
+4. **Dans OBS** : **Sources › + › Navigateur**, nomme-la « Qui parle ». **URL** : l'adresse de Discord. **Largeur** `1500`,
+   **Hauteur** `146`. Dans **CSS personnalisé** : efface tout et colle le CSS de CodexVTT. **OK**.
+5. Glisse-la **juste au-dessus** de « Cartes des personnages », puis **Ctrl + E** avec la ligne « Cartes des personnages » du tableau 3.6.
+
+- Un joueur sans identifiant : sa carte ne s'anime pas, rien d'autre ne change. Les autres membres du salon ne s'affichent jamais.
+- Tu changes l'ordre, le nombre de personnages ou la taille des cartes : **refabrique le CSS** (étape 2) et recolle-le.
+- Un joueur qui parle mais dont la carte ne bouge pas : il n'a peut-être pas d'avatar Discord personnalisé (Discord ne donne
+  alors pas son identifiant). Qu'il en mette un.
 
 ## 4. Pendant la partie
 
@@ -180,12 +203,11 @@ par exemple `file:///G:/Projets/Overlay/patagrain/scenes/jdr.html?chat=0`) :
 | Aucun jet ne s'affiche | le jet était-il **public** ? « Animations des jets » est-elle visible (l'œil) et tout en haut (3.8) ? |
 | Les cartes passent derrière le décor | « Cartes des personnages » doit être **au-dessus** de « Overlay JDR » (3.8) |
 | Un personnage manque | ajoute-le dans la liste des cartes (Sources pour OBS, 2.2), puis recopie l'adresse |
+| Personne ne s'anime quand on parle | « Qui parle » est-elle juste au-dessus des cartes, au même endroit (3.10) ? Le CSS a-t-il été refait après un changement de personnages ? Si oui partout : Discord a peut-être changé son widget ; ouvre son adresse dans ton navigateur, clic droit › Inspecter, et envoie le code à Bastien |
 | Une modification ne se voit pas | actualise la source ; si ça ne suffit pas : Propriétés › « Actualiser le cache de la page actuelle » |
 
 ## 8. Ce qui a été testé
 
 - L'overlay (`?apercu=1`), et les deux sources de CodexVTT en démonstration (`demo=1`), posées ensemble comme dans OBS.
-- **Pas encore testé** : dans OBS, et avec une vraie partie (les deux sources sont nouvelles).
-
-> Qui parle (la carte qui s'anime quand un joueur parle sur Discord) : l'ancien bot Discord est retiré. Ça reviendra plus
-> tard par **Discord StreamKit**, préparé par CodexVTT ; rien à faire pour l'instant.
+- **Pas encore testé** : dans OBS, et avec une vraie partie (les sources sont nouvelles). « Qui parle » n'a été essayé que sur une copie
+  de la page de Discord : le premier vrai essai dira si tout tombe bien.

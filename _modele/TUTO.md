@@ -116,8 +116,11 @@ Un **point** • à côté d'un réglage veut dire qu'il a changé et n'est pas 
  <adresse>/dashboard?labs=stream&themes=famille › Sources pour OBS › table + clé spectateur › chaque widget avec le THÈME DE LA CHAÎNE (MJ,
  personnages, sous-titres) › copier l'adresse ; étapes OBS (scène, alertes, overlay, capture CodexVTT, source des cartes, source des animations,
  tailles, tableau des positions : animations = la zone de la table ; ordre : Alertes · Animations · Cartes · Overlay · CodexVTT) ; options
- ?chat=0 ?titre= ?apercu=1 ; vérifier (&demo=1 sur les adresses de CodexVTT) ; changer l'allure : CodexVTT › labo › Personnages ; « qui
- parle » : plus tard par Discord StreamKit (CodexVTT)>
+ ?chat=0 ?titre= ?apercu=1 ; vérifier (&demo=1 sur les adresses de CodexVTT) ; changer l'allure : CodexVTT › labo › Personnages ; « Qui parle
+ (Discord StreamKit, facultatif) » : identifiants Discord (mode développeur) › CodexVTT › Sources pour OBS › Les cartes des personnages ›
+ section « Il parle » (mêmes thème, MJ, personnages et ordre que les cartes ; taille de la source des cartes) › Fabriquer puis Copier le CSS ›
+ streamkit.discord.com › Install for OBS › Voice Widget › serveur + salon › adresse › source Navigateur de la taille des cartes, CSS personnalisé
+ = le CSS copié, posée exactement sur les cartes, juste au-dessus ; OBS 30+ ; refaire le CSS si les cartes changent>
 
 ---
 

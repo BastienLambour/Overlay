@@ -330,6 +330,7 @@ le dépannage). En bref :
 
 7. **+ › Capture audio d'application** › Discord (pour que le stream entende les joueurs).
 8. Ordre final : `Global — Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `Table` · `Discord`.
+9. Facultatif : **Qui parle** (le héros de la carte parle quand son joueur parle sur Discord), une source Discord StreamKit posée sur les cartes : TUTO-JDR, 3.10.
 
 **Options** : `?chat=0` · `?titre=…` · `?apercu=1` (la zone de la table et celle des cartes)
 

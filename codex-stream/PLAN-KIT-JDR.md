@@ -96,7 +96,7 @@ Seuls les jets, PV et tours passent par la connexion à CodexVTT ; les dessins s
 | 1 | **Tout de suite** : les adresses en ligne (« Sources pour OBS ») marchent déjà ; on s'en sert pendant le chantier | — |
 | 2 | Le cœur en TypeScript dans CodexVTT (d'après `codex-stream/src/`), le module Angular, les aperçus du créateur dessus | CodexVTT |
 | 3 | Le lecteur compilé ; les adresses en ligne servies par ce nouveau moteur ; `codex-stream/` gelé | CodexVTT — **fait** (v3.27.1, 2026-10-20) |
-| 4 | StreamKit : saisie des identifiants Discord des joueurs, CSS généré, images animées « il parle » | CodexVTT |
+| 4 | StreamKit : saisie des identifiants Discord des joueurs, CSS généré, images animées « il parle » | CodexVTT — **fait** (v3.29.0, 2026-10-21 ; tutos des overlays à jour) |
 | 5 | La fabrication du pack local (zip) et sa page de réglages ; cadres et dispositions prêts | CodexVTT |
 | 6 | Nos overlays branchés sur le kit ; retrait de `js/codex-stream.js`, du catalogue, de `js/voix.js` et du bot | overlays — **fait** (2026-10-21) : scène JDR harmonisée = décor + titre + chat ; table, cartes et jets = sources de CodexVTT (cartes.html, animations.html) ; plus rien de CodexVTT dans les overlays |
 | 7 | Les tutos et la documentation, des deux côtés, **très précis** (voir plus bas) | les deux |

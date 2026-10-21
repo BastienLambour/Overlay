@@ -65,7 +65,7 @@
 | Kit chaîne Twitch (`chaine/`, 54 PNG dans `chaine/export/`) | ✅ (à valider) |
 | TUTO.md | ✅ (coordonnées en 1080p et 1440p ; §6 : chat, StreamElements, chaque événement, dons, objectif) |
 | Scène JDR (`scenes/jdr.html`, moteur commun `js/partie.js`) + CodexVTT (mode spectateur, `js/codex.js`) | ✅ **testé en vrai par le streamer** (OBS + CodexVTT) |
-| Qui parle sur Discord | ❌ ancien bot **retiré** (2026-10-21) ; reviendra par Discord StreamKit, via CodexVTT |
+| Qui parle sur Discord | Discord StreamKit + CSS de CodexVTT, sans bot (TUTO-JDR, 3.10) — livré par CodexVTT (développement), pas encore essayé sur le vrai Discord |
 | Cartes et jets de dés | sources OBS « Les cartes des personnages » et « Les animations des jets » de **CodexVTT** (TUTO-JDR) — livrées par CodexVTT (développement), testées en démo, pas encore dans OBS |
 | Testé dans OBS / avec le vrai StreamElements | ⬜ (testé avec un faux serveur StreamElements) |
 
@@ -176,3 +176,4 @@
 - **2026-10-20** — Les personnages des cartes et de l'arène sont maintenant dessinés et animés par **CodexVTT lui-même** (`js/codex-stream.js` = le lecteur de CodexVTT) : les retouches de dessin se font dans CodexVTT. Le bouffon garde son propre moteur de gestes (`css/squelette.css`), inchangé.
 - **2026-10-21** — Scène JDR : l'**arène des jets est retirée** de l'overlay : les jets sont animés en grand sur la table par une **source OBS de CodexVTT** (« Animations des jets », TUTO-JDR chapitre 5), vue des spectateurs, pas des joueurs. Plus de **liste de héros préfaits** dans les réglages : on écrit le nom du personnage comme dans CodexVTT (les anciens réglages restent compris ; la forme de Trayss vient de CodexVTT). L'ancien **bot Discord** est retiré (réglages, tuto, VPS) ; « qui parle » reviendra par Discord StreamKit. TUTO-JDR réécrit, plus court.
 - **2026-10-21** — Scène JDR **harmonisée** dans les 4 overlays (Patagrain comme les autres) : la scène n'a plus que le décor, le titre de la campagne et le chat. La table (capture), les **cartes des personnages** et les **animations des jets** viennent de **CodexVTT**, en sources OBS à part, au thème de la chaîne ; les personnages, le MJ et les sous-titres se choisissent dans CodexVTT (Sources pour OBS). Réglages JDR : seulement le nom de la campagne. Tuto (fiche JDR) réécrit pas à pas. Le tableau des places des réglages est retiré (la liste se fait dans CodexVTT). TUTO-JDR réécrit.
+- **2026-10-21** — **Qui parle** (Discord StreamKit, sans bot, facultatif) : quand un joueur parle sur Discord, le personnage de sa carte parle aussi. Une source Discord posée sur les cartes, avec un CSS fabriqué par CodexVTT d'après les identifiants Discord des joueurs. Pas à pas dans le tuto (fiche JDR). Pas encore essayé sur le vrai Discord.

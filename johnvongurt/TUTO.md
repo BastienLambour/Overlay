@@ -300,7 +300,7 @@ Le voyant REC n'est que sur la cam : le cadre du contenu n'en a pas.
 | Animations des jets | `60`, `80` | `1400` × `788` |
 | Cartes des personnages | `53`, `908` | `1414` × `130` |
 
-8. Ordre final (de haut en bas) : `Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay` · `CodexVTT`. Les deux sources de CodexVTT sont **au-dessus** de l'overlay ; la capture **en dessous**.
+8. Ordre final (de haut en bas) : `Alertes` · `Animations des jets` · (`Qui parle`, si tu l'ajoutes) · `Cartes des personnages` · `Overlay` · `CodexVTT`. Les deux sources de CodexVTT sont **au-dessus** de l'overlay ; la capture **en dessous**.
 
 **Options** (geste C, sur l'overlay) : `?chat=0` (pas de chat) · `?titre=…` (un autre titre pour un soir) · `?apercu=1` (montre la zone de la table et celle des cartes).
 
@@ -311,7 +311,16 @@ Le voyant REC n'est que sur la cam : le cadre du contenu n'en a pas.
 
 **Changer l'allure d'un personnage** : dans **CodexVTT › labo › Personnages** (le créateur), sur sa fiche. Sans apparence, la carte prend le portrait de sa fiche.
 
-> **Qui parle** (la carte qui s'anime quand un joueur parle sur Discord) : l'ancien bot Discord est retiré. Ça reviendra plus tard par **Discord StreamKit**, préparé par CodexVTT ; rien à faire pour l'instant.
+**Qui parle (Discord StreamKit, facultatif)** : quand un joueur parle sur Discord, le personnage de sa carte parle aussi (sa bouche bouge, une lueur l'entoure). C'est une 4ᵉ source, posée **exactement sur les cartes**. Il faut **OBS 30 ou plus récent**.
+1. **Les identifiants Discord** (une fois) : chaque joueur, et le MJ, active **Discord › Paramètres › Avancés › Mode développeur**, puis fait clic droit sur son propre nom › **Copier l'identifiant de l'utilisateur** (17 à 20 chiffres), et te l'envoie.
+2. **Le CSS, dans CodexVTT** : Sources pour OBS (ouverte avec `&themes=famille`) › **Les cartes des personnages**, avec **le même thème (Mission (mission)), le même MJ et les mêmes personnages, dans le même ordre** que ta source des cartes. Sous l'aperçu, section **Il parle (Discord StreamKit)** : colle l'identifiant de chacun, mets **Taille de la source des cartes** à `1414` × `130`, clique **Fabriquer le CSS**, puis **Copier le CSS**.
+3. **L'adresse, chez Discord** : ouvre <https://streamkit.discord.com/overlay> › **Install for OBS** › **Voice Widget** : autorise Discord, choisis ton serveur et le salon vocal de la partie, puis copie l'adresse affichée.
+4. **Dans OBS** : **+ › Navigateur** › « Qui parle ». **URL** : l'adresse de Discord. Largeur `1414`, hauteur `130`. Dans **CSS personnalisé** : efface tout et colle le CSS de CodexVTT. **OK**, puis **geste B** : position `53`, `908`, taille `1414` × `130`, la même que les cartes. Glisse-la **juste au-dessus** de « Cartes des personnages ».
+5. Un joueur sans identifiant : sa carte ne s'anime pas, rien d'autre ne change. Les autres membres du salon ne s'affichent jamais.
+
+> Tu changes l'ordre, le nombre de personnages, le thème ou la taille des cartes ? **Refabrique le CSS** (étape 2) et recolle-le.
+> Un joueur qui parle mais dont la carte ne bouge pas : il n'a peut-être pas d'avatar Discord personnalisé (Discord ne donne alors pas son identifiant). Qu'il en mette un.
+> Rien ne s'anime pour personne : Discord a peut-être changé son widget. Ouvre l'adresse de Discord dans ton navigateur, clic droit › Inspecter, et envoie le code à Bastien.
 
 ---
 
