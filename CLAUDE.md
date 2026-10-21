@@ -145,6 +145,9 @@ Conventions :
   `03 <élément signature>` · `04 Motifs & symboles` · `05 Composants` (alertes + tableau du
   vocabulaire, cam, chat, bandeau/objectif) · `06 Transitions` (jouables) · `07 Scènes`.
   Beaucoup d'iframes → ne charger que celles visibles (IntersectionObserver).
+- **`TUTO-JDR.md` / `.pdf`** (les 4 overlays, même plan) : le tuto à part de la scène JDR (1 Comment ça marche · 2 Dans CodexVTT :
+  la clé et les deux adresses · 3 La scène dans OBS, sections numérotées, dont « Qui parle » · 4 Pendant la partie · 5 Avant chaque partie ·
+  6 Tester · 7 Dépannage · 8 Testé) ; la fiche JDR du TUTO.md le résume et y renvoie ; lien dans la vitrine.
 - **`TUTO.md`** (modèle `_modele/TUTO.md`) : 1 Contenu du dossier · 2 Avant de commencer
   (reglages.html, canevas OBS, gestes A/B/C : source Navigateur, Ctrl+E, options d'URL ; chat intégré ; script
   actualiser-obs.lua) · 3 **Fiches scènes, une par page** · 4 **Fiches sources, une par page** · 5 Fiches

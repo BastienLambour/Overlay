@@ -33,6 +33,7 @@ mordethrhedan/
 ├── mes-reglages.js      ← TES réglages, écrits par reglages.html (apparaît au 1er enregistrement ; à garder)
 ├── index.html           ← aperçu de tout
 ├── TUTO.md / TUTO.pdf   ← ce tutoriel
+├── TUTO-JDR.md / .pdf  ← le tuto de la scène JDR (parties de jeu de rôle sur CodexVTT)
 ├── CONCEPT.md / .pdf    ← le résumé du projet (DA, choix, ce qu'il reste à faire)
 ├── scenes/              ← les overlays de scène (une page = une scène OBS)
 ├── sources/             ← les éléments à poser où tu veux (alertes, chat, cadre…)
@@ -308,34 +309,17 @@ Pour l'avoir toujours : `reglages.html` › **Options des scènes** › « Speed
 
 ### 3.8 🎲 JDR — `scenes/jdr.html` (les parties de jeu de rôle sur CodexVTT)
 
-**À quoi ça sert** : tes parties de jeu de rôle sur **CodexVTT**. La table CodexVTT en grand, une **carte par personnage** dessous (le MJ compris), le nom de la campagne et le chat à droite, et les **jets de dés** joués en grand sur la table.
+**Tout est dans le tuto à part : `TUTO-JDR.pdf`** (la clé et les adresses de CodexVTT, les sources dans OBS, « qui parle »,
+la partie, le dépannage). En bref :
 
-**Qui fait quoi** : cette scène n'a que le **décor**, le **titre** et le **chat**. Le reste vient de **CodexVTT**, en trois sources OBS :
-- **CodexVTT** : la capture de ta fenêtre de jeu ;
-- **Cartes des personnages** : chaque personnage dessiné en mi-corps, son nom, ses PV, « à terre », « son tour », « toi » ;
-- **Animations des jets** : à chaque jet public, le personnage apparaît en entier sur la table, joue son geste (il court, frappe, lance un sort…) puis réagit au résultat. Tes spectateurs la voient, les joueurs non ; l'œil 👁 de la source la coupe.
+**À quoi ça sert** : tes parties de jeu de rôle sur CodexVTT. La table en grand, une **carte par personnage** dessous (au thème Néon), le nom de la campagne et le chat à droite, et les **jets de dés** joués en grand sur la table. La scène de l'overlay n'a que le décor, le titre et le chat : la table, les cartes et les jets viennent de **CodexVTT**, en sources OBS à part.
 
-**À régler une fois** : `reglages.html` › **Scène JDR** › **Nom de la campagne**, puis **Enregistrer**. C'est tout côté overlay.
-
-**Dans CodexVTT (une fois) : récupérer les deux adresses**
-1. Dans ton navigateur, ouvre l'adresse de CodexVTT suivie de `/dashboard?labs=stream&themes=famille` (ex. `https://codex.exemple.fr/dashboard?labs=stream&themes=famille`). Connecte-toi si besoin. (Tu n'as accès qu'à tes tables : si c'est Patagrain le MJ, demande-lui la clé spectateur, ou les deux adresses toutes faites.)
-2. Clique sur **Sources pour OBS**.
-3. Choisis la table, et colle la **clé spectateur** (donnée par le MJ : Tableau de bord › Modifier la table › « Overlay de stream (spectateur) »).
-4. Widget **Les cartes des personnages** : thème **Néon (neon)** ; coche la carte du MJ ; choisis les personnages et leur ordre, et leurs sous-titres si tu veux. **Copie l'adresse**.
-5. Widget **Les animations des jets** : thème **Néon (neon)**. **Copie l'adresse**.
-
-> Pas de liste « Thème » ? Tu as oublié `&themes=famille` à l'étape 1. Tu peux aussi ajouter `&theme=neon` toi-même à la fin de l'adresse copiée.
-> Ces adresses contiennent la clé de la table : ne les montre pas en live. Une **nouvelle clé** remplace l'ancienne : il faudra recopier les deux adresses.
-
-**Dans OBS :**
-1. **Scènes › +** : « JDR ».
-2. Tes alertes en haut.
-3. **Geste A** avec `scenes/jdr.html` › nomme-la « Overlay ».
-4. **+ › Capture de fenêtre** (ou Capture de navigateur) › la fenêtre de CodexVTT ; nomme-la « CodexVTT ».
-5. **+ › Navigateur** › « Cartes des personnages ». **Décoche** Fichier local ; **URL** : l'adresse des cartes. Largeur `1440`, hauteur `150`. Coche « Actualiser le navigateur quand la scène devient active ». **OK**.
-6. **+ › Navigateur** › « Animations des jets ». **Décoche** Fichier local ; **URL** : l'adresse des animations. Largeur `1440`, hauteur `810`. Coche « Actualiser le navigateur quand la scène devient active ». **OK**.
-7. **La police Dyer** (sur les deux sources de CodexVTT) : clic droit sur la source › **Propriétés** › **CSS personnalisé** : à la fin, colle **tout** le fichier `obs/police-dyer.css` (ouvre-le avec le Bloc-notes, Ctrl + A, Ctrl + C). Et ajoute `&police-titre=Dyer` à la fin de l'adresse de la source. Sans ça, les noms s'écrivent en Righteous, une police proche.
-8. **Geste B** sur chacune des trois :
+**Dans OBS** (détails : TUTO-JDR, chapitre 3) :
+1. **Scènes › +** : « JDR ». Tes alertes en haut.
+2. **Geste A** avec `scenes/jdr.html` › « Overlay JDR ».
+3. **+ › Capture de fenêtre** › « CodexVTT » : la fenêtre de ton navigateur ouvert sur CodexVTT.
+4. **+ › Navigateur** › « Cartes des personnages » et « Animations des jets » : les deux adresses données par CodexVTT (TUTO-JDR, chapitre 2).
+5. **Geste B** :
 
 | Source | Position (x, y) | Taille (l × h) |
 |---|---|---|
@@ -343,28 +327,11 @@ Pour l'avoir toujours : `reglages.html` › **Options des scènes** › « Speed
 | Animations des jets | `45`, `45` | `1440` × `810` |
 | Cartes des personnages | `45`, `888` | `1440` × `150` |
 
-9. **Geste A** avec `sources/fond.html` › « Fond ».
-10. Ordre final (de haut en bas) : `Alertes` · `Animations des jets` · (`Qui parle`, si tu l'ajoutes) · `Cartes des personnages` · `Overlay` · `CodexVTT` · `Fond`. Les deux sources de CodexVTT sont **au-dessus** de l'overlay ; la capture **en dessous**.
+6. **La police Dyer** sur les deux sources de CodexVTT : TUTO-JDR, 3.6.
+7. Ordre final : `Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `CodexVTT` · `Fond`.
+8. Facultatif : **Qui parle** (le personnage de la carte parle quand son joueur parle sur Discord) : TUTO-JDR, 3.11.
 
-**Options** (geste C, sur l'overlay) : `?chat=0` (pas de chat) · `?titre=…` (un autre titre pour un soir) · `?apercu=1` (montre la zone de la table et celle des cartes).
-
-**Vérifier** :
-- Ajoute `&demo=1` à la fin des deux adresses de CodexVTT : une partie inventée s'affiche (cartes, puis un jet toutes les quelques secondes). Retire-le ensuite.
-- En vrai : les cartes montrent les PV ; lance un jet **public** dans CodexVTT : il apparaît en grand sur la table, puis disparaît.
-- Rien ne s'affiche ? La clé est-elle celle de **ce** CodexVTT (chaque CodexVTT a sa propre base) et la plus récente ?
-
-**Changer l'allure d'un personnage** : dans **CodexVTT › labo › Personnages** (le créateur), sur sa fiche. Sans apparence, la carte prend le portrait de sa fiche.
-
-**Qui parle (Discord StreamKit, facultatif)** : quand un joueur parle sur Discord, le personnage de sa carte parle aussi (sa bouche bouge, une lueur l'entoure). C'est une 4ᵉ source, posée **exactement sur les cartes**. Il faut **OBS 30 ou plus récent**.
-1. **Les identifiants Discord** (une fois) : chaque joueur, et le MJ, active **Discord › Paramètres › Avancés › Mode développeur**, puis fait clic droit sur son propre nom › **Copier l'identifiant de l'utilisateur** (17 à 20 chiffres), et te l'envoie.
-2. **Le CSS, dans CodexVTT** : Sources pour OBS (ouverte avec `&themes=famille`) › **Les cartes des personnages**, avec **le même thème (Néon (neon)), le même MJ et les mêmes personnages, dans le même ordre** que ta source des cartes. Sous l'aperçu, section **Il parle (Discord StreamKit)** : colle l'identifiant de chacun, mets **Taille de la source des cartes** à `1440` × `150`, clique **Fabriquer le CSS**, puis **Copier le CSS**.
-3. **L'adresse, chez Discord** : ouvre <https://streamkit.discord.com/overlay> › **Install for OBS** › **Voice Widget** : autorise Discord, choisis ton serveur et le salon vocal de la partie, puis copie l'adresse affichée.
-4. **Dans OBS** : **+ › Navigateur** › « Qui parle ». **URL** : l'adresse de Discord. Largeur `1440`, hauteur `150`. Dans **CSS personnalisé** : efface tout et colle le CSS de CodexVTT. **OK**, puis **geste B** : position `45`, `888`, taille `1440` × `150`, la même que les cartes. Glisse-la **juste au-dessus** de « Cartes des personnages ».
-5. Un joueur sans identifiant : sa carte ne s'anime pas, rien d'autre ne change. Les autres membres du salon ne s'affichent jamais.
-
-> Tu changes l'ordre, le nombre de personnages, le thème ou la taille des cartes ? **Refabrique le CSS** (étape 2) et recolle-le.
-> Un joueur qui parle mais dont la carte ne bouge pas : il n'a peut-être pas d'avatar Discord personnalisé (Discord ne donne alors pas son identifiant). Qu'il en mette un.
-> Rien ne s'anime pour personne : Discord a peut-être changé son widget. Ouvre l'adresse de Discord dans ton navigateur, clic droit › Inspecter, et envoie le code à Bastien.
+**Options** : `?chat=0` · `?titre=…` · `?apercu=1` (la zone de la table et celle des cartes)
 
 ---
 
