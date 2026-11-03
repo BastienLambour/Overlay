@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pupitre JDR</title>
+<link rel="stylesheet" href="css/theme.css">
+<!--
+  PUPITRE JDR (FICHIER COMMUN) : pendant une partie, changer les PV, la ressource, « à terre » et « son tour » des personnages.
+  À ouvrir DANS OBS comme un dock : Docks › Docks de navigateur personnalisés › nom « Pupitre JDR », adresse file:///…/pupitre-jdr.html
+  (voir TUTO-JDR). Les cadres de la scène JDR suivent tout de suite (même mémoire que les sources de l'overlay : js/table-jdr.js).
+  Les personnages se règlent dans reglages.html › Scène JDR. ?test=1 : une table de démonstration (rien n'est enregistré).
+-->
+<style>
+  :root { color-scheme: dark; --a: var(--accent, #4FC3F7); }
+  body { margin: 0; background: #12151B; color: #E8ECF2; font: 14px/1.35 system-ui, 'Segoe UI', sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
+    background: #1B1F27; border-bottom: 2px solid var(--a); }
+  header h1 { flex: 1 1 100%; margin: 0; font-size: 15px; letter-spacing: .04em; }
+  button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 8px; padding: 6px 9px; background: #2A303B; color: #E8ECF2; }
+  button:hover { background: #363D4A; } button:active { transform: translateY(1px); }
+  .perso { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 10px; border-bottom: 1px solid #262B35; }
+  .perso.tour { background: color-mix(in srgb, var(--a) 14%, transparent); box-shadow: inset 4px 0 0 var(--a); }
+  .perso.terre .nom { color: #FF8A80; }
+  .vignette { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: #2A303B; font-weight: 800; font-size: 20px; }
+  .nom { font-weight: 800; font-size: 15px; } .nom small { font-weight: 400; color: #9AA3B2; margin-left: 4px; }
+  .ligne { display: flex; align-items: center; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .ligne label { width: 74px; color: #9AA3B2; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ligne input { width: 46px; text-align: center; font: inherit; font-weight: 800; background: #0C0E12; color: inherit; border: 1px solid #363D4A; border-radius: 6px; padding: 4px 2px; }
+  .ligne .max { color: #9AA3B2; min-width: 34px; }
+  .moins { background: #4A2328; } .plus { background: #1F4430; }
+  .bascules { display: flex; gap: 6px; margin-top: 6px; }
+  .bascules button.oui { background: var(--a); color: #0C0E12; }
+  .vide { padding: 16px; color: #9AA3B2; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎲 Pupitre JDR <span id="campagne" style="font-weight:400;color:#9AA3B2"></span></h1>
+  <button id="suivant" title="Le « son tour » passe au personnage suivant">⏭ Tour suivant</button>
+  <button id="sans-tour" title="Plus personne n'a « son tour » (fin du combat)">✖ Fin du combat</button>
+  <button id="remettre" title="Tous les PV et ressources au maximum, personne à terre">♻ Tout remettre</button>
+</header>
+<main id="liste"></main>
+
+<script src="config.js"></script>
+<script src="mes-reglages.js"></script>
+<script src="js/couleurs.js"></script>
+<script src="js/table-jdr.js"></script>
+<script>
+  const liste = document.getElementById('liste');
+  const echapper = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('campagne').textContent = ((CONFIG.jdr || {}).titre || '');
+  const P = TableJdr.places(), B = TableJdr.barres();
+  if (!P.length) liste.innerHTML = '<p class="vide">Aucun personnage : règle la table dans <b>reglages.html › Scène JDR</b> (coche « Présent », écris le nom), puis actualise ce pupitre (clic droit › Actualiser).</p>';
+  // une ligne de compteur : − 5, − 1, la valeur (modifiable), / max, + 1, + 5
+  const compteur = (p, champ, nom, max) => max > 0 ? `<div class="ligne" data-champ="${champ}" data-max="${max}">
+      <label title="${echapper(nom)}">${echapper(nom)}</label>
+      <button class="moins" data-pas="-5">−5</button><button class="moins" data-pas="-1">−1</button>
+      <input type="number" min="0" max="${max}"><span class="max">/ ${max}</span>
+      <button class="plus" data-pas="1">+1</button><button class="plus" data-pas="5">+5</button></div>` : '';
+  P.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'perso'; d.dataset.place = p.place;
+    d.innerHTML = `<div class="vignette">${echapper(p.nom.charAt(0))}</div>
+      <div><div class="nom">${echapper(p.nom)}<small>${echapper(p.joueur)}</small></div>
+        ${B.pv ? compteur(p, 'pv', 'PV', p.pvMax) : ''}${B.ressource ? compteur(p, 'res', B.nomRessource, p.resMax) : ''}
+        <div class="bascules"><button data-bascule="tour">⚔ Son tour</button><button data-bascule="terre">💀 À terre</button></div></div>`;
+    liste.appendChild(d);
+  });
+  const peindre = e => P.forEach(p => {
+    const d = liste.querySelector(`[data-place="${p.place}"]`), s = e[p.place]; if (!d || !s) return;
+    d.querySelectorAll('.ligne').forEach(l => { const i = l.querySelector('input'); if (document.activeElement !== i) i.value = s[l.dataset.champ]; });
+    d.classList.toggle('tour', s.tour); d.classList.toggle('terre', s.terre);
+    d.querySelector('[data-bascule="tour"]').classList.toggle('oui', s.tour);
+    d.querySelector('[data-bascule="terre"]').classList.toggle('oui', s.terre);
+  });
+  TableJdr.ecouter(peindre);
+  liste.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const d = b.closest('.perso'), place = d.dataset.place, s = TableJdr.etat()[place];
+    if (b.dataset.pas) {
+      const l = b.closest('.ligne'), champ = l.dataset.champ, max = Number(l.dataset.max);
+      const v = Math.max(0, Math.min(max, s[champ] + Number(b.dataset.pas)));
+      TableJdr.changer(place, champ === 'pv' ? { pv: v, terre: v <= 0 } : { [champ]: v });
+    } else if (b.dataset.bascule === 'tour') TableJdr.tour(s.tour ? null : place);
+    else if (b.dataset.bascule === 'terre') TableJdr.changer(place, { terre: !s.terre });
+  });
+  liste.addEventListener('change', ev => {
+    const i = ev.target.closest('input'); if (!i) return;
+    const l = i.closest('.ligne'), place = i.closest('.perso').dataset.place, champ = l.dataset.champ;
+    const v = Math.max(0, Math.min(Number(l.dataset.max), Math.round(Number(i.value) || 0)));
+    TableJdr.changer(place, champ === 'pv' ? { pv: v, terre: v <= 0 } : { [champ]: v });
+  });
+  document.getElementById('suivant').onclick = () => {
+    const e = TableJdr.etat(), i = P.findIndex(p => e[p.place].tour);
+    TableJdr.tour(P[(i + 1) % P.length]?.place ?? null);
+  };
+  document.getElementById('sans-tour').onclick = () => TableJdr.tour(null);
+  // (pas de confirm() : les docks d'OBS ne l'affichent pas toujours) — un 2ᵉ clic dans les 3 secondes confirme
+  const remettre = document.getElementById('remettre');
+  let sur = null;
+  remettre.onclick = () => {
+    if (sur) { clearTimeout(sur); sur = null; remettre.textContent = '♻ Tout remettre'; TableJdr.remettre(); return; }
+    remettre.textContent = '♻ Sûr ? Re-clique';
+    sur = setTimeout(() => { sur = null; remettre.textContent = '♻ Tout remettre'; }, 3000);
+  };
+</script>
+</body>
+</html>

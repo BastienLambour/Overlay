@@ -5,16 +5,17 @@
 <title>Scène — JDR</title>
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="stylesheet" href="../css/composants.css">
+<link rel="stylesheet" href="../css/jdr.css">
 </head>
 <body>
 <!--
   Scène « JDR » (disposition A, « table en bas ») : source Navigateur 1920 × 1080. Même structure dans les 4 overlays :
-  le décor de la chaîne, le titre de la campagne, le chat à droite, et deux zones pour les sources de CodexVTT :
-    Table (trou transparent : OBS y met la capture de CodexVTT, SOUS cette source) : x 60 · y 60 · 1440 × 810
-    Cartes (source « Les cartes des personnages » de CodexVTT, AU-DESSUS de cette source, theme=neon) : x 60 · y 896 · 1440 × 150
-  Les jets : source « Les animations des jets » de CodexVTT, au-dessus de tout, sur la zone de la table. Voir TUTO (fiche JDR).
-  Réglages : reglages.html › Scène JDR (le nom de la campagne).
-  ?apercu=1 : les zones · ?chat=0 : pas de chat · ?titre=…
+  le décor de la chaîne, le titre de la campagne, le chat à droite, un trou pour la capture de la table de jeu et les cadres des personnages :
+    Table (trou transparent : OBS y met la capture de la table de jeu, CodexVTT ou un autre site, SOUS cette source) : x 60 · y 60 · 1440 × 810
+    Cadres des personnages (js/table-jdr.js) : x 60 · y 896 · 1440 × 150 — la MÊME disposition dans les 4 overlays
+  Réglages : reglages.html › Scène JDR (nom de la campagne, barres) et « les personnages » (un cadre par place présente).
+  Pendant la partie : PV, ressource, « à terre », « son tour » dans le pupitre (pupitre-jdr.html, un dock d'OBS). Voir TUTO-JDR.
+  ?test=1 : une table de démonstration · ?apercu=1 : les zones · ?chat=0 : pas de chat · ?titre=…
 -->
 <div id="ecran"></div>
 
@@ -28,6 +29,7 @@
 <script src="../js/chat.js"></script>
 <script src="../js/evenements.js"></script>
 <script src="../js/composants.js"></script>
+<script src="../js/table-jdr.js"></script>
 <script>
   Commun.demarrer();
   const ecran = document.getElementById('ecran');
@@ -36,15 +38,20 @@
   // --- La disposition A : la table, la rangée des cartes, le titre, le chat ---
   const TABLE = { x: 60, y: 60, l: 1440, h: 810 }, CARTES = { x: 60, y: 896, l: 1440, h: 150 };   // les MÊMES dans les 4 overlays
   const TITRE = { x: 1540, y: 60, l: 320, h: 110 }, CHAT = { x: 1540, y: 205, l: 320, h: 841 };
-  Composants.fond(ecran, [TABLE]);
-  Composants.zoneApercu(ecran, TABLE, 'Capture de CodexVTT', 'jeu');
-  Composants.zoneApercu(ecran, CARTES, 'Cartes des personnages (CodexVTT)');
+  // les portraits des personnages : des cases transparentes (dans OBS, une source Image par personnage, SOUS l'overlay)
+  const PORTRAITS = TableJdr.cases(CARTES);
+  Composants.fond(ecran, [TABLE, ...PORTRAITS.map(k => k.portrait)]);
+  Composants.zoneApercu(ecran, TABLE, 'Table de jeu (capture)', 'jeu');
   Composants.cadre(ecran, TABLE);
   Composants.cadre(ecran, TITRE, { verre: true });
   const texteTitre = p.get('titre') || J.titre || CONFIG.nomChaine || '';
   Composants.titre(ecran, TITRE, texteTitre, texteTitre.length > 18 ? 26 : texteTitre.length > 10 ? 32 : 40);
   if (p.get('chat') !== '0') Composants.chat(ecran, CHAT);
   else Composants.cadre(ecran, CHAT, { verre: true });
+
+  // --- les cadres des personnages (js/table-jdr.js) : réglés dans reglages.html, PV changés dans le pupitre ---
+  TableJdr.dessiner(ecran, CARTES);
+  TableJdr.etiquettes(ecran, CARTES);   // ?apercu=1 : où poser chaque image dans OBS
 </script>
 </body>
 </html>

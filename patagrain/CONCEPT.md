@@ -65,8 +65,7 @@
 | Kit chaîne Twitch (`chaine/`, 54 PNG dans `chaine/export/`) | ✅ (à valider) |
 | TUTO.md | ✅ (coordonnées en 1080p et 1440p ; §6 : chat, StreamElements, chaque événement, dons, objectif) |
 | Scène JDR (`scenes/jdr.html`, moteur commun `js/partie.js`) + CodexVTT (mode spectateur, `js/codex.js`) | ✅ **testé en vrai par le streamer** (OBS + CodexVTT) |
-| Qui parle sur Discord | Discord StreamKit + CSS de CodexVTT, sans bot (TUTO-JDR, 3.10) — livré par CodexVTT (développement), pas encore essayé sur le vrai Discord |
-| Cartes et jets de dés | sources OBS « Les cartes des personnages » et « Les animations des jets » de **CodexVTT** (TUTO-JDR) — livrées par CodexVTT (développement), testées en démo, pas encore dans OBS |
+| Cadres des personnages (scène JDR) + pupitre des PV | ✅ testé dans un navigateur ; ⬜ pas encore dans OBS |
 | Testé dans OBS / avec le vrai StreamElements | ⬜ (testé avec un faux serveur StreamElements) |
 
 ## À faire / questions ouvertes
@@ -179,3 +178,5 @@
 - **2026-10-21** — **Qui parle** (Discord StreamKit, sans bot, facultatif) : quand un joueur parle sur Discord, le personnage de sa carte parle aussi. Une source Discord posée sur les cartes, avec un CSS fabriqué par CodexVTT d'après les identifiants Discord des joueurs. Pas à pas dans le tuto (fiche JDR). Pas encore essayé sur le vrai Discord.
 - **2026-10-21** — Scène JDR : la table et les cartes ont maintenant **la même taille dans les 4 overlays** (table 1440 × 810, cartes 1440 × 150 en 1080p), pour que le CSS « Qui parle » de CodexVTT tombe juste partout. Le titre et le chat se sont décalés un peu à droite. Tutos mis à jour.
 - **2026-10-21** — Scène JDR : **la même disposition dans les 4 overlays** (table en 60, 60 ; cartes en 60, 896 ; titre et chat à droite en x 1540) : les mêmes chiffres dans tous les tutos, et une scène OBS faite pour un overlay marche pour un autre.
+- **2026-11-02** — CodexVTT ne sert plus les overlays (décision de l'utilisateur). Scène JDR refaite sans lui : la table de jeu capturée (CodexVTT ou un autre site), et **les cadres des personnages dessinés par l'overlay** (image, nom, sous-titre, PV, une ressource au nom réglable, « à terre », « son tour »), un cadre par place cochée dans `reglages.html`. Les PV se changent pendant la partie dans le **pupitre** (`pupitre-jdr.html`, un dock d'OBS). Tutos JDR réécrits. Pas encore essayé dans OBS.
+- **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.

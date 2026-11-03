@@ -172,6 +172,19 @@ window.CONFIG = {
   // pour OBS) ; leurs réglages (personnages, MJ, sous-titres, thème) se font là-bas. Voir le TUTO, fiche JDR.
   jdr: {
     titre: "",                     // le nom de la campagne (en haut à droite)
+    barres: { pv: true, ressource: false, nomRessource: "Mana" },   // les barres des cadres ; nomRessource = le nom de la 2e (mana, ki…)
+    // Les cadres des personnages, dans l'ordre : le MJ puis 6 places (un cadre par place « present »). nom ; sous = le sous-titre ;
+    // joueur (facultatif) ; pv / ressource = les MAXIMUMS (0 = pas de barre pour lui). Le portrait est une case vide : l'image est une
+    // source Image d'OBS posée dessous (scenes/jdr.html?apercu=1 donne sa place). Les PV en cours : pupitre-jdr.html (dock OBS).
+    places: {
+      mj: { present: true, nom: "Patagrain", sous: "Maître du jeu", joueur: "", pv: 0, ressource: 0 },
+      p1: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+      p2: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+      p3: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+      p4: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+      p5: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+      p6: { present: false, nom: "", sous: "", joueur: "", pv: 0, ressource: 0 },
+    },
   },
 
   // --- Mises à jour : le serveur d'où l'overlay se met à jour (bouton « Mettre à jour l'overlay » du

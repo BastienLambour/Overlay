@@ -33,7 +33,8 @@ patagrain/
 ├── mes-reglages.js      ← TES réglages, écrits par reglages.html (apparaît au 1er enregistrement ; à garder)
 ├── index.html           ← la vitrine : aperçu de tout
 ├── TUTO.md / TUTO.pdf   ← ce tutoriel
-├── TUTO-JDR.md / .pdf  ← le tuto de la scène JDR
+├── TUTO-JDR.md / .pdf  ← le tuto de la scène JDR (parties de jeu de rôle)
+├── pupitre-jdr.html    ← le pupitre JDR : les PV pendant la partie, dans un dock d'OBS (voir TUTO-JDR)
 ├── CONCEPT.md / .pdf    ← le résumé du projet (DA, choix, ce qu'il reste à faire)
 ├── scenes/              ← les écrans et overlays de scène (une page = une scène OBS)
 ├── sources/             ← les éléments à poser où tu veux (alertes, chat…)
@@ -309,30 +310,22 @@ Taille de la webcam : `560` × `315` en 1440p, `420` × `236` en 1080p.
 
 ### 3.7 🎲 JDR — `scenes/jdr.html`
 
-**Tout est dans le tuto à part : `TUTO-JDR.pdf`** (la clé et les adresses de CodexVTT, les sources dans OBS, la partie,
-le dépannage). En bref :
+**Tout est dans le tuto à part : `TUTO-JDR.pdf`** (les personnages, la scène dans OBS, le pupitre, le dépannage). En bref :
 
-**À quoi ça sert** : tes parties de jeu de rôle. Ta table CodexVTT en grand, les **cartes des héros** en dessous, et à droite le **titre de la campagne** puis le **chat** ; les **jets de dés** sont joués en grand sur la table. La scène de l'overlay n'a que le décor, le titre et le chat : la table, les cartes et les jets viennent de **CodexVTT**, en sources OBS à part.
+**À quoi ça sert** : tes parties de jeu de rôle. La table de jeu en grand (CodexVTT ou un autre site), un **cadre par personnage**
+dessous (son image, son nom, ses PV, une ressource, « à terre », « son tour »), le nom de la campagne et le chat à droite.
+Les personnages se règlent dans `reglages.html` › **Scène JDR** ; leurs PV se changent pendant la partie dans le **pupitre**
+(`pupitre-jdr.html`, un dock d'OBS : TUTO-JDR, chapitre 4).
 
 **Dans OBS** (détails : TUTO-JDR, chapitre 3) :
-1. **Scènes › +** : « JDR ».
-2. **+ › Scène** › « Global — Alertes ».
-3. Geste A avec `scenes/jdr.html` › « Overlay JDR », case **Actualiser le navigateur quand la scène devient active** cochée.
-4. **+ › Capture de fenêtre** › « Table » : la fenêtre de ton navigateur ouvert sur CodexVTT.
-5. **+ › Navigateur** › « Cartes des personnages » et « Animations des jets » : les deux adresses données par CodexVTT (TUTO-JDR, chapitre 2).
-6. Geste B :
+1. **Scènes › +** : « JDR ». Tes alertes en haut.
+2. **Geste A** avec `scenes/jdr.html` › « Overlay JDR ».
+3. **+ › Capture de fenêtre** › « Table » : la fenêtre de ton navigateur ouvert sur la table de jeu, **sous** l'overlay.
+4. **Geste B** sur la table : position `60`, `60`, taille `1440` × `810` (1440p : `80`, `80`, `1920` × `1080`).
+5. **+ › Image** pour chaque personnage, **sous** l'overlay, dans la case de son portrait (positions : TUTO-JDR, 3.4).
+6. **+ › Capture audio d'application** › Discord (pour que le stream entende les joueurs).
 
-| Source | Position 1440p | Taille 1440p | Position 1080p | Taille 1080p |
-|---|---|---|---|---|
-| Table | `80`, `80` | `1920` × `1080` | `60`, `60` | `1440` × `810` |
-| Animations des jets | `80`, `80` | `1920` × `1080` | `60`, `60` | `1440` × `810` |
-| Cartes des personnages | `80`, `1195` | `1920` × `200` | `60`, `896` | `1440` × `150` |
-
-7. **+ › Capture audio d'application** › Discord (pour que le stream entende les joueurs).
-8. Ordre final : `Global — Alertes` · `Animations des jets` · `Cartes des personnages` · `Overlay JDR` · `Table` · `Discord`.
-9. Facultatif : **Qui parle** (le héros de la carte parle quand son joueur parle sur Discord), une source Discord StreamKit posée sur les cartes : TUTO-JDR, 3.10.
-
-**Options** : `?chat=0` · `?titre=…` · `?apercu=1` (la zone de la table et celle des cartes)
+**Options** : `?chat=0` · `?titre=…` · `?apercu=1` (la zone de la table et les cases des portraits) · `?test=1` (une table de démonstration)
 
 ## 4. Les sources à la carte
 

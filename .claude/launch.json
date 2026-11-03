@@ -50,16 +50,6 @@
         "G:/Projets/Overlay/codex-stream/dist"
       ],
       "port": 5510
-    },
-    {
-      "name": "codexvtt-stream",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "G:/Projets/Overlay/outils/serveur-apercu.mjs",
-        "5511",
-        "G:/Projets/Codex/codex-web/public/stream"
-      ],
-      "port": 5511
     }
   ]
 }

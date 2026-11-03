@@ -145,9 +145,8 @@ Conventions :
   `03 <élément signature>` · `04 Motifs & symboles` · `05 Composants` (alertes + tableau du
   vocabulaire, cam, chat, bandeau/objectif) · `06 Transitions` (jouables) · `07 Scènes`.
   Beaucoup d'iframes → ne charger que celles visibles (IntersectionObserver).
-- **`TUTO-JDR.md` / `.pdf`** (les 4 overlays, même plan) : le tuto à part de la scène JDR (1 Comment ça marche · 2 Dans CodexVTT :
-  la clé et les deux adresses · 3 La scène dans OBS, sections numérotées, dont « Qui parle » · 4 Pendant la partie · 5 Avant chaque partie ·
-  6 Tester · 7 Dépannage · 8 Testé) ; la fiche JDR du TUTO.md le résume et y renvoie ; lien dans la vitrine.
+- **`TUTO-JDR.md` / `.pdf`** (les 4 overlays, même plan) : le tuto à part de la scène JDR (1 Comment ça marche · 2 Régler les
+  personnages · 3 La scène dans OBS · 4 Le pupitre (dock OBS) · 5 Avant chaque partie · 6 Tester · 7 Dépannage · 8 Testé) ; la fiche JDR du TUTO.md le résume et y renvoie ; lien dans la vitrine.
 - **`TUTO.md`** (modèle `_modele/TUTO.md`) : 1 Contenu du dossier · 2 Avant de commencer
   (reglages.html, canevas OBS, gestes A/B/C : source Navigateur, Ctrl+E, options d'URL ; chat intégré ; script
   actualiser-obs.lua) · 3 **Fiches scènes, une par page** · 4 **Fiches sources, une par page** · 5 Fiches
@@ -210,30 +209,26 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   (`node outils/capturer.mjs "transitions/x.html?mode=complet" 0 700 1400 --dossier=…`) ;
   signale aussi les erreurs JavaScript. L'outil de vérification visuelle par défaut. `--transparent` (fond transparent), `--decoupe=x,y,l,h`,
   `--fichier=<png>` : faire une IMAGE d'une source (ex. `mordethrhedan/outils/cadre-image.mjs` : le cadre néon en PNG).
-- **Scène JDR (facultative : `scenes/jdr.html`, dans les 4 overlays) — HARMONISÉE le 2026-10-21** : la MÊME structure partout,
-  seul le décor change. L'overlay n'a que le DÉCOR, le TITRE de la campagne (`config.js › jdr.titre`, seul réglage JDR) et le CHAT ;
-  il ne se branche plus du tout sur CodexVTT (plus de js/codex.js, partie.js, socket.io.min.js, codex-stream.js, jdr.js, voix.js).
-  Trois sources OBS de CodexVTT se posent avec lui (adresses composées par CodexVTT : `<adresse>/dashboard?labs=stream&themes=famille`
-  › Sources pour OBS ; doc `G:/Projets/Codex/codex-web/docs/KIT-STREAM.md`) :
-    · la CAPTURE de la fenêtre CodexVTT, SOUS l'overlay, dans son trou transparent (zone TABLE) ;
-    · « Les cartes des personnages » (`/stream/cartes.html?cle=…&theme=…&mj=1&persos=…&sous=…`), AU-DESSUS de l'overlay, zone CARTES
-      (pas de trou : la source est transparente entre les cartes, le décor doit se voir) ;
-    · « Les animations des jets » (`/stream/animations.html?cle=…&theme=…`), au-dessus de tout, sur la zone TABLE.
-  Thèmes (cachés par défaut dans CodexVTT, `themes=famille` pour les montrer ; ou `&theme=` à la main) : mordethrhedan neon (+ police Dyer :
-  `obs/police-dyer.css` à coller dans le CSS personnalisé des deux sources + `&police-titre=Dyer`), johnvongurt mission, ambries comics,
-  patagrain conte. MÊMES TAILLES PARTOUT (2026-10-21 : le CSS « Qui parle » de CodexVTT ne tombe juste que pour UNE taille de cartes) :
-  la MÊME disposition dans les 4 overlays : TABLE 60,60 1440×810 · CARTES 60,896 1440×150 (1440p : 80,80 1920×1080 · 80,1195 1920×200 ;
-  la taille par défaut de CodexVTT) · colonne titre + chat x 1540, 320 px de large, de y 60 (50 chez Ambries) à 1046. `?apercu=1` les montre ; `?chat=0`, `?titre=`.
-  Le choix des personnages, du MJ, des sous-titres se fait dans CodexVTT (plus de tableau des places chez Patagrain). `reglages.js › oublierJdr`
-  efface des mes-reglages.js toutes les anciennes clés JDR sauf `titre` (dont la clé spectateur et la clé du bot : des secrets inutiles ici).
-  « QUI PARLE » (2026-10-21, facultatif) : une 4ᵉ source, le « Voice Widget » de Discord StreamKit, posée EXACTEMENT sur la zone CARTES, juste
-  au-dessus des cartes ; son « CSS personnalisé » = le CSS fabriqué par CodexVTT (Sources pour OBS › Les cartes des personnages › « Il parle » :
-  identifiants Discord dans l'ordre des cartes, taille de la source des cartes, même thème) ; OBS 30+. Pas de bot. Testé par CodexVTT sur une
-  copie de la page de Discord seulement.
-  Retirés le 2026-10-21 : le bot Discord « voix », l'arène et les scénettes, les
-  cartes dessinées par l'overlay, les héros préfaits, `design/moodboard-persos.html`, le moodboard et la maquette JDR de Mordeth.
-- **Personnages** : AUCUN dessin de personnage dans les overlays : tout est dessiné et animé par CodexVTT (MAÎTRE du dessin et du créateur,
-  labo › Personnages). Les overlays n'ont plus le lecteur (`js/codex-stream.js`). LE BOUFFON DE PATAGRAIN garde SON moteur :
+- **Scène JDR (facultative : `scenes/jdr.html`, dans les 4 overlays)** — REFAITE le 2026-11-02 : CodexVTT ne sert PLUS les overlays
+  (décision de l'utilisateur : ses pages /stream, la clé spectateur, StreamKit sont retirés de CodexVTT, archivés sur sa branche
+  archive/overlays-twitch). La scène ne dépend d'aucun site : le DÉCOR, le TITRE (`jdr.titre`), le CHAT, un trou pour la CAPTURE de la table
+  de jeu (CodexVTT ou un autre site) et les CADRES DES PERSONNAGES, dessinés par l'overlay. MÊME disposition dans les 4 : TABLE 60,60 1440×810 ·
+  CADRES 60,896 1440×150 (1440p : 80,80 1920×1080 · 80,1195 1920×200) · colonne titre + chat x 1540, 320 px, de y 60 (50 chez Ambries) à 1046.
+  `js/table-jdr.js` (FICHIER COMMUN, objet `TableJdr`) : `config.js › jdr { titre, barres { pv, ressource, nomRessource }, places { mj, p1…p6 :
+  { present, nom, sous, joueur, pv, ressource } } }` (un cadre par place présente ; pv/ressource = les MAXIMUMS, 0 = pas de barre) ;
+  le PORTRAIT est une CASE VIDE à gauche du cadre (largeur min(h×0,75 ; l×0,4)) : la scène perce son décor là (`TableJdr.cases(CARTES)` →
+  trous du fond), l'image est une SOURCE IMAGE d'OBS posée sous l'overlay (décision de l'utilisateur, 2026-11-03) ; `?apercu=1` affiche sur
+  chaque case le nom, la taille et la position (`TableJdr.etiquettes`) ; TUTO-JDR 3.4 donne le tableau des positions pour 1 à 7 cadres ; l'état de la partie (pv, res, terre, tour) dans localStorage
+  `overlay-<id>-jdr`, partagé avec le PUPITRE `pupitre-jdr.html` (FICHIER COMMUN, à la racine : un dock d'OBS « Docks de navigateur
+  personnalisés », −5/−1/+1/+5, son tour, tour suivant, à terre, tout remettre en 2 clics — pas de confirm(), les docks ne l'affichent pas) ;
+  `TableJdr.dessiner(ecran, CARTES)` (largeur partagée, 420 px max, écart 16 ; 1em = 1/10 de la hauteur ; chiffre −x/+x et secousse) ;
+  `?test=1` : table de démonstration. Habillage : `css/jdr.css` (classes .tj-*, base commune + peau : néon, mission, comics, conte).
+  Réglages : section « Scène JDR » + tableau « Scène JDR : les personnages » (reglages-champs.js) ; `reglages.js › oublierJdr` ne garde que
+  titre/barres/places et convertit les anciens champs (perso → nom, titre → sous ; discord retiré). Testé dans un navigateur (pupitre et
+  scène côte à côte) ; PAS dans OBS (partage de localStorage dock ↔ source à confirmer).
+  Retirés : le bot Discord « voix », toute liaison à CodexVTT (lecteur, partie.js, codex.js, socket.io, sources /stream, StreamKit), l'arène,
+  les scénettes, les héros préfaits, `design/moodboard-persos.html`, le moodboard et la maquette JDR de Mordeth, `obs/police-dyer.css`.
+- **Personnages** : plus aucun dessin de personnage généré dans les overlays : les cadres JDR ont une case de portrait vide où le streamer pose une source Image d'OBS. LE BOUFFON DE PATAGRAIN garde SON moteur :
   `css/squelette.css` (classes .bf-*, gestes marche, saute, chute, hop, danse…, généré par codex-stream/construire.mjs dans `_modele/css/`),
   chargé AVANT `css/bouffon.css` (chapeau, grelots, décors) sur ses 11 pages.
 - `chaine/reseaux.js` : logos des réseaux (Discord, YouTube, TikTok, Instagram, X, Twitch, Kick, Bluesky), d'une couleur
@@ -309,8 +304,7 @@ Le chat garde en mémoire ses derniers messages entre les scènes (localStorage 
 - **OBS** : source Navigateur 1920×1080, cocher « Actualiser le navigateur quand la scène
   devient active » pour les écrans animés. Webcam : Ctrl+E, zone de délimitation
   « Mettre à l'échelle à l'extérieur » + « Rogner ».
-- **Aperçu** : `preview_start` avec le nom de l'overlay (`outils/serveur-apercu.mjs`, sans cache) ; `codexvtt-stream` (port 5511) sert les
-  sources OBS de CodexVTT (`codex-web/public/stream/`, en démo : `cartes.html?demo=1&theme=…`, `animations.html?demo=1`) ;
+- **Aperçu** : `preview_start` avec le nom de l'overlay (`outils/serveur-apercu.mjs`, sans cache) ;
   l'aperçu en `file://` ne charge pas les fichiers voisins. Un serveur avec cache (ex. `python -m
   http.server`) ressert d'anciens SVG/JS après modification : c'est pour ça qu'on ne l'utilise plus.
   Côté streamer : Ctrl+F5 dans le navigateur, et dans OBS › Propriétés de la source ›

@@ -134,9 +134,24 @@ window.ReglagesChamps = {
       { cle: 'chaine.panneaux', type: 'liste', label: 'Panneaux de bio', aide: 'Un titre par ligne, dans l’ordre de ta chaîne. Un nom de réseau (Discord, YouTube, TikTok, Instagram, X (Twitter), Twitch, Kick, Bluesky), « Mes sites » ou « Mes créations » prend son logo : retire ceux que tu n’utilises pas.' },
       { cle: 'chaine.planning', type: 'paires', planning: true, label: 'Planning (panneau de bio)', aide: 'Une ligne par jour : « Mercredi | 20h30 », ou avec le jeu : « Mercredi | 20h30 | Minecraft ». Rempli, le panneau Planning affiche ta semaine ; vide, il garde juste son titre.' },
     ] },
-    { titre: 'Scène JDR (CodexVTT)', icone: '🎲', aide: 'La scène des parties de jeu de rôle (scenes/jdr.html) : le décor, le nom de la campagne et le chat. La table (capture de CodexVTT), les cartes des personnages et les jets de dés viennent de CodexVTT, en sources OBS à part (CodexVTT › labo › Sources pour OBS) : les personnages, le MJ, les sous-titres et le thème se règlent là-bas. Voir le tuto, fiche JDR.', champs: [
+    { titre: 'Scène JDR (CodexVTT)', icone: '🎲', aide: 'La scène des parties de jeu de rôle (scenes/jdr.html) : le décor, le nom de la campagne, le chat, un trou pour la capture de la table de jeu, et les cadres des personnages. Les PV et la ressource en cours se changent pendant la partie dans le pupitre (pupitre-jdr.html, un dock d’OBS : voir TUTO-JDR).', champs: [
       { cle: 'jdr.titre', type: 'texte', label: 'Nom de la campagne', aide: 'Affiché en haut à droite, au-dessus du chat.' },
+      { cle: 'jdr.barres.pv', type: 'case', label: 'Barre de PV sur les cadres', aide: 'Pour les personnages qui ont un maximum de PV dans le tableau ci-dessous.' },
+      { cle: 'jdr.barres.ressource', type: 'case', label: 'Une 2e barre (ressource)', aide: 'Mana, ki, énergie… : pour les personnages qui ont un maximum de ressource.' },
+      { cle: 'jdr.barres.nomRessource', type: 'texte', label: 'Nom de la ressource', aide: 'Écrit sur la 2e barre, ex. Mana.' },
     ] },
+    { titre: 'Scène JDR : les personnages', icone: '🧙', aide: 'Un cadre par ligne cochée « Présent », dans cet ordre. PV max et Ressource max : 0 = pas de barre pour lui. Le portrait est une case vide : dans OBS, pose l’image du personnage dessous (scenes/jdr.html?apercu=1 donne sa place exacte, voir TUTO-JDR).', tableau: {
+      lignes: [['jdr.places.mj', '👑 Maître du jeu'], ['jdr.places.p1', 'Place 1'], ['jdr.places.p2', 'Place 2'], ['jdr.places.p3', 'Place 3'],
+        ['jdr.places.p4', 'Place 4'], ['jdr.places.p5', 'Place 5'], ['jdr.places.p6', 'Place 6']],
+      colonnes: [
+        { cle: 'present', type: 'case', label: 'Présent' },
+        { cle: 'nom', type: 'texte', label: 'Nom' },
+        { cle: 'sous', type: 'texte', label: 'Sous-titre' },
+        { cle: 'joueur', type: 'texte', label: 'Joué par' },
+        { cle: 'pv', type: 'nombre', label: 'PV max', min: 0 },
+        { cle: 'ressource', type: 'nombre', label: 'Ressource max', min: 0 },
+      ],
+    }, champs: [] },
     { titre: 'Mises à jour', icone: '🔄', aide: 'D\'où l\'overlay se met à jour : bouton « Mettre à jour l\'overlay » du script OBS (outils/actualiser-obs.lua), ou double-clic sur mettre-a-jour.cmd. Tes réglages (mes-reglages.js) ne sont jamais remplacés ; l\'ancienne version est gardée dans sauvegardes.', champs: [
       { cle: 'miseAJour.adresse', type: 'texte', label: 'Adresse du serveur des overlays', aide: 'Ex. https://overlays.bastien-lambour.fr (celle de la page de téléchargement). À ne changer que si on te le dit.' },
     ] },

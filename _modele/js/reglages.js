@@ -242,12 +242,17 @@ window.MES_REGLAGES = ${formater(perso)};
       delete ob.type;
     }
     // Réglages qui n'existent plus (streamerbot, streamlabs : remplacés par StreamElements) : oubliés au prochain « Enregistrer »
-    // Scène JDR : elle n'a plus que le nom de la campagne (2026-10-21). Le bot Discord, l'animation des jets et les cartes sont
-    // retirés (les cartes et les jets : sources OBS de CodexVTT, réglées là-bas) : on oublie tous les autres réglages JDR,
-    // la clé spectateur de CodexVTT et la clé du bot comprises (des SECRETS qui ne servent plus ici).
+    // Scène JDR (2026-11-02) : titre, barres, places { present, nom, sous, joueur, image, pv, ressource } ; on oublie le reste (bot Discord,
+    // CodexVTT et sa clé spectateur, animations des jets…) et, dans les places, les anciens champs (perso → nom, titre → sous, discord)
     function oublierJdr(o) {
       const j = o && o.jdr; if (!j) return;
-      Object.keys(j).forEach(k => { if (k !== 'titre') delete j[k]; });
+      Object.keys(j).forEach(k => { if (!['titre', 'barres', 'places'].includes(k)) delete j[k]; });
+      Object.values(j.places || {}).forEach(p => {
+        if (!p || typeof p !== 'object') return;
+        if (p.perso && !p.nom && !/^[a-z-]+$/.test(p.perso)) p.nom = p.perso;
+        if (p.titre != null && p.sous == null) p.sous = p.titre;
+        delete p.perso; delete p.titre; delete p.discord; delete p.image;
+      });
     }
     const OBSOLETES = ['streamerbot', 'streamlabs'];
     OBSOLETES.forEach(k => delete enregistre[k]);

@@ -1,8 +1,54 @@
 /* =====================================================================
-   SCÈNE JDR (scenes/jdr.html) : le titre de la campagne. Les cartes des personnages et les jets ne sont plus
-   dans l'overlay : ce sont les sources OBS de CodexVTT (« Les cartes des personnages », « Les animations des jets »).
+   SCÈNE JDR (scenes/jdr.html) : le titre de la campagne et les cadres des personnages (js/table-jdr.js).
    Couleurs du thème (css/theme.css).
    ===================================================================== */
 .jdr-titre { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 24px; box-sizing: border-box;
   background: var(--fond-2); border: 2px solid var(--faible); }
 .jdr-titre b { font: 700 38px/1 var(--f-titre); color: var(--trait); text-transform: uppercase; margin-top: 8px; }
+
+/* =====================================================================
+   LES CADRES DES PERSONNAGES (js/table-jdr.js, classes .tj-*) : la même structure dans les 4 overlays, l'habillage ci-dessous.
+   1em = 1/10 de la hauteur d'un cadre. À gauche, le PORTRAIT : une case VIDE (largeur --pl) dont on ne dessine que le liseré :
+   l'image du personnage est une source Image d'OBS posée SOUS l'overlay, la scène perce son décor à cet endroit.
+   ===================================================================== */
+.tj-carte { box-sizing: border-box; }
+.tj-portrait { position: absolute; left: 0; top: 0; bottom: 0; width: var(--pl); box-sizing: border-box; transition: background .3s; }
+.tj-panneau { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--pl) + 8px); box-sizing: border-box; padding: 0 .9em;
+  display: flex; flex-direction: column; justify-content: center; gap: .12em; min-width: 0; transition: opacity .4s; }
+.tj-nom { font-size: 1.9em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-sous { font-size: .72em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-sous:empty { display: none; }
+.tj-barre { display: flex; align-items: center; gap: .45em; margin-top: .22em; }
+.tj-jauge { position: relative; flex: 1; height: .62em; overflow: hidden; }
+.tj-jauge i { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .5s ease-out; }
+.tj-barre b { font-size: .62em; white-space: nowrap; }
+.tj-tag { position: absolute; z-index: 3; top: -1em; display: none; padding: .12em .6em .16em; white-space: nowrap; font-size: .68em; }
+.tj-carte.son-tour .tj-tour { display: block; left: 1em; }
+.tj-carte.a-terre .tj-terre { display: block; right: 1em; }
+/* à terre : le portrait (l'image d'OBS dessous) s'assombrit, le panneau pâlit */
+.tj-carte.a-terre .tj-portrait { background: rgba(10, 6, 8, .62); }
+.tj-carte.a-terre .tj-panneau { opacity: .6; }
+.tj-coup { position: absolute; z-index: 4; left: calc(var(--pl) / 2); top: 22%; translate: -50% 0; font-size: 2.2em; line-height: 1; pointer-events: none; animation: tj-chiffre 1.6s ease-out forwards; }
+@keyframes tj-chiffre { 0% { opacity: 0; transform: translateY(.4em) scale(.6); } 15% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-1.2em); } }
+.tj-carte.touche .tj-portrait { animation: tj-touche .7s ease-out; }
+.tj-carte.soigne .tj-portrait { animation: tj-soigne 1s ease-out; }
+@keyframes tj-touche { 0%, 30% { background: rgba(255, 40, 40, .45); } 100% { background: transparent; } }
+@keyframes tj-soigne { 0%, 30% { background: rgba(120, 255, 140, .3); } 100% { background: transparent; } }
+/* --- l'habillage « mission control » : fiches d'équipage --- */
+.tj-portrait { box-shadow: inset 0 0 0 2px var(--trait); }
+.tj-panneau { background: var(--fond-2); box-shadow: inset 0 0 0 2px var(--faible); }
+.tj-panneau::before, .tj-panneau::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid var(--trait); }
+.tj-panneau::before { left: -2px; top: -2px; border-left-width: 3px; border-top-width: 3px; }
+.tj-panneau::after { right: -2px; bottom: -2px; border-right-width: 3px; border-bottom-width: 3px; }
+.tj-nom { font-family: var(--f-titre); font-weight: 700; color: var(--trait); text-transform: uppercase; }
+.tj-sous { font-family: var(--f-mono); font-weight: 600; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.tj-barre b { font-family: var(--f-mono); font-weight: 600; color: var(--doux); }
+.tj-jauge { height: .55em; background: repeating-linear-gradient(90deg, var(--faible) 0 9%, transparent 9% 10%); }
+.tj-jauge i { background: repeating-linear-gradient(90deg, var(--accent) 0 9%, transparent 9% 10%); }
+.tj-res .tj-jauge i { background: repeating-linear-gradient(90deg, var(--ok) 0 9%, transparent 9% 10%); }
+.tj-barre.bas .tj-jauge i { background: repeating-linear-gradient(90deg, var(--alerte) 0 9%, transparent 9% 10%); }
+.tj-tag { font-family: var(--f-mono); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--etiquette-fond); background: var(--trait); }
+.tj-terre { background: var(--alerte) !important; }
+.tj-carte.son-tour .tj-portrait, .tj-carte.son-tour .tj-panneau { box-shadow: inset 0 0 0 2px var(--accent); }
+.tj-coup { font-family: var(--f-mono); font-weight: 700; }
+.tj-coup.blesse { color: var(--alerte); } .tj-coup.soin { color: var(--ok); }

@@ -110,17 +110,10 @@ Un **point** • à côté d'un réglage veut dire qu'il a changé et n'est pas 
 ---
 
 ### 3.x 🎲 JDR — `scenes/jdr.html` (FACULTATIVE : seulement si l'overlay a la scène JDR)
-<à quoi ça sert (la table CodexVTT en grand, une carte par personnage dessous, titre + chat à droite, les jets joués en grand
- sur la table) ; qui fait quoi : la scène = décor + titre + chat ; la table (capture), les cartes et les jets = CodexVTT (sources « Les cartes
- des personnages » et « Les animations des jets ») ; à régler une fois : reglages.html › Scène JDR › nom de la campagne ; dans CodexVTT :
- <adresse>/dashboard?labs=stream&themes=famille › Sources pour OBS › table + clé spectateur › chaque widget avec le THÈME DE LA CHAÎNE (MJ,
- personnages, sous-titres) › copier l'adresse ; étapes OBS (scène, alertes, overlay, capture CodexVTT, source des cartes, source des animations,
- tailles, tableau des positions : animations = la zone de la table ; ordre : Alertes · Animations · Cartes · Overlay · CodexVTT) ; options
- ?chat=0 ?titre= ?apercu=1 ; vérifier (&demo=1 sur les adresses de CodexVTT) ; changer l'allure : CodexVTT › labo › Personnages ; « Qui parle
- (Discord StreamKit, facultatif) » : identifiants Discord (mode développeur) › CodexVTT › Sources pour OBS › Les cartes des personnages ›
- section « Il parle » (mêmes thème, MJ, personnages et ordre que les cartes ; taille de la source des cartes) › Fabriquer puis Copier le CSS ›
- streamkit.discord.com › Install for OBS › Voice Widget › serveur + salon › adresse › source Navigateur de la taille des cartes, CSS personnalisé
- = le CSS copié, posée exactement sur les cartes, juste au-dessus ; OBS 30+ ; refaire le CSS si les cartes changent>
+<résumé qui renvoie à TUTO-JDR.pdf : à quoi ça sert (la table de jeu en grand, un cadre par personnage dessous : image, nom,
+ PV, ressource, « à terre », « son tour » ; titre + chat à droite) ; personnages dans reglages.html › Scène JDR, PV pendant la partie dans le
+ pupitre (pupitre-jdr.html, dock OBS) ; étapes OBS (scène, alertes, overlay, capture de la table 60,60 1440×810 — 1440p 80,80 1920×1080 —,
+ une source Image par personnage dans la case vide de son portrait (TUTO-JDR 3.4), son Discord) ; options ?chat=0 ?titre= ?apercu=1 ?test=1>
 
 ---
 
