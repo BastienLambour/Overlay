@@ -42,6 +42,14 @@ Le socle commun (`~/.claude/CLAUDE.md`) s'applique. Sur les overlays :
   parce qu'il recopie des fichiers dans tous les overlays.
 - Un chantier ne crée pas de conversations. Pour le travail en parallèle, il passe par des
   sous-agents.
+- **Le chantier prévient l'organisateur** (règle complète : `G:\Projets\Codex\CLAUDE.md` › « Le chantier
+  prévient l'organisateur »). Chaque message de fin de tour d'un chantier commence par une ligne d'état,
+  car l'organisateur n'en reçoit que les 400 premiers caractères :
+  `CHANTIER TERMINÉ — <nom> : <livré>. Vérifié : <…>. Pas vérifié : <…>.`,
+  `CHANTIER BLOQUÉ — <nom> : <ce qu'il attend, de qui>.` ou `CHANTIER EN COURS — <nom> : <où il en est>.`
+  L'organisateur ne détache jamais un chantier : c'est ce lien qui lui apporte la note. Un chantier ouvert
+  à la main par l'utilisateur envoie lui-même cette ligne à « Organisateur Overlays » (`SendMessage`).
+  Toute consigne de chantier contient la ligne « Fin de tour » du modèle de Codex.
 
 ## Philosophie
 
