@@ -26,6 +26,23 @@ codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexV
 - Nouveau projet : nouveau sous-dossier + nouvelle entrée dans `launch.json` (port suivant libre).
 - Chaque overlay est **autonome** (on peut copier son dossier sur le PC du streamer).
 
+## Organisation des conversations (méthode des organisateurs)
+
+Le socle commun (`~/.claude/CLAUDE.md`) s'applique. Sur les overlays :
+
+- **Une conversation « Organisateur Overlays »**, épinglée dans le groupe « Overlays Twitch ».
+  Elle pilote sans coder : elle lit les `CONCEPT.md`, tient à jour la liste des demandes en
+  cours par overlay (en tête de chaque `CONCEPT.md`), et lance les chantiers.
+- **Un chantier = une demande sur un overlay** (« alertes de Patagrain », « kit de chaîne
+  d'Ambries »), ou une amélioration de `_modele/`. Il lit d'abord ce document, puis le
+  `CONCEPT.md` de l'overlay concerné, et il le met à jour avant de finir.
+- **Le dépôt est unique et on travaille sur `main`.** Deux chantiers sur deux overlays différents
+  peuvent avancer en même temps : chacun ne touche et ne commite **que son dossier** (jamais de
+  `git add -A`). Un chantier sur `_modele/` ou sur `serveur/` est le seul à écrire tant qu'il dure,
+  parce qu'il recopie des fichiers dans tous les overlays.
+- Un chantier ne crée pas de conversations. Pour le travail en parallèle, il passe par des
+  sous-agents.
+
 ## Philosophie
 
 1. **Moodboard d'abord** (`design/moodboard.html`) : 2-3 directions (palettes, polices, motifs,
