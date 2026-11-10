@@ -3,6 +3,20 @@
 > Résumé vivant de la demande. **Mis à jour à chaque échange** : nouvelle demande, choix validé,
 > changement d'avis. Le haut du fichier décrit l'état actuel ; le journal en bas garde l'historique.
 
+## Demandes en cours
+
+> Tenu par l'organisateur des overlays (voir `CLAUDE.md` › Organisation des conversations).
+> Mis à jour le 2026-11-10.
+
+- **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
+  de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
+- **Mettre les PV max des héros** dans `reglages.html` › Scène JDR. Ils sont tous à 0, donc les cadres n'ont pas encore de barre.
+- **Feuille de route à redécider** : celle du 2026-10-14 (fiche d'apparence, puis commandes du chat JDR, puis overlay musique)
+  date d'avant le 2026-11-02, quand les overlays ont arrêté de dessiner des personnages. En attente de l'utilisateur :
+  abandonne-t-on la fiche d'apparence ? Les commandes du chat JDR (sondages, bénir, maudire…) et l'overlay musique restent-ils la suite ?
+- **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
+- Côté streamer : identifiant Twitch, StreamElements, kit de chaîne à valider (voir « À faire » plus bas).
+
 ## La chaîne
 
 | | |
@@ -34,7 +48,7 @@
 - **Transitions** (toutes avec le bouffon) : **rideau** — le bouffon machiniste tire la corde (Starting soon → Cam seule, vers la Fin) ; **coup d'épée** — le bouffon bretteur tranche l'écran (Cam seule → Jeu) ; **jet de dé** — le bouffon équilibriste marche sur le dé qui roule (Jeu ↔ Pause, Contenu). La page de grimoire est abandonnée.
 - **Chaîne Twitch** : bannière, écran hors-ligne, panneaux de bio, emotes, badges d'abonné — fait (`chaine/`), à valider.
 - **Le bouffon sur chaque écran** (validé, intégré) : Starting soon = numéro de cirque (jongle, poirier, salut) et, à zéro, il lance un d20 qui retombe sur 20 ; Pause = il rêve au coin du feu d'un d20 qui tombe sur 1, se réveille, grille un chamallow au bout des flammes, le croque devant sa bouche et se rendort ; Cam seule et Contenu = il dépasse du haut de la carte du chat (tête, chapeau, deux mains), ses grelots tintent à chaque message ; Alertes = la carte descend du plafond sur deux cordes, lui sur une troisième, une main levée, il salue de l'autre ; Jeu = le chapeau posé sur la cam est le sien, il sort la tête toutes les 60 s et à chaque follow ; Fin = coucou, courbette, saut de joie, bulle qui alterne ses phrases. Ses cheveux de dos ne bougent qu'en réaction à ses mouvements. Briques : `css/bouffon.css`, `js/numeros.js` ; réglages `config.js › bouffon`, `?bouffon=0` par page.
-- **Réglages sans toucher au code** : `reglages.html`, un formulaire (par écran, avec aperçu des alertes) qui réécrit `config.js` (Edge/Chrome : écriture directe ; sinon téléchargement). Le modèle du fichier est dans `js/reglages.js` : tout nouveau réglage doit y être ajouté.
+- **Réglages sans toucher au code** : `reglages.html`, un formulaire (par écran, avec aperçu des alertes) qui écrit `mes-reglages.js`, seulement ce qui diffère de `config.js` (Edge/Chrome : écriture directe ; sinon téléchargement). Les libellés sont dans `js/reglages-champs.js` : tout nouveau réglage de `config.js` doit y être ajouté.
 - **Chat et bandeau intégrés aux scènes** (décision) : gardés dans les scènes (placés au pixel près à côté des trous, le bouffon accoudé au chat) ; `?chat=0` / `?bandeau=0` pour les retirer et utiliser `sources/chat.html` / `bandeau.html` à la place. Le chat garde en mémoire ses messages des 10 dernières minutes (`chat.memoireMinutes`) : il ne repart pas à vide en changeant de scène.
 - **Contraintes** : tout en français, facilement éditable.
 
@@ -180,3 +194,4 @@
 - **2026-10-21** — Scène JDR : **la même disposition dans les 4 overlays** (table en 60, 60 ; cartes en 60, 896 ; titre et chat à droite en x 1540) : les mêmes chiffres dans tous les tutos, et une scène OBS faite pour un overlay marche pour un autre.
 - **2026-11-02** — CodexVTT ne sert plus les overlays (décision de l'utilisateur). Scène JDR refaite sans lui : la table de jeu capturée (CodexVTT ou un autre site), et **les cadres des personnages dessinés par l'overlay** (image, nom, sous-titre, PV, une ressource au nom réglable, « à terre », « son tour »), un cadre par place cochée dans `reglages.html`. Les PV se changent pendant la partie dans le **pupitre** (`pupitre-jdr.html`, un dock d'OBS). Tutos JDR réécrits. Pas encore essayé dans OBS.
 - **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.
+- **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).

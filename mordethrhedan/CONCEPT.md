@@ -3,6 +3,20 @@
 > Résumé vivant de la demande. **Mis à jour à chaque échange** : nouvelle demande, choix validé,
 > changement d'avis. Le haut du fichier décrit l'état actuel ; le journal en bas garde l'historique.
 
+## Demandes en cours
+
+> Tenu par l'organisateur des overlays (voir `CLAUDE.md` › Organisation des conversations).
+> Mis à jour le 2026-11-10.
+
+- **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
+  de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
+- **Windows bloque `ffmpeg.exe`** sur le PC de l'utilisateur (« une stratégie de contrôle d'application a bloqué ce fichier »,
+  vu le 2026-10-02). L'overlay n'en a pas besoin, mais on ne peut plus refaire les vidéos de transition tant que le blocage
+  reste. Les vidéos déjà faites marchent. À débloquer par l'utilisateur (réglage de sécurité de son PC, on n'y touche pas).
+- **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
+- Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
+  StreamElements, kit à valider.
+
 ## La chaîne
 
 | | |
@@ -40,7 +54,7 @@
 - 2026-09-29 — Fond généré (graine réglable) plutôt que l'image Chrome d'origine.
 - 2026-09-29 — Mises en page regroupées dans `js/scenes.js`.
 - 2026-09-30 — Dossier `Overlay/mordethrhedan/`, police dans `assets/polices/`, accueil et moodboard remis au format commun, flou de la barre du moodboard retiré (écran noir).
-- 2026-09-30 — Refonte en 3 dispositions (Grande / Petite / Jeu). Derniers événements sans bot : sub, raid, série via les annonces du chat Twitch ; follow via la Socket API Streamlabs (clé dans `config.js › streamlabs.jeton`). Module propre à l'overlay : `js/derniers.js`.
+- 2026-09-30 — Refonte en 3 dispositions (Grande / Petite / Jeu). Derniers événements sans bot : sub, raid, série via les annonces du chat Twitch ; follow via la Socket API Streamlabs (clé dans `config.js › streamlabs.jeton`) — **remplacé le 2026-10-02** : tout passe par StreamElements, la clé Streamlabs n'existe plus. Module propre à l'overlay : `js/derniers.js`.
 
 ## État d'avancement
 
@@ -120,3 +134,4 @@
 - **2026-10-21** — Scène JDR : **la même disposition dans les 4 overlays** (table en 60, 60 ; cartes en 60, 896 ; titre et chat à droite en x 1540) : les mêmes chiffres dans tous les tutos, et une scène OBS faite pour un overlay marche pour un autre.
 - **2026-11-02** — CodexVTT ne sert plus les overlays (décision de l'utilisateur). Scène JDR refaite sans lui : la table de jeu capturée (CodexVTT ou un autre site), et **les cadres des personnages dessinés par l'overlay** (image, nom, sous-titre, PV, une ressource au nom réglable, « à terre », « son tour »), un cadre par place cochée dans `reglages.html`. Les PV se changent pendant la partie dans le **pupitre** (`pupitre-jdr.html`, un dock d'OBS). Tutos JDR réécrits. Pas encore essayé dans OBS.
 - **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.
+- **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
