@@ -26,13 +26,12 @@ codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexV
 - Nouveau projet : nouveau sous-dossier + nouvelle entrée dans `launch.json` (port suivant libre).
 - Chaque overlay est **autonome** (on peut copier son dossier sur le PC du streamer).
 
-## Organisation des conversations (méthode des organisateurs)
+## Organisation des conversations (méthode des chantiers)
 
 Le socle commun (`~/.claude/CLAUDE.md`) s'applique. Sur les overlays :
 
-- **Une conversation « Organisateur Overlays »**, épinglée dans le groupe « Overlays Twitch ».
-  Elle pilote sans coder : elle lit les `CONCEPT.md`, tient à jour la liste des demandes en
-  cours par overlay (en tête de chaque `CONCEPT.md`), et lance les chantiers.
+- **Pas d'organisateur permanent.** L'utilisateur ouvre une conversation neuve par demande. Les
+  demandes en cours de chaque overlay sont listées en tête de son `CONCEPT.md` : c'est le backlog.
 - **Un chantier = une demande sur un overlay** (« alertes de Patagrain », « kit de chaîne
   d'Ambries »), ou une amélioration de `_modele/`. Il lit d'abord ce document, puis le
   `CONCEPT.md` de l'overlay concerné, et il le met à jour avant de finir.
@@ -42,14 +41,9 @@ Le socle commun (`~/.claude/CLAUDE.md`) s'applique. Sur les overlays :
   parce qu'il recopie des fichiers dans tous les overlays.
 - Un chantier ne crée pas de conversations. Pour le travail en parallèle, il passe par des
   sous-agents.
-- **Le chantier prévient l'organisateur** (règle complète : `G:\Projets\Codex\CLAUDE.md` › « Le chantier
-  prévient l'organisateur »). Chaque message de fin de tour d'un chantier commence par une ligne d'état,
-  car l'organisateur n'en reçoit que les 400 premiers caractères :
-  `CHANTIER TERMINÉ — <nom> : <livré>. Vérifié : <…>. Pas vérifié : <…>.`,
-  `CHANTIER BLOQUÉ — <nom> : <ce qu'il attend, de qui>.` ou `CHANTIER EN COURS — <nom> : <où il en est>.`
-  L'organisateur ne détache jamais un chantier : c'est ce lien qui lui apporte la note. Un chantier ouvert
-  à la main par l'utilisateur envoie lui-même cette ligne à « Organisateur Overlays » (`SendMessage`).
-  Toute consigne de chantier contient la ligne « Fin de tour » du modèle de Codex.
+- **Le chantier tient lui-même la mémoire à jour** : en finissant, il met à jour le `CONCEPT.md`
+  de l'overlay (état actuel, demande retirée de la liste, ligne au journal) dans le même commit,
+  puis il dit à l'utilisateur ce qui est livré, vérifié et pas vérifié.
 
 ## Philosophie
 
