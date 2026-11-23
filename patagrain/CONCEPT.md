@@ -5,7 +5,7 @@
 
 ## Demandes en cours
 
-> Tenu par l'organisateur des overlays (voir `CLAUDE.md` › Organisation des conversations).
+> Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
 > Mis à jour le 2026-11-10.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
