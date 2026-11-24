@@ -6,7 +6,7 @@
 ## Demandes en cours
 
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
-> Mis à jour le 2026-11-10.
+> Mis à jour le 2026-11-24.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
   de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
@@ -16,6 +16,24 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
+- **Plus tard — lecteur de musique dans l'overlay** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
+  il met lui-même des musiques sur 4 scènes : **démarrage, fin, pause et caméra** (Cam seule).
+  - **Ce qu'il demande** :
+    - en bas de ces 4 scènes, un petit bandeau « musique en cours » : **titre et auteur qu'il écrit lui-même**, et une **barre de
+      progression** ;
+    - **c'est l'overlay qui joue les musiques** (il pense au fonctionnement des sons d'alerte) ;
+    - dans `reglages.html`, une **catégorie Musiques** : la liste des musiques à passer, le nom affiché en live pour chacune, et de quoi
+      les **activer ou désactiver** ;
+    - la musique **tourne en boucle tant que l'une des 4 scènes est active**, et il peut la **couper depuis l'interface**.
+  - **À récupérer avant de commencer** : il a joint **2 images** à son message. Elles n'ont pas été transmises à la conversation qui a
+    noté la demande : les redemander à l'utilisateur.
+  - **À lui demander** : « couper » et « activer / désactiver » visent-ils chaque musique, toute la musique, ou les deux ? En passant
+    d'une de ces scènes à une autre, la musique continue-t-elle où elle en était ? Une liste commune aux 4 scènes, ou une par scène ?
+    Dans l'ordre ou au hasard ?
+  - **À vérifier dans le code** : `js/son.js` joue déjà un fichier de `sons/` (seulement à l'alerte) ; chaque scène OBS est une page à
+    part, donc une musique jouée par la scène risque de repartir de zéro à chaque changement ; est-ce qu'un clic dans les réglages agit
+    en direct dans OBS (même question que pour le pupitre JDR, ci-dessus) ; les musiques du streamer doivent survivre au bouton
+    « Mettre à jour ». Décider aussi si c'est pour lui seul ou pour les 4 overlays (`_modele/`).
 
 ## La chaîne
 
