@@ -16,6 +16,17 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
+- **Bug — `reglages.html` n'enregistre plus dans Chrome** (signalé par Mordethrhedan, transmis par l'utilisateur le 2026-11-24). Depuis
+  une mise à jour de Chrome, la page ne modifie plus son fichier de réglages et **aucune fenêtre ne s'ouvre**, alors qu'elle s'ouvrait
+  avant. **Avec Edge, ça marche** : il s'en sert en attendant.
+  - **Page commune** : `reglages.html` et `js/reglages.js` viennent de `_modele/` (identiques dans les 4 overlays, vérifié le 2026-11-24).
+    Le correctif se fait donc dans `_modele/`, puis se recopie partout.
+  - **À demander** : sa version de Chrome, le message affiché sous « Enregistrer », et si un `mes-reglages.js` arrive dans ses
+    téléchargements (c'est le secours prévu quand Chrome refuse l'accès).
+  - **Pistes, rien de vérifié** (`reglages.js`, fonction `enregistrer`) : le dossier retenu (IndexedDB) ou son autorisation ne vaut plus
+    après la mise à jour. En cas d'erreur, le dossier retenu n'est pas oublié, donc l'essai suivant échouerait pareil. Ou Chrome bloque
+    maintenant `showDirectoryPicker` sur une page ouverte en `file://`. À essayer chez lui, sans code : dans Chrome, remettre à zéro les
+    autorisations de la page (icône à gauche de l'adresse), puis réessayer.
 - **Plus tard — lecteur de musique dans l'overlay** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
   il met lui-même des musiques sur 4 scènes : **démarrage, fin, pause et caméra** (Cam seule).
   - **Ce qu'il demande** :
@@ -153,3 +164,5 @@
 - **2026-11-02** — CodexVTT ne sert plus les overlays (décision de l'utilisateur). Scène JDR refaite sans lui : la table de jeu capturée (CodexVTT ou un autre site), et **les cadres des personnages dessinés par l'overlay** (image, nom, sous-titre, PV, une ressource au nom réglable, « à terre », « son tour »), un cadre par place cochée dans `reglages.html`. Les PV se changent pendant la partie dans le **pupitre** (`pupitre-jdr.html`, un dock d'OBS). Tutos JDR réécrits. Pas encore essayé dans OBS.
 - **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
+- **2026-11-24** — Demande notée pour plus tard : un **lecteur de musique** dans les scènes démarrage, pause, fin et cam seule (bandeau titre / auteur / progression, musiques choisies dans les réglages). Rien n'est encore fait : voir « Demandes en cours ».
+- **2026-11-24** — Bug signalé : `reglages.html` n'enregistre plus dans Chrome depuis une mise à jour de Chrome (Edge marche). Pas encore corrigé : voir « Demandes en cours ».
