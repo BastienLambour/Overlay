@@ -12,6 +12,7 @@ G:\Projets\Overlay\
 ├── CLAUDE.md            ← ce document
 ├── .claude/launch.json  ← un serveur d'aperçu par overlay (un port chacun)
 ├── outils/serveur-apercu.mjs ← serveur d'aperçu SANS CACHE utilisé par launch.json
+├── outils/tester-enregistrement.mjs ← test du bouton « Enregistrer » de reglages.html (accès aux fichiers simulé dans Edge)
 ├── serveur/             ← DISTRIBUTION : VPS qui publie un zip par overlay + bouton « Mettre à jour » (serveur/LISEZMOI.md)
 ├── _modele/             ← fichiers COMMUNS, à copier tels quels dans chaque overlay
 ├── patagrain/           ← médiéval bouffon + JDR (port 5500)
@@ -133,7 +134,10 @@ Conventions :
   couleurs du thème, aperçu des alertes, qui écrit `mes-reglages.js` : seulement ce qui diffère de `config.js`
   (`Reglages.difference`), avec l'`id` de l'overlay. Edge/Chrome : on choisit une fois le DOSSIER de l'overlay
   (`showDirectoryPicker`, retenu dans IndexedDB ; refusé si son config.js est celui d'un autre overlay) ; sinon
-  téléchargement de `mes-reglages.js`. Encadré en haut : nombre de réglages perso. « 📥 Reprendre les réglages d'un
+  téléchargement de `mes-reglages.js`. Le dossier retenu qui ne marche plus (Chrome qui ne le reconnaît plus après une mise à jour,
+  accès refusé) est OUBLIÉ et la fenêtre de choix rouverte ; si la question de Chrome a usé le clic, la page dit « reclique » (bug du
+  2026-11-24 chez Mordethrhedan). Ctrl+Maj+S : télécharger `mes-reglages.js` (secours). Test : `node outils/tester-enregistrement.mjs`
+  (à relancer après toute retouche de `enregistrer` / `ecrireDans`). Encadré en haut : nombre de réglages perso. « 📥 Reprendre les réglages d'un
   ancien config.js » : migration unique des réglages d'avant `mes-reglages.js` (différence avec les défauts actuels →
   formulaire → Enregistrer). Propre à l'overlay :
   `js/reglages-champs.js` (libellés, aides, rangement, liens de test ; gabarit dans `_modele/js/`). Chaque overlay y

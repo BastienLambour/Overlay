@@ -649,6 +649,9 @@ Les scripts se servent de **Microsoft Edge** en coulisses (déjà installé avec
 
 ## 10. Dépannage
 
+**`reglages.html` n'enregistre plus (par exemple après une mise à jour de Chrome)**
+→ Lis le message à droite du bouton. « Le navigateur a oublié le dossier de l'overlay » : reclique sur **Enregistrer**, choisis le dossier de l'overlay (celui qui contient `reglages.html`) et accepte qu'il soit modifié. Si ça bloque encore : **Ctrl+Maj+S** télécharge `mes-reglages.js` ; mets-le dans le dossier de l'overlay, à la place de l'ancien. Avec Firefox, c'est toujours ce téléchargement. Puis **Actualiser** les sources dans OBS.
+
 **Le bouton « Fabriquer l'image du planning » ne fait rien**
 → La page dit ce qui bloque, sous le bouton. « Personne n'a pris la demande » : double-clique sur `fabriquer-images.cmd` (sans OBS) ; ou, dans OBS, recharge le script `actualiser-obs.lua` (Outils › Scripts › ↻) et vérifie que son **Dossier de l'overlay** est bien celui que tu as choisi dans `reglages.html`. Il faut Edge ou Chrome (pas Firefox).
 
