@@ -6,7 +6,16 @@
 ## Demandes en cours
 
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
-> Mis à jour le 2026-11-10.
+> Mis à jour le 2026-11-26.
+
+- **Bug : la barre du bas reste sur « cleaja89 »** (retour d'Ambries, 2026-11-26) : le dernier abonné ne se met plus à jour.
+  Piste (non vérifiée) : le bandeau (`js/composants.js › bandeau`) ne retient que les événements reçus pendant que la source
+  est ouverte (localStorage `overlay-ambries-etat`) ; il ne relit pas le dernier abonné de StreamElements au branchement.
+  Mordeth a déjà la solution (`mordethrhedan/js/derniers.js` : chat Twitch + StreamElements, valeurs partagées entre les
+  scènes) : la reprendre ici. Vérifier d'abord avec `?journal=1` si les abonnements arrivent bien.
+- **Demande : la barre (objectifs, dernier abonné…) en plus petit, sous la webcam** (Ambries, 2026-11-26) : un bandeau
+  compact posé sous le cadre de la cam (la version `compact` du bandeau existe déjà), sur quelles scènes ? À lui demander,
+  puis maquette avant de coder.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
   de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
@@ -126,3 +135,4 @@
 - **2026-11-02** — CodexVTT ne sert plus les overlays (décision de l'utilisateur). Scène JDR refaite sans lui : la table de jeu capturée (CodexVTT ou un autre site), et **les cadres des personnages dessinés par l'overlay** (image, nom, sous-titre, PV, une ressource au nom réglable, « à terre », « son tour »), un cadre par place cochée dans `reglages.html`. Les PV se changent pendant la partie dans le **pupitre** (`pupitre-jdr.html`, un dock d'OBS). Tutos JDR réécrits. Pas encore essayé dans OBS.
 - **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
+- **2026-11-26** — Retours d'Ambries notés dans « Demandes en cours » : la barre du bas reste sur « cleaja89 » (dernier abonné pas à jour), et la barre en plus petit sous la webcam.
