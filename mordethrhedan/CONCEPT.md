@@ -6,7 +6,7 @@
 ## Demandes en cours
 
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
-> Mis à jour le 2026-11-24.
+> Mis à jour le 2026-11-26.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
   de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
@@ -16,19 +16,12 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
-- **Bug — `reglages.html` n'enregistre plus dans Chrome** (signalé par Mordethrhedan, transmis par l'utilisateur le 2026-11-24). Depuis
-  une mise à jour de Chrome, la page ne modifie plus son fichier de réglages et **aucune fenêtre ne s'ouvre**, alors qu'elle s'ouvrait
-  avant. **Avec Edge, ça marche** : il s'en sert en attendant.
-  - **Page commune** : `reglages.html` et `js/reglages.js` viennent de `_modele/` (identiques dans les 4 overlays, vérifié le 2026-11-24).
-    Le correctif se fait donc dans `_modele/`, puis se recopie partout.
-  - **À demander** : sa version de Chrome, le message affiché sous « Enregistrer », et si un `mes-reglages.js` arrive dans ses
-    téléchargements (c'est le secours prévu quand Chrome refuse l'accès).
-  - **Pistes, rien de vérifié** (`reglages.js`, fonction `enregistrer`) : le dossier retenu (IndexedDB) ou son autorisation ne vaut plus
-    après la mise à jour. En cas d'erreur, le dossier retenu n'est pas oublié, donc l'essai suivant échouerait pareil. Ou Chrome bloque
-    maintenant `showDirectoryPicker` sur une page ouverte en `file://`. À essayer chez lui, sans code : dans Chrome, remettre à zéro les
-    autorisations de la page (icône à gauche de l'adresse), puis réessayer.
-- **Plus tard — lecteur de musique dans l'overlay** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
+- **Lecteur de musique dans l'overlay : 3 maquettes à valider** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
   il met lui-même des musiques sur 4 scènes : **démarrage, fin, pause et caméra** (Cam seule).
+  - **Maquettes prêtes (2026-11-26)** : `design/maquettes-musique.html` (les 3 côte à côte, sur les 4 scènes) et `design/musique-scene.html?variante=A|B|C&scene=…`.
+    **A** plaque posée à cheval sur le bas du grand cadre (comme le pseudo de la scène Jeu) · **B** une 5e case dans la ligne des derniers
+    (les 4 autres se serrent) · **C** bande sombre au bas du grand cadre, façon lecteur vidéo (barre sur toute la largeur + temps ; cache
+    ~75 px du bas de la cam). **Rien n'est codé** : on attend son choix et ses réponses (questions en bas de la page des maquettes, reprises ici).
   - **Ce qu'il demande** :
     - en bas de ces 4 scènes, un petit bandeau « musique en cours » : **titre et auteur qu'il écrit lui-même**, et une **barre de
       progression** ;
@@ -166,3 +159,5 @@
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
 - **2026-11-24** — Demande notée pour plus tard : un **lecteur de musique** dans les scènes démarrage, pause, fin et cam seule (bandeau titre / auteur / progression, musiques choisies dans les réglages). Rien n'est encore fait : voir « Demandes en cours ».
 - **2026-11-24** — Bug signalé : `reglages.html` n'enregistre plus dans Chrome depuis une mise à jour de Chrome (Edge marche). Pas encore corrigé : voir « Demandes en cours ».
+- **2026-11-26** — Bug « `reglages.html` n'enregistre plus dans Chrome » **corrigé** (fichier commun, aussi chez Patagrain et John Von Gurt ; Ambries à recopier). Cause probable : la page gardait le dossier de l'overlay choisi avant la mise à jour de Chrome ; quand Chrome ne le reconnaissait plus, elle échouait à chaque clic sans jamais rouvrir la fenêtre de choix (ou téléchargeait le fichier en silence). Désormais elle oublie ce dossier et redemande le dossier (au besoin : « reclique sur Enregistrer ») ; **Ctrl+Maj+S** télécharge `mes-reglages.js` en secours. Test : `node outils/tester-enregistrement.mjs` (racine du dépôt, accès aux fichiers simulé dans Edge). **Pas vérifié dans le vrai Chrome de Mordeth** (Chrome n'est pas installé ici) : à lui faire essayer. TUTO § 10 : nouvelle entrée de dépannage.
+- **2026-11-26** — Lecteur de musique : 3 maquettes du bandeau (A plaque, B case, C bande) dans `design/maquettes-musique.html`, avec les questions pour Mordeth. En attente de son choix.

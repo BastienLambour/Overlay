@@ -672,47 +672,78 @@ window.MES_REGLAGES = ${formater(perso)};
       return ` 🎬 Mais ${quoi} : dans OBS › Outils › Scripts, clique ${boutons}.`;
     }
 
-    async function enregistrer(seulement = null, reussite = '✅ Enregistré dans mes-reglages.js. Dans OBS : clic droit sur les sources › Actualiser.') {
+    async function enregistrer(seulement = null, reussite = '✅ Enregistré dans mes-reglages.js. Dans OBS : clic droit sur les sources › Actualiser.', seulementTelecharger = false) {
       if (!Array.isArray(seulement)) seulement = null;   // appel depuis un bouton : l'argument est l'événement
       const liste = relire().filter(c => !seulement || seulement.includes(c.chemin));
       if (!liste.length) return statut('Rien à enregistrer.', '');
       const perso = persoApres(liste);
       const texte = fichierPerso(perso, nom);
-      if (window.showDirectoryPicker) {
-        try {
-          let dossier = await garde();
-          if (dossier && (await dossier.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await dossier.requestPermission({ mode: 'readwrite' })) !== 'granted') dossier = null;
-          if (!dossier) {
-            statut('Choisis le DOSSIER de l\'overlay (celui qui contient reglages.html et config.js), puis « Sélectionner le dossier ».', 'rg-attention');
-            dossier = await showDirectoryPicker({ mode: 'readwrite' });
-          }
-          // Le bon dossier ? Son config.js doit être celui de cet overlay
-          let lu = null;
-          try { lu = executer(await (await (await dossier.getFileHandle('config.js')).getFile()).text()); } catch (e) { lu = null; }
-          if (!lu || (lu.id && enregistre.id && lu.id !== enregistre.id)) {
+      const verif = executerPerso(texte);                             // on relit le résultat avant d'écrire
+      if (JSON.stringify(verif) !== JSON.stringify(perso)) return statut('⚠️ Enregistrement impossible : vérification ratée.', 'rg-attention');
+      const reussi = () => {
+        liste.forEach(c => ecrireCle(enregistre, c.chemin, copie({ v: c.valeur }).v));
+        const reste = relire().length;
+        afficherPerso(perso);
+        statut(reussite + rappelRefaire(liste) + (reste ? ` (${reste} autre${reste > 1 ? 's' : ''} réglage${reste > 1 ? 's' : ''} pas encore enregistré${reste > 1 ? 's' : ''})` : ''), 'rg-ok');
+      };
+      if (window.showDirectoryPicker && !seulementTelecharger) {
+        // 1. Le dossier retenu, s'il marche encore. Sinon on l'OUBLIE (bug Chrome 2026-11 : après une mise à jour, Chrome
+        //    ne reconnaissait plus le dossier retenu ; l'ancien code le gardait et échouait à chaque clic, sans fenêtre)
+        const retenu = await garde();
+        if (retenu) {
+          try { await ecrireDans(retenu, texte); return reussi(); }
+          catch (e) {
+            if (e.mauvaisDossier) return statut(e.message, 'rg-attention');
+            console.warn('[Réglages] Le dossier retenu ne marche plus, on le redemande :', e);
             await garde(null);
-            return statut(`⚠️ Ce dossier n'est pas celui de ${nom}${lu && lu.id ? ` (c'est celui de « ${lu.id} »)` : ' (pas de config.js dedans)'}. Réessaie en choisissant le dossier qui contient reglages.html.`, 'rg-attention');
           }
-          const verif = executerPerso(texte);                         // on relit le résultat avant d'écrire
-          if (JSON.stringify(verif) !== JSON.stringify(perso)) throw new Error('vérification ratée');
-          const f = await dossier.getFileHandle('mes-reglages.js', { create: true });
-          const w = await f.createWritable(); await w.write(texte); await w.close();
-          await garde(dossier);
-          liste.forEach(c => ecrireCle(enregistre, c.chemin, copie({ v: c.valeur }).v));
-          const reste = relire().length;
-          afficherPerso(perso);
-          return statut(reussite + rappelRefaire(liste) + (reste ? ` (${reste} autre${reste > 1 ? 's' : ''} réglage${reste > 1 ? 's' : ''} pas encore enregistré${reste > 1 ? 's' : ''})` : ''), 'rg-ok');
+        }
+        // 2. Choisir le dossier. Chrome n'ouvre sa fenêtre que juste après un clic : si sa question sur le dossier retenu
+        //    a « usé » ce clic, on demande de recliquer (le dossier retenu est oublié, le prochain clic ouvre la fenêtre)
+        let dossier = null;
+        try {
+          statut('Choisis le DOSSIER de l\'overlay (celui qui contient reglages.html et config.js), puis « Sélectionner le dossier ».', 'rg-attention');
+          dossier = await showDirectoryPicker({ mode: 'readwrite' });
         } catch (e) {
-          if (e.name === 'AbortError') return statut('Enregistrement annulé.', 'rg-attention');
+          if (e.name === 'AbortError') return statut('Enregistrement annulé (aucun dossier choisi). Si tu avais bien choisi le dossier, appuie sur Ctrl+Maj+S : la page télécharge mes-reglages.js.', 'rg-attention');
           console.error('[Réglages]', e);
-          if (!/showDirectoryPicker|SecurityError|NotAllowed/.test(e.name + e.message)) return statut('⚠️ Enregistrement impossible : ' + e.message, 'rg-attention');
+          if (retenu && e.name === 'SecurityError') return statut('🔁 Le navigateur a oublié le dossier de l\'overlay : reclique sur « Enregistrer », puis choisis le dossier (celui qui contient reglages.html).', 'rg-attention');
+        }
+        if (dossier) {
+          try { await ecrireDans(dossier, texte); return reussi(); }
+          catch (e) {
+            if (e.mauvaisDossier) return statut(e.message, 'rg-attention');
+            console.error('[Réglages]', e);
+            return telecharger(texte, liste, `⚠️ Le navigateur a refusé d'écrire dans le dossier (${e.name} : ${e.message}). `);
+          }
         }
       }
-      // Navigateur sans accès aux fichiers (Firefox…) : on télécharge mes-reglages.js
+      // Navigateur sans accès aux fichiers (Firefox…), ou accès refusé : on télécharge mes-reglages.js
+      telecharger(texte, liste);
+    }
+
+    // Écrit mes-reglages.js dans ce dossier, après avoir vérifié l'accès et que c'est bien celui de cet overlay ; le retient
+    async function ecrireDans(dossier, texte) {
+      if ((await dossier.queryPermission({ mode: 'readwrite' })) !== 'granted'
+        && (await dossier.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new DOMException('accès au dossier refusé', 'NotAllowedError');
+      // Le bon dossier ? Son config.js doit être celui de cet overlay (une lecture REFUSÉE n'est pas un mauvais dossier : elle remonte)
+      let lu = null;
+      try { lu = executer(await (await (await dossier.getFileHandle('config.js')).getFile()).text()); }
+      catch (e) { if (e.name !== 'NotFoundError' && e.name !== 'TypeError' && e.name !== 'SyntaxError') throw e; lu = null; }
+      if (!lu || (lu.id && enregistre.id && lu.id !== enregistre.id)) {
+        await garde(null);
+        throw Object.assign(new Error(`⚠️ Ce dossier n'est pas celui de ${nom}${lu && lu.id ? ` (c'est celui de « ${lu.id} »)` : ' (pas de config.js dedans)'}. Réessaie en choisissant le dossier qui contient reglages.html.`), { mauvaisDossier: true });
+      }
+      const f = await dossier.getFileHandle('mes-reglages.js', { create: true });
+      const w = await f.createWritable(); await w.write(texte); await w.close();
+      await garde(dossier);
+    }
+
+    function telecharger(texte, liste, avant = '') {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([texte], { type: 'text/javascript' }));
       a.download = 'mes-reglages.js'; a.click();
-      statut('⬇️ mes-reglages.js a été téléchargé : mets-le dans le dossier de l\'overlay, à côté de config.js (remplace l\'ancien). Avec Edge ou Chrome, la page l\'enregistre directement.' + rappelRefaire(liste), 'rg-ok');
+      statut(avant + '⬇️ mes-reglages.js a été téléchargé : mets-le dans le dossier de l\'overlay, à côté de config.js (remplace l\'ancien). Avec Edge ou Chrome, la page l\'enregistre directement.' + rappelRefaire(liste), avant ? 'rg-attention' : 'rg-ok');
     }
 
     // --- En haut : tes réglages perso (combien, et où) ---
@@ -850,7 +881,8 @@ window.MES_REGLAGES = ${formater(perso)};
     document.addEventListener('input', relire);
     document.addEventListener('change', relire);
     addEventListener('beforeunload', e => { if (changements().length) e.preventDefault(); });
-    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); enregistrer(); } });
+    // Ctrl+S : enregistrer ; Ctrl+Maj+S : télécharger mes-reglages.js (secours si le navigateur refuse l'accès au dossier)
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); enregistrer(null, undefined, e.shiftKey); } });
     document.getElementById('rg-enregistrer').onclick = () => enregistrer();
     document.getElementById('rg-annuler').onclick = () => { valeurs = copie(enregistre); construire(); relire(); };
     construire();

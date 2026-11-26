@@ -756,8 +756,8 @@ Les scripts se servent de **Microsoft Edge** en coulisses (déjà installé avec
 **Rien ne s'affiche / page blanche**
 → Vérifie la taille de la source (celle du canevas), puis clic droit › **Actualiser**. Si tu as modifié `config.js` à la main, cherche un guillemet ou une virgule manquant.
 
-**`reglages.html` n'enregistre pas / je ne vois pas mes changements**
-→ Utilise **Edge** ou **Chrome**. La première fois, il faut bien choisir le fichier **`config.js`** du dossier `patagrain` (la page refuse celui d'un autre overlay), puis accepter qu'elle le modifie. Avec Firefox, le nouveau `config.js` est téléchargé : remplace l'ancien par celui-ci. Puis **Actualiser** les sources dans OBS.
+**`reglages.html` n'enregistre plus (par exemple après une mise à jour de Chrome)**
+→ Lis le message à droite du bouton. « Le navigateur a oublié le dossier de l'overlay » : reclique sur **Enregistrer**, choisis le dossier de l'overlay (celui qui contient `reglages.html`) et accepte qu'il soit modifié. Si ça bloque encore : **Ctrl+Maj+S** télécharge `mes-reglages.js` ; mets-le dans le dossier de l'overlay, à la place de l'ancien. Avec Firefox, c'est toujours ce téléchargement. Puis **Actualiser** les sources dans OBS.
 
 **L'overlay est décalé ou trop petit**
 → La source doit faire **exactement** la taille du canevas. Clic droit › *Transformer* › *Réinitialiser la transformation*.

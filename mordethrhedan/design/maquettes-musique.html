@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecteur de musique — maquettes</title>
+<link rel="stylesheet" href="../css/theme.css">
+<style>
+  html, body { width: auto !important; height: auto !important; overflow: auto !important; margin: 0; background: #07090a !important; }
+  body { font-family: var(--f-texte); color: var(--texte); line-height: 1.5; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font: 54px/1.1 var(--f-titre); color: var(--accent); margin: 0; text-align: center; }
+  .intro { text-align: center; color: var(--doux); max-width: 70ch; margin: 10px auto 24px; }
+  .scenes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+  .scenes button { font: 700 15px var(--f-texte); padding: 8px 16px; border-radius: 999px; border: 2px solid var(--accent); background: transparent; color: var(--texte); cursor: pointer; }
+  .scenes button[aria-pressed="true"] { background: var(--accent); color: #07090a; }
+  section { margin: 0 0 40px; }
+  h2 { font: 30px var(--f-titre); color: var(--accent); margin: 0 0 4px; }
+  h2 span { display: inline-block; min-width: 1.4em; }
+  p.aide { margin: 0 0 12px; color: var(--doux); max-width: 90ch; }
+  .vue { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+  .vue iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .questions { background: #111518; border-radius: 14px; padding: 18px 24px; }
+  .questions li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lecteur de musique</h1>
+  <p class="intro">Trois façons de poser le bandeau « musique en cours » (titre et auteur écrits par toi, barre de progression) en bas des
+    4 scènes Démarrage, Pause, Fin et Cam seule. Ce sont des <b>maquettes</b> : rien ne joue encore. Choisis une scène pour comparer.</p>
+  <div class="scenes" id="scenes">
+    <button data-scene="cam-seule" aria-pressed="true">Cam seule</button>
+    <button data-scene="pause">Pause</button>
+    <button data-scene="demarrage">Démarrage</button>
+    <button data-scene="fin">Fin</button>
+  </div>
+
+  <section>
+    <h2><span>A</span>La plaque posée sur le cadre</h2>
+    <p class="aide">Un petit encadré à cheval sur le bas du grand cadre, le même que celui du pseudo dans la scène Jeu. Il cache très peu de la cam
+      et la ligne des derniers ne bouge pas. La barre de progression est un trait fin sous le titre.</p>
+    <div class="vue"><iframe data-variante="A" title="Maquette A"></iframe></div>
+  </section>
+  <section>
+    <h2><span>B</span>Une case dans la ligne des derniers</h2>
+    <p class="aide">La musique devient une 5e case, plus large, à droite de « Dernier follow · sub · raid · série ». Rien ne touche la cam, mais
+      les 4 cases se serrent : leurs textes rapetissent et un titre long est coupé (…).</p>
+    <div class="vue"><iframe data-variante="B" title="Maquette B"></iframe></div>
+  </section>
+  <section>
+    <h2><span>C</span>La bande du lecteur vidéo</h2>
+    <p class="aide">Une bande sombre en bas du grand cadre, comme sur un lecteur vidéo : la barre de progression fait toute la largeur et le temps
+      s'affiche à droite. La plus lisible, mais elle cache le bas de la cam sur « Cam seule » (environ 75 px).</p>
+    <div class="vue"><iframe data-variante="C" title="Maquette C"></iframe></div>
+  </section>
+
+  <section class="questions">
+    <h2>Questions pour Mordeth</h2>
+    <ol>
+      <li>Quelle maquette, A, B ou C ? (on peut mélanger : par exemple la place de A avec le temps affiché de C)</li>
+      <li>« Couper » et « activer / désactiver » : pour chaque musique, pour toute la musique, ou les deux ?</li>
+      <li>En passant d'une de ces scènes à une autre (Démarrage → Cam seule), la musique continue-t-elle là où elle en était ?</li>
+      <li>Une seule liste pour les 4 scènes, ou une liste par scène ?</li>
+      <li>Les musiques passent dans l'ordre ou au hasard ?</li>
+      <li>Les 2 images jointes à sa demande : nous ne les avons pas reçues, peux-tu nous les renvoyer ?</li>
+    </ol>
+  </section>
+</main>
+<script>
+  const frames = [...document.querySelectorAll('iframe[data-variante]')];
+  function montrer(scene) {
+    frames.forEach(f => { f.src = `musique-scene.html?variante=${f.dataset.variante}&scene=${scene}&test=1`; });
+    document.querySelectorAll('#scenes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === scene)));
+  }
+  document.getElementById('scenes').onclick = e => { const b = e.target.closest('button'); if (b) montrer(b.dataset.scene); };
+  montrer('cam-seule');
+</script>
+</body>
+</html>
