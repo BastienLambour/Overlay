@@ -20,6 +20,11 @@
    chaque changement : follower-total, subscriber-total).
    Evenements.objectif = celui affiché (une source peut forcer l'autre : ?objectif=sub ou ?objectif=follow) ;
    son compteur : etat[Evenements.objectif.cle]. Ancien format (objectif: { type, titre, cible, depart }) accepté.
+
+   LES DERNIERS NOMS (la barre : etat.follow, etat.abonne, etat.soutien) : chaque événement reçu, ET ceux que
+   StreamElements a retenus (follower-latest, subscriber-latest, tip-latest, cheer-latest), lus au branchement puis à
+   chaque changement : la barre est juste même si aucune scène n'était ouverte quand l'abonnement est arrivé.
+   Toutes les scènes ouvertes partagent l'état (localStorage + événement « storage »).
    ===================================================================== */
 const Evenements = (() => {
   const C = window.CONFIG || {};
@@ -50,6 +55,19 @@ const Evenements = (() => {
   });
   function sauver() { if (test) return; try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
   sauver();
+  const prevenir = () => abonnes.forEach(fn => { try { fn(null, etat); } catch (err) { console.error(err); } });   // null : pas un événement, juste l'état
+
+  // Plusieurs scènes ouvertes dans OBS : quand l'une enregistre un nouveau nom ou un nouveau total, les autres le
+  // reprennent tout de suite (événement « storage » du navigateur), même si elles ne l'ont pas reçu elles-mêmes.
+  const PARTAGES = ['follow', 'abonne', 'soutien', 'compteFollow', 'compteSub', 'synchro'];
+  addEventListener('storage', ev => {
+    if (test || ev.key !== CLE) return;
+    let nouv; try { nouv = JSON.parse(ev.newValue) || {}; } catch (e) { return; }
+    const change = PARTAGES.filter(k => nouv[k] !== undefined && nouv[k] !== etat[k]);
+    if (!change.length) return;
+    change.forEach(k => { etat[k] = nouv[k]; });
+    prevenir();
+  });
 
   function majEtat(e) {
     if (e.type === 'follow') etat.follow = e.nom;
@@ -88,8 +106,30 @@ const Evenements = (() => {
     });
     etat.synchro = Date.now();
     sauver();
-    abonnes.forEach(fn => { try { fn(null, etat); } catch (err) { console.error(err); } });   // null : pas un événement, juste l'état
+    prevenir();
     atteints.forEach(alerteObjectif);
+  }
+
+  // ---------- Les derniers noms, donnés par StreamElements ----------
+  // StreamElements retient le dernier follow, le dernier abonné, le dernier don et les derniers bits de la chaîne,
+  // même arrivés quand aucune scène n'était ouverte. On les lit au branchement (et à chaque changement) : sans ça,
+  // la barre gardait le dernier nom reçu en direct par une page ouverte, parfois des semaines plus tôt.
+  //   { 'follower-latest': { name }, 'subscriber-latest': { name, amount }, 'tip-latest': { name, amount }, 'cheer-latest': { name, amount } }
+  function derniers(s) {
+    const nom = cle => { const v = s && s[cle]; return v && typeof v === 'object' && v.name ? String(v.name) : ''; };
+    const avant = JSON.stringify([etat.follow, etat.abonne, etat.soutien]);
+    if (nom('follower-latest')) etat.follow = nom('follower-latest');
+    if (nom('subscriber-latest')) etat.abonne = nom('subscriber-latest');
+    if (nom('tip-latest')) etat.soutien = `${nom('tip-latest')} · ${argent(s['tip-latest'].amount, s['tip-latest'].currency)}`;
+    else if (nom('cheer-latest')) etat.soutien = `${nom('cheer-latest')} · ${s['cheer-latest'].amount ?? '?'} bits`;
+    if (JSON.stringify([etat.follow, etat.abonne, etat.soutien]) === avant) return;
+    sauver();
+    prevenir();
+  }
+  function argent(montant, devise) {
+    const d = { EUR: '€', USD: '$', GBP: '£', CAD: '$ CA', CHF: 'CHF' }[devise] || devise || '€';
+    const valeur = Number(montant);
+    return Number.isFinite(valeur) ? valeur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + d : String(montant || '?');
   }
   const alerteObjectif = o => emettre({ type: 'objectif', nom: `${etat[o.cle]} / ${o.cible}`, objectif: o.type, titre: o.titre });
 
@@ -150,13 +190,7 @@ const Evenements = (() => {
       }
       case 'cheer': return { type: 'bits', nom, montant: montant || '?' };
       case 'raid': return { type: 'raid', nom, montant: montant || '?' };
-      case 'tip': {
-        const devise = { EUR: '€', USD: '$', GBP: '£', CAD: '$ CA', CHF: 'CHF' }[d.currency] || d.currency || '€';
-        const valeur = Number(montant);
-        const texte = Number.isFinite(valeur)
-          ? valeur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + devise : String(montant || '?');
-        return { type: 'don', nom, montant: texte };
-      }
+      case 'tip': return { type: 'don', nom, montant: argent(montant, d.currency) };
       default: return null;   // hôte, points de chaîne, autres plateformes… : pas d'alerte
     }
   }
@@ -208,19 +242,25 @@ const Evenements = (() => {
     return { followers: n('follower-total'), abonnes: n('subscriber-total') };
   }
 
-  function lireCompteurs() {
-    if (CO.automatique === false) return;
+  // Au branchement : les vrais totaux (pour l'objectif, sauf si automatique: false) et les derniers noms (pour la barre)
+  function lireSession() {
     const appel = chemin => fetch('https://api.streamelements.com/kappa/v2/' + chemin, { headers: { Authorization: 'Bearer ' + JETON, Accept: 'application/json' } })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     const chaine = chaineDuJeton();
     (chaine ? Promise.resolve(chaine) : appel('channels/me').then(c => c._id))
       .then(id => appel('sessions/' + id))
       .then(r => {
-        const d = nombresDeSession((r && r.data) || r);
-        journal(`📊 Compteurs de la chaîne : ${d.followers ?? '?'} followers · ${d.abonnes ?? '?'} abonnés`, '', '#8BD17C');
-        compteurs(d);
+        const s = (r && r.data) || r;
+        const d = nombresDeSession(s);
+        if (CO.automatique !== false) {
+          journal(`📊 Compteurs de la chaîne : ${d.followers ?? '?'} followers · ${d.abonnes ?? '?'} abonnés`, '', '#8BD17C');
+          compteurs(d);
+        }
+        const n = cle => (s && s[cle] && s[cle].name) || '—';
+        journal(`🏷️ Derniers noms de la chaîne : témoin ${n('follower-latest')} · abonné ${n('subscriber-latest')} · don ${n('tip-latest')} · bits ${n('cheer-latest')}`, '', '#8BD17C');
+        derniers(s);
       })
-      .catch(err => journal('ℹ️ Nombres de la chaîne non lus (' + (err && err.message || err) + ') : l\'objectif avancera à chaque follow / abonnement', '', '#F5B82E'));
+      .catch(err => journal('ℹ️ Nombres et derniers noms de la chaîne non lus (' + (err && err.message || err) + ') : ils avanceront à chaque follow / abonnement reçu', '', '#F5B82E'));
   }
 
   function connecter() {
@@ -241,7 +281,7 @@ const Evenements = (() => {
         }
         {
           attente = 5000;
-          if (!connecte) { connecte = true; console.info('[Overlay] Connecté à StreamElements'); etatJournal('✅ Connecté à StreamElements'); lireCompteurs(); }
+          if (!connecte) { connecte = true; console.info('[Overlay] Connecté à StreamElements'); etatJournal('✅ Connecté à StreamElements'); lireSession(); }
         }
         return;
       }
@@ -255,6 +295,10 @@ const Evenements = (() => {
         if (e) emettre(e);
       } else if (m.topic === 'channel.session.update') {
         const d = m.data || {}, cle = d.key || d.name;
+        if (['follower-latest', 'subscriber-latest', 'tip-latest', 'cheer-latest'].includes(cle)) {
+          journal(`🏷️ ${cle} : ${(d.data && d.data.name) || '?'}`, '', '#8BD17C');
+          return derniers({ [cle]: d.data });
+        }
         if (cle !== 'follower-total' && cle !== 'subscriber-total') return;
         const n = d.data && typeof d.data === 'object' ? d.data.count : d.data;
         journal(`📊 ${cle === 'follower-total' ? 'Followers' : 'Abonnés'} de la chaîne : ${n}`, '', '#8BD17C');

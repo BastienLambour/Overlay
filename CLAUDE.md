@@ -12,6 +12,7 @@ G:\Projets\Overlay\
 ├── CLAUDE.md            ← ce document
 ├── .claude/launch.json  ← un serveur d'aperçu par overlay (un port chacun)
 ├── outils/serveur-apercu.mjs ← serveur d'aperçu SANS CACHE utilisé par launch.json
+├── outils/tester-evenements.mjs ← test de js/evenements.js (faux StreamElements), sur _modele/ et les 4 overlays
 ├── serveur/             ← DISTRIBUTION : VPS qui publie un zip par overlay + bouton « Mettre à jour » (serveur/LISEZMOI.md)
 ├── _modele/             ← fichiers COMMUNS, à copier tels quels dans chaque overlay
 ├── patagrain/           ← médiéval bouffon + JDR (port 5500)
@@ -193,7 +194,7 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   WebSocket `wss://astro.streamelements.com`, `{ type: 'subscribe', data: { topic, token, token_type: 'jwt' } }` sur `channel.activities`
   (follow, subscriber [gifted/sender, bulkGifted, isCommunityGift], communityGiftPurchase, cheer, raid, tip) et `channel.session.update`
   (`follower-total` / `subscriber-total` → `compteurs()`) ; totaux au branchement : `GET api.streamelements.com/kappa/v2/sessions/<channel>`
-  (channel lu dans le jeton) ; première synchro sans alerte ; reconnexion 5 s → 1 min. Streamer.bot a été RETIRÉ (2026-10-02) ;
+  (channel lu dans le jeton) ; première synchro sans alerte ; DERNIERS NOMS de la barre (`etat.follow`, `.abonne`, `.soutien`) lus aussi dans la session (`follower-latest`, `subscriber-latest`, `tip-latest`, `cheer-latest`, au branchement et par `channel.session.update`) et partagés entre les scènes ouvertes (événement `storage`) ; test sans navigateur : `node outils/tester-evenements.mjs` (faux StreamElements) ; reconnexion 5 s → 1 min. Streamer.bot a été RETIRÉ (2026-10-02) ;
   `reglages.js` oublie les anciennes clés `streamerbot` et `streamlabs` (OBSOLETES) ; `demarrer()` ne se lance qu'une fois par page (mordethrhedan : `js/derniers.js` l'écoute pour la ligne du bas). `?journal=1` : panneau à l'écran (état de la connexion + derniers événements avec
   leurs données brutes) — OBS n'a pas de F12, c'est LE moyen de diagnostiquer une alerte.
 - `js/couleurs.js` : fusionne d'abord `mes-reglages.js` (window.MES_REGLAGES) par-dessus `config.js` (objets clé par

@@ -413,7 +413,7 @@ OBS n'a pas de console (F12) : l'overlay a donc son propre **journal**, affiché
 1. Dans OBS, double-clic sur la source d'alertes.
 2. Décoche **Fichier local** et colle dans **URL** l'adresse de la page suivie de `?journal=1` (geste C) :
    `file:///G:/Projets/Overlay/ambries/sources/alertes.html?journal=1`
-3. **OK** : un panneau sombre apparaît en haut à gauche de l'écran. Tu dois y lire **✅ Connecté à StreamElements**, puis **📊 Compteurs de la chaîne** avec ton nombre de followers et d'abonnés.
+3. **OK** : un panneau sombre apparaît en haut à gauche de l'écran. Tu dois y lire **✅ Connecté à StreamElements**, puis **📊 Compteurs de la chaîne** avec ton nombre de followers et d'abonnés, et **🏷️ Derniers noms de la chaîne** (dernier témoin, dernier abonné, dernier don) : ce sont eux que la barre du bas affiche, même s'ils sont arrivés quand OBS était fermé.
    - « ⚠️ Pas de jeton StreamElements » : colle ton jeton dans `reglages.html` (6.2).
    - « ❌ StreamElements refuse le jeton » : il est mal copié (il manque un bout ?) ou il a été refait : recopie-le (6.2).
    - « … connexion à StreamElements » qui reste seul : pas d'internet sur le PC, ou un pare-feu bloque `astro.streamelements.com`.

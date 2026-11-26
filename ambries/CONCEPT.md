@@ -8,14 +8,12 @@
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
 > Mis à jour le 2026-11-26.
 
-- **Bug : la barre du bas reste sur « cleaja89 »** (retour d'Ambries, 2026-11-26) : le dernier abonné ne se met plus à jour.
-  Piste (non vérifiée) : le bandeau (`js/composants.js › bandeau`) ne retient que les événements reçus pendant que la source
-  est ouverte (localStorage `overlay-ambries-etat`) ; il ne relit pas le dernier abonné de StreamElements au branchement.
-  Mordeth a déjà la solution (`mordethrhedan/js/derniers.js` : chat Twitch + StreamElements, valeurs partagées entre les
-  scènes) : la reprendre ici. Vérifier d'abord avec `?journal=1` si les abonnements arrivent bien.
-- **Demande : la barre (objectifs, dernier abonné…) en plus petit, sous la webcam** (Ambries, 2026-11-26) : un bandeau
-  compact posé sous le cadre de la cam (la version `compact` du bandeau existe déjà), sur quelles scènes ? À lui demander,
-  puis maquette avant de coder.
+- **Demande : la barre (objectifs, dernier abonné…) en plus petit, sous la webcam** (Ambries, 2026-11-26) : EN ATTENTE
+  DE SA RÉPONSE. Maquette prête : `design/maquette-barre-cam.html` (ses vraies scènes Jeu, Contenu, Cam seule ; variante A
+  une ligne / B deux lignes ; grande barre gardée ou retirée). Questions (écrites dans la maquette) : sur quelles scènes ?
+  A ou B ? quelles infos (2 au maximum) ? la grande barre du bas reste-t-elle ? Puis coder (Contenu : le chat descend un peu).
+- **À vérifier chez Ambries** (correctif « cleaja89 » du 2026-11-26) : dans OBS, ouvrir `sources/bandeau.html?journal=1` et lire
+  « 🏷️ Derniers noms de la chaîne » : le dernier abonné doit être le vrai. Sinon, recopier ce que dit le journal.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
   de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
@@ -136,3 +134,4 @@
 - **2026-11-03** — Les images des personnages se posent **dans OBS** : la case du portrait de chaque cadre est vide et transparente, on y met une source Image (position et taille dans le tuto JDR, section 3.4, et sur `scenes/jdr.html?apercu=1`). La colonne « Image » des réglages est retirée.
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
 - **2026-11-26** — Retours d'Ambries notés dans « Demandes en cours » : la barre du bas reste sur « cleaja89 » (dernier abonné pas à jour), et la barre en plus petit sous la webcam.
+- **2026-11-26** — **Bug « cleaja89 » corrigé** : la barre ne retenait que les noms reçus en direct par une page ouverte ; rien n'allait chercher le dernier abonné chez StreamElements (cause confirmée en relisant `js/evenements.js`, et reproduite par un test). Désormais `js/evenements.js` (commun aux 4 overlays) lit au branchement les derniers noms que StreamElements a retenus (dernier témoin, dernier abonné, dernier don ou bits), les suit à chaque changement, et toutes les scènes ouvertes se les partagent. Test : `node outils/tester-evenements.mjs` (faux StreamElements) ; pas encore vu avec le vrai compte d'Ambries. Maquette de la petite barre sous la cam prête (`design/maquette-barre-cam.html`), en attente de ses choix.

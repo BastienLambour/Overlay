@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Ambries_ — Maquette : la barre sous la webcam</title>
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/composants.css">
+<style>
+  /* MAQUETTE à montrer à Ambries (2026-11-26) : rien n'est branché dans les scènes.
+     Les scènes sont les vraies (?test=1, sans leur barre) ; la petite barre est posée par-dessus. */
+  html, body { margin: 0; background: var(--fond); color: var(--texte); font: 17px/1.5 var(--f-texte); }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font: 400 40px var(--f-titre); margin: 0 0 4px; color: #fff; text-shadow: var(--halo-texte); }
+  h2 { font: 400 24px var(--f-titre); margin: 36px 0 10px; color: var(--accent); }
+  p { margin: 6px 0; color: var(--lilas); }
+  .choix { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  .choix button { font: 600 16px var(--f-texte); color: var(--texte); background: var(--surface); border: 2px solid var(--violet);
+    border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+  .choix button.actif { background: var(--accent); border-color: #fff; color: var(--encre); }
+  .question { background: var(--surface); border: 3px solid var(--accent); border-radius: 18px; padding: 16px 22px; margin-top: 18px; }
+  .question ol { margin: 6px 0 0; padding-left: 22px; }
+  .vue { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #000; }
+  .vue .echelle { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .vue iframe { position: absolute; inset: 0; width: 1920px; height: 1080px; border: 0; }
+  .vue .calque { position: absolute; inset: 0; pointer-events: none; }
+  .legende { font-size: 15px; color: var(--doux); margin-top: 6px; }
+  .barre-supprimee { position: absolute; border: 3px dashed var(--accent); border-radius: 999px; color: var(--accent);
+    font: 600 22px var(--f-texte); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--fond) 55%, transparent); }
+
+  /* Variante A : une ligne, de la largeur de la cam */
+  .mini { position: absolute; }
+  .mini.bandeau .bandeau-item { padding: 0 14px; gap: 8px; }
+  .mini.bandeau .bandeau-item .ic { width: 24px; height: 24px; }
+  .mini.bandeau .bandeau-item small { font-size: 10px; letter-spacing: .08em; }
+  .mini.bandeau .bandeau-item b { font-size: 17px; }
+  .mini.bandeau { border-width: 3px; }
+  /* Variante B : deux lignes, empilées, plus lisibles */
+  .pile { position: absolute; display: grid; gap: 6px; }
+  .pile .bandeau { position: relative; height: 46px; border-width: 3px; }
+  .pile .bandeau-item { padding: 0 16px; gap: 10px; }
+  .pile .bandeau-item .ic { width: 24px; height: 24px; }
+  .pile .bandeau-item small { font-size: 11px; display: inline; margin-right: 8px; }
+  .pile .bandeau-item b { font-size: 19px; display: inline; }
+  .pile .ligne { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .pile .mini-jauge { margin: 0 0 0 10px; width: 90px; flex: none; align-self: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>La barre sous ta webcam</h1>
+  <p>Une maquette pour choisir : la barre (dernier abonné, objectif…) en plus petit, juste sous le cadre de ta cam.
+     Ce sont tes vraies scènes, en mode essai ; seule la petite barre est posée par-dessus. Rien n'est encore branché.</p>
+
+  <div class="choix" id="variantes">
+    <button data-v="A" class="actif">A · Une ligne (dernier abonné + objectif)</button>
+    <button data-v="B">B · Deux lignes empilées (plus lisible)</button>
+  </div>
+  <div class="choix" id="grande">
+    <button data-g="garder" class="actif">La grande barre du bas reste</button>
+    <button data-g="retirer">La grande barre du bas disparaît</button>
+  </div>
+
+  <div class="question">
+    <b>Les questions pour Ambries</b>
+    <ol>
+      <li><b>Sur quelles scènes</b> veux-tu la petite barre sous ta cam ? Jeu · Contenu · Cam seule (« blabla »)</li>
+      <li><b>Laquelle</b> : A (une ligne) ou B (deux lignes) ?</li>
+      <li><b>Quelles infos</b> dedans : dernier abonné, dernier témoin (follow), objectif, dernier don ? (2 au maximum, la place est petite)</li>
+      <li>La <b>grande barre du bas</b> : on la garde en plus, ou la petite la remplace ?</li>
+    </ol>
+  </div>
+
+  <h2>Jeu (cam en bas à droite)</h2>
+  <div class="vue" data-scene="jeu" data-cam="1456,735,400,225" data-barre="560,990,800,64"></div>
+  <p class="legende">La petite barre se pose sous la cam (x 1456 · y 972 · 400 px de large). Si tu mets ta cam en haut, elle suit.</p>
+
+  <h2>Contenu (cam en haut à gauche, chat dessous)</h2>
+  <div class="vue" data-scene="contenu" data-cam="60,220,480,270" data-barre="60,956,1800,84"></div>
+  <p class="legende">Entre la cam et le chat : le chat descendrait un peu pour laisser la place.</p>
+
+  <h2>Cam seule (« blabla »)</h2>
+  <div class="vue" data-scene="cam-seule" data-cam="80,200,1260,709" data-barre="80,956,1760,84"></div>
+  <p class="legende">Ici la grande cam touche presque le bas : la barre « sous la cam » est déjà la grande barre. À garder telle quelle ?</p>
+</main>
+
+<script src="../config.js"></script>
+<script src="../js/commun.js"></script>
+<script>
+  const ico = nom => `<span class="ic">${Commun.icones[nom] || ''}</span>`;
+  const noms = ((CONFIG.test || {}).noms || ['Kaelis', 'Pey_J']);
+  const etat = { variante: 'A', grande: 'garder' };
+
+  function dessiner() {
+    document.querySelectorAll('.vue').forEach(vue => {
+      const [x, y, l, h] = vue.dataset.cam.split(',').map(Number);
+      const [bx, by, bl, bh] = vue.dataset.barre.split(',').map(Number);
+      if (!vue.querySelector('iframe')) {
+        vue.innerHTML = `<div class="echelle"><iframe src="../scenes/${vue.dataset.scene}.html?test=1&bandeau=0"></iframe><div class="calque"></div></div>`;
+      }
+      const calque = vue.querySelector('.calque');
+      const sous = y + h + 12;   // 12 px sous le cadre néon
+      let html = etat.grande === 'garder'
+        ? `<div class="bandeau" style="left:${bx}px;top:${by}px;width:${bl}px;height:${bh}px">${Commun.avatar(bh - 12)}
+             <div class="bandeau-item">${ico('oeil')}<div style="min-width:0;flex:1"><small>Dernier témoin</small><b>${noms[1]}</b></div></div>
+             <div class="bandeau-item">${ico('coeur')}<div style="min-width:0;flex:1"><small>Soutien moral</small><b>${noms[0]}</b></div></div>
+             <div class="bandeau-item">${ico('etoile')}<div style="min-width:0;flex:1"><small>Objectif</small><b>31 / 50</b><div class="mini-jauge"><i style="width:62%"></i></div></div></div></div>`
+        : `<div class="barre-supprimee" style="left:${bx}px;top:${by}px;width:${bl}px;height:${bh}px">grande barre retirée</div>`;
+      if (vue.dataset.scene !== 'cam-seule') {
+        html += etat.variante === 'A'
+          ? `<div class="bandeau mini" style="left:${x}px;top:${sous}px;width:${l}px;height:52px">
+               <div class="bandeau-item">${ico('coeur')}<div style="min-width:0;flex:1"><small>Soutien moral</small><b>${noms[0]}</b></div></div>
+               <div class="bandeau-item">${ico('etoile')}<div style="min-width:0;flex:1"><small>Objectif</small><b>31 / 50</b><div class="mini-jauge"><i style="width:62%"></i></div></div></div></div>`
+          : `<div class="pile" style="left:${x}px;top:${sous}px;width:${l}px">
+               <div class="bandeau"><div class="bandeau-item">${ico('coeur')}<div class="ligne"><small>Soutien moral</small><b>${noms[0]}</b></div></div></div>
+               <div class="bandeau"><div class="bandeau-item">${ico('etoile')}<div class="ligne"><small>Objectif</small><b>31 / 50</b><div class="mini-jauge"><i style="width:62%"></i></div></div></div></div></div>`;
+      }
+      calque.innerHTML = html;
+      vue.querySelector('.echelle').style.transform = `scale(${vue.clientWidth / 1920})`;
+    });
+  }
+  document.querySelectorAll('#variantes button').forEach(b => b.onclick = () => {
+    etat.variante = b.dataset.v; document.querySelectorAll('#variantes button').forEach(x => x.classList.toggle('actif', x === b)); dessiner(); });
+  document.querySelectorAll('#grande button').forEach(b => b.onclick = () => {
+    etat.grande = b.dataset.g; document.querySelectorAll('#grande button').forEach(x => x.classList.toggle('actif', x === b)); dessiner(); });
+  addEventListener('resize', dessiner);
+  dessiner();
+</script>
+</body>
+</html>
