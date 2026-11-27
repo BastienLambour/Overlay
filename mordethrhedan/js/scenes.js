@@ -23,7 +23,7 @@ const Scenes = (() => {
   const GRANDE = {
     titre:    { x: 45, y: 26, l: 1380, h: 96 },
     cadre:    zone('cam-seule'),                    // 16:9 (x 45 · y 130 · 1380 × 776)
-    derniers: { x: 45, y: 940, l: 1380, h: 90 },
+    derniers: { x: 45, y: 954, l: 1380, h: 81 },     // bas = bas du chat (y 1035) ; un écart sous la plaque de la musique
     chat:     { x: 1460, y: 45, l: 415, h: 990 },
   };
   // ---------- Disposition PETITE ----------

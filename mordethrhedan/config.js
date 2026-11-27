@@ -99,6 +99,21 @@ window.CONFIG = {
     vide:   "—",                // affiché tant qu'il n'y a encore personne
   },
 
+  // --- Musique des scènes Démarrage, Pause, Fin et Cam seule ---
+  // Jouée par la source sources/musique.html, la MÊME dans ces 4 scènes (voir TUTO) : elle continue d'une
+  // scène à l'autre, et s'arrête dans les autres scènes. Le titre, l'auteur, le temps et une barre de
+  // progression s'affichent dans une plaque, en bas du grand cadre.
+  // Pendant le live : le pupitre (pupitre-musique.html, un dock d'OBS) lance, coupe, passe à la suivante.
+  musique: {
+    actif: true,                // false = pas de musique (le pupitre peut aussi la couper en direct)
+    aleatoire: true,            // true = au hasard ; false = dans l'ordre de la liste
+    volume: 0.5,                // de 0 (muet) à 1 (le plus fort) ; à régler aussi dans le mixeur d'OBS
+    // Tes musiques : mets les fichiers (mp3, ogg, wav, m4a) dans le dossier musiques/ de l'overlay, puis
+    // reglages.html › Musiques › « Ajouter les fichiers du dossier musiques/ ».
+    // Une musique = { active: true, titre: "…", auteur: "…", fichier: "musiques/xxx.mp3" } (active: false = sautée).
+    liste: [],
+  },
+
 
   // Chat intégré
   chat: {

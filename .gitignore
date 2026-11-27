@@ -16,3 +16,7 @@ node_modules/
 # Fabriqués chez le streamer : demandes de reglages.html au script OBS, plannings de la semaine
 **/outils/demande*.txt
 **/chaine/export/plannings/
+
+# Musiques du streamer (dossier musiques/ des overlays) : jamais dans le dépôt, seul le mode d'emploi y est
+**/musiques/*
+!**/musiques/LISEZMOI.txt

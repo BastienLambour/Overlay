@@ -75,3 +75,19 @@
   font: 700 20px/1.35 var(--f-texte); z-index: 40; }
 .zone-info b { color: var(--accent); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; }
 .zone-info small { font: 600 13px var(--f-texte); color: #ffffffa0; margin-top: 4px; }
+
+/* ---------- Musique (sources/musique.html, js/musique.js) : plaque dans le bas du grand cadre ----------
+   Le trait du bas du cadre se sépare en deux branches (au-dessus et au-dessous de la plaque) qui se rejoignent. */
+.mu-groupe { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.mu-groupe.visible { opacity: 1; }
+.mu-branche { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.mu-branche .mu-plein { fill: rgba(8, 10, 11, .96); }
+.mu-branche .mu-sombre { fill: none; stroke: var(--accent-fonce); stroke-width: calc(var(--epaisseur) + 4px); }
+.mu-branche .mu-neon { fill: none; stroke: var(--accent); stroke-width: var(--epaisseur); filter: drop-shadow(0 0 calc(8px * var(--halo)) var(--accent-halo)); }
+.mu-plaque { position: absolute; display: flex; align-items: center; gap: 14px; padding: 0 10px 8px; color: var(--texte); white-space: nowrap; }
+.mu-plaque svg { flex: none; width: 26px; height: 26px; color: var(--accent); filter: drop-shadow(0 0 calc(8px * var(--halo)) var(--accent-halo)); }
+.mu-plaque .mu-temps { flex: none; font: 22px var(--f-texte); color: var(--accent); font-variant-numeric: tabular-nums; }
+.mu-plaque b { min-width: 0; font: 28px/1.1 var(--f-texte); font-weight: normal; overflow: hidden; text-overflow: ellipsis; }
+.mu-plaque .mu-auteur { font-style: normal; color: var(--doux); }
+.mu-plaque .mu-barre { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 3px; border-radius: 3px; background: var(--accent-doux); overflow: hidden; }
+.mu-plaque .mu-barre i { position: absolute; inset: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent-halo); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s linear; }

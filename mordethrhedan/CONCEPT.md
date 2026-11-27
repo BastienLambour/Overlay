@@ -16,41 +16,10 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
-- **Lecteur de musique dans l'overlay : maquette A CHOISIE et retouchée, reste à la construire** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
-  il met lui-même des musiques sur 4 scènes : **démarrage, fin, pause et caméra** (Cam seule).
-  - **Maquettes (2026-11-26, D le 2026-11-27)** : `design/maquettes-musique.html` (les 4 côte à côte, sur les 4 scènes) et `design/musique-scene.html?variante=A|B|C|D&scene=…`.
-    **A** plaque posée à cheval sur le bas du grand cadre (comme le pseudo de la scène Jeu) · **B** une 5e case dans la ligne des derniers
-    (les 4 autres se serrent) · **C** bande sombre au bas du grand cadre, façon lecteur vidéo (barre sur toute la largeur + temps ; cache
-    ~75 px du bas de la cam) · **D** une 5e case SOUS LE CHAT, alignée sur la ligne des derniers (x 1460 · y 940 · 415 × 90 ; le chat raccourcit à
-    415 × 875) : titre, auteur + temps, barre. Mordeth a d'abord choisi C, puis vu D : « ça rend pas aussi bien » sous le chat ; **il choisit la A** (2026-11-27), avec des retouches faites dans la
-    maquette : le TEMPS à la place de « En écoute » ; la plaque fait partie du grand cadre (le trait du bas se sépare en deux branches,
-    au-dessus et au-dessous, qui se rejoignent : SVG, voir `musique-scene.html` › variante A) ; les cases des derniers descendent
-    (GRANDE.derniers → y 954 · h 81 : un écart sous la plaque, leur bas = le bas du chat, y 1035). Plaque ajustée à la longueur du titre.
-    Rien n'est codé dans les scènes.
-  - **Ce qu'il demande** :
-    - en bas de ces 4 scènes, un petit bandeau « musique en cours » : **titre et auteur qu'il écrit lui-même**, et une **barre de
-      progression** ;
-    - **c'est l'overlay qui joue les musiques** (il pense au fonctionnement des sons d'alerte) ;
-    - dans `reglages.html`, une **catégorie Musiques** : la liste des musiques à passer, le nom affiché en live pour chacune, et de quoi
-      les **activer ou désactiver** ;
-    - la musique **tourne en boucle tant que l'une des 4 scènes est active**, et il peut la **couper depuis l'interface**.
-  - **À récupérer** (toujours pas reçues le 2026-11-27) : il a joint **2 images** à son message. Elles n'ont pas été transmises à la conversation qui a
-    noté la demande : les redemander à l'utilisateur.
-  - **Ses réponses (2026-11-27)** : un bouton **par musique** (l'activer / la désactiver dans la liste) ET un bouton **général** (lancer /
-    couper la lecture) ; la musique **continue sans interruption** quand on change de scène ; **une seule liste** pour les 4 scènes ; ordre
-    **aléatoire**, avec si possible un **interrupteur « aléatoire » oui / non**.
-  - **Plan technique proposé (pas encore validé ni codé)** : UNE source Navigateur `sources/musique.html` (1920×1080, transparente) qui
-    joue la liste ET dessine le bandeau, ajoutée dans les 4 scènes comme **source existante** (la même dans les 4) : OBS ne la recharge pas
-    en changeant de scène, donc la musique continue ; dans une autre scène (Jeu…) elle n'est pas à l'écran, OBS ne mixe pas son son.
-    Cases à vérifier dans OBS : « Contrôler l'audio via OBS » cochée, « Éteindre la source quand elle n'est pas visible » DÉcochée.
-    Musiques dans un dossier `musiques/` de l'overlay (jamais livré ni écrasé par « Mettre à jour »). Liste, noms affichés, interrupteurs
-    et « aléatoire » dans `reglages.html` › Musiques (`config.js › musique`). Bouton général EN DIRECT : un petit dock OBS
-    (comme `pupitre-jdr.html`) qui parle à la source par localStorage, à confirmer dans OBS (même question que le pupitre JDR) ; sinon,
-    via reglages.html (le script actualiser-obs.lua recharge la source, la musique repart alors du début). Pour Mordeth seul d'abord.
-  - **À vérifier dans le code** : `js/son.js` joue déjà un fichier de `sons/` (seulement à l'alerte) ; chaque scène OBS est une page à
-    part, donc une musique jouée par la scène risque de repartir de zéro à chaque changement ; est-ce qu'un clic dans les réglages agit
-    en direct dans OBS (même question que pour le pupitre JDR, ci-dessus) ; les musiques du streamer doivent survivre au bouton
-    « Mettre à jour ». Décider aussi si c'est pour lui seul ou pour les 4 overlays (`_modele/`).
+- **Lecteur de musique : LIVRÉ le 2026-11-27, à essayer dans OBS** (TUTO, fiche 4.8). Pas testé dans OBS : la même source dans les 4
+  scènes (« Ajouter une source existante »), la pause quand on quitte ces scènes (événement `obsSourceActiveChanged` d'OBS), le pupitre
+  (dock) qui pilote la source par la mémoire du navigateur d'OBS (même question que le pupitre JDR), le son dans le mixeur. Testé dans Edge
+  (`node outils/tester-musique.mjs`, 12 scénarios). Ses 2 images ne sont jamais arrivées (plus nécessaires : la maquette A est validée).
 
 ## La chaîne
 
@@ -79,6 +48,12 @@
   - **Petite** — Contenu, Speedrun : manette ou cam en haut à gauche, LiveSplit en bas à gauche (ou le chat, désactivable d'un clic), pseudo + grand cadre + derniers à droite.
   - **Jeu** — cadre au ras des bords, coins bouchés par le fond, pseudo dans un encadré posé sur le cadre (au-dessus / en dessous de la cam), **cadre de cam + pseudo en source séparée** (`sources/cam.html`) à grouper avec la cam et son compteur de morts : tout disparaît d'un raccourci OBS (pseudo compris).
 - **Fond synchronisé** : `sources/fond.html` tout en bas de chaque scène, calé sur l'horloge → raccord avec le fond de l'overlay là où il n'y a pas de source.
+- **Musique** (2026-11-27) : Démarrage, Pause, Fin et Cam seule jouent sa liste (`musiques/`, réglée dans reglages.html › Musiques : titre et
+  auteur écrits par lui, une case « Jouée » par musique, au hasard ou dans l'ordre, volume). UNE source `sources/musique.html`, la même dans les
+  4 scènes : la musique continue d'une scène à l'autre, se met en pause ailleurs et reprend au retour, reprend aussi après une actualisation.
+  Plaque dans le bas du grand cadre (maquette A : le trait du cadre se sépare en deux branches autour d'elle ; temps · titre · auteur ;
+  barre de progression) ; les cases des derniers sont descendues (y 954 · h 81, bas = bas du chat). Pupitre `pupitre-musique.html` (dock
+  OBS) : couper / lancer, suivante, aléatoire, volume, couper une musique pour le live. Moteur : `js/musique.js` (propre à Mordeth pour l'instant).
 - **Sources** : alertes, chat, objectif, **cadre néon à la taille voulue** (pour encadrer ses propres widgets), compte à rebours seul, fond seul.
 - **Transitions** : balayage et volets néon (simples).
 - **Chaîne Twitch** : bannière, écran hors-ligne, panneaux de bio, emotes, badges d'abonné — fait (`chaine/`), à valider.
@@ -177,3 +152,4 @@
 - **2026-11-27** — Lecteur de musique : réponses de Mordeth (bouton par musique + bouton général, continue entre les scènes, une seule liste, aléatoire avec interrupteur). Il choisit la maquette C, sauf si une case sous le chat lui plaît plus : maquette **D** ajoutée. Plan technique noté (une même source `sources/musique.html` dans les 4 scènes). À trancher : C ou D.
 - **2026-11-27** — Lecteur de musique : la D (case sous le chat) ne lui plaît pas autant que prévu ; il penche pour la **A** (plaque posée sur le bas du grand cadre). À confirmer.
 - **2026-11-27** — Lecteur de musique : **maquette A choisie**, retouchée selon ses remarques (temps à la place de « En écoute », plaque intégrée au grand cadre par deux branches du trait, cases des derniers baissées et alignées sur le bas du chat). Prochaine étape : construire le lecteur.
+- **2026-11-27** — **Lecteur de musique livré** (maquette A) : `sources/musique.html` (la même dans les 4 scènes), `js/musique.js`, `pupitre-musique.html` (dock OBS), reglages.html › Musiques (nouveau type de champ commun « lignes » : un tableau éditable, ▶ écouter, « Ajouter les fichiers du dossier musiques/ »), dossier `musiques/` (jamais livré ni écrasé), cases des derniers descendues. TUTO fiche 4.8 + dépannage. Testé dans Edge (12 scénarios) ; **pas dans OBS**.
