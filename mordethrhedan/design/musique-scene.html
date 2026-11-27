@@ -18,11 +18,17 @@
     transform-origin: 0 50%; animation: avance 24s linear infinite; }
   @keyframes avance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  /* A — plaque posée à cheval sur le bas du grand cadre (même encadré que le pseudo de la scène Jeu) */
-  .mu-A { left: 735px; transform: translateX(-50%); top: 880px; height: 56px; padding: 0 26px 6px; max-width: 900px;
-    background: rgba(8, 10, 11, .94); border: 3px solid var(--accent); border-radius: 14px;
-    box-shadow: 0 0 0 2px var(--accent-fonce), 0 0 calc(14px * var(--halo)) var(--accent-halo), inset 0 0 0 2px var(--accent-fonce); }
-  .mu-A .barre { left: 22px; right: 22px; bottom: 7px; height: 3px; }
+  /* A — plaque DANS le bas du grand cadre : le trait du cadre se sépare en deux branches (au-dessus et au-dessous de la plaque)
+     qui se rejoignent de l'autre côté. Retouches de Mordeth du 2026-11-27 : le temps à la place de « En écoute », pas de contour
+     qui sépare la plaque du cadre, un petit écart avec les cases des derniers (baissées : leur bas = le bas du chat). */
+  .mu-branche { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+  .mu-branche .plein-plaque { fill: rgba(8, 10, 11, .96); }
+  .mu-branche .sombre { fill: none; stroke: var(--accent-fonce); stroke-width: calc(var(--epaisseur) + 4px); }
+  .mu-branche .neon { fill: none; stroke: var(--accent); stroke-width: var(--epaisseur); filter: drop-shadow(0 0 calc(8px * var(--halo)) var(--accent-halo)); }
+  .mu-A { gap: 14px; padding: 0 10px 8px; }
+  .mu-A svg { width: 26px; height: 26px; }
+  .mu-A .temps { font-size: 22px; color: var(--accent); }
+  .mu-A .barre { left: 10px; right: 10px; bottom: 5px; height: 3px; }
 
   /* B — une case de plus dans la ligne des derniers événements (les 4 autres se serrent) */
   .mu-B { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; padding: 0 24px 8px; }
@@ -80,7 +86,30 @@
   const titre = 'Cristaux de minuit', auteur = 'Synthwave Lab';
 
   if (variante === 'A') {
-    Composants.creer(ecran, 'mu mu-A', `${note}<small>En écoute</small><b>${titre} <i>· ${auteur}</i></b><div class="barre"></div>`);
+    const E = Composants.E, ep = 5;                                   // marge du cadre, épaisseur du trait (--epaisseur)
+    const cadre = { x: 45, y: 130, l: 1380, h: 776 };                 // le grand cadre (zones.js › cam-seule)
+    const yl = cadre.y + cadre.h + E - ep / 2;                        // milieu du trait du bas du cadre
+    const demi = 24, courbe = 20;                                     // demi-hauteur de la plaque, longueur d'une courbe de branche
+    const yHaut = yl - demi, yBas = yl + demi;
+    // Les 4 cases des derniers descendent : leur bas = le bas du chat (y 1035), un écart sous la plaque
+    const derniers = { y: 954, h: 81 };
+    document.querySelectorAll('.dernier').forEach(el => {
+      el.style.top = derniers.y + 'px'; el.style.height = derniers.h + 'px';
+      const c = el.previousElementSibling; c.style.top = (derniers.y - E) + 'px'; c.style.height = (derniers.h + 2 * E) + 'px';
+    });
+    // Le contenu, mesuré pour ajuster la plaque à sa largeur
+    const contenu = Composants.creer(ecran, 'mu mu-A', `${note}<span class="temps">1:24 / 3:05</span><b>${titre} <i>· ${auteur}</i></b><div class="barre"></div>`);
+    const largeur = Math.min(contenu.offsetWidth, 1000);
+    const centre = cadre.x + cadre.l / 2, G = Math.round(centre - largeur / 2 - 2 * courbe), D = Math.round(centre + largeur / 2 + 2 * courbe);
+    Object.assign(contenu.style, { left: (G + 2 * courbe) + 'px', width: largeur + 'px', top: (yHaut + ep / 2) + 'px', height: (yBas - yHaut - ep) + 'px' });
+    // Les deux branches du trait : elles quittent le cadre en douceur, longent la plaque et le rejoignent
+    const branche = y => `M${G},${yl} C${G + courbe},${yl} ${G + courbe},${y} ${G + 2 * courbe},${y} H${D - 2 * courbe} C${D - courbe},${y} ${D - courbe},${yl} ${D},${yl}`;
+    const plein = `${branche(yHaut)} C${D - courbe},${yl} ${D - courbe},${yBas} ${D - 2 * courbe},${yBas} H${G + 2 * courbe} C${G + courbe},${yBas} ${G + courbe},${yl} ${G},${yl} Z`;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'mu-branche'); svg.setAttribute('viewBox', '0 0 1920 1080');
+    svg.innerHTML = `<path class="plein-plaque" d="${plein}"/>` + [yHaut, yBas].map(y => `<path class="sombre" d="${branche(y)}"/>`).join('')
+      + [yHaut, yBas].map(y => `<path class="neon" d="${branche(y)}"/>`).join('');
+    ecran.insertBefore(svg, contenu);
   }
   if (variante === 'B') {
     // La ligne des derniers (x 45 · y 940 · 1380 × 90) : 4 cases serrées sur 900 px, la musique sur les 460 px de droite

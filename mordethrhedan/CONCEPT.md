@@ -16,14 +16,17 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
-- **Lecteur de musique dans l'overlay : maquette A pressentie, à confirmer, puis le construire** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
+- **Lecteur de musique dans l'overlay : maquette A CHOISIE et retouchée, reste à la construire** (demande de Mordethrhedan, transmise par l'utilisateur le 2026-11-24). Aujourd'hui
   il met lui-même des musiques sur 4 scènes : **démarrage, fin, pause et caméra** (Cam seule).
   - **Maquettes (2026-11-26, D le 2026-11-27)** : `design/maquettes-musique.html` (les 4 côte à côte, sur les 4 scènes) et `design/musique-scene.html?variante=A|B|C|D&scene=…`.
     **A** plaque posée à cheval sur le bas du grand cadre (comme le pseudo de la scène Jeu) · **B** une 5e case dans la ligne des derniers
     (les 4 autres se serrent) · **C** bande sombre au bas du grand cadre, façon lecteur vidéo (barre sur toute la largeur + temps ; cache
     ~75 px du bas de la cam) · **D** une 5e case SOUS LE CHAT, alignée sur la ligne des derniers (x 1460 · y 940 · 415 × 90 ; le chat raccourcit à
-    415 × 875) : titre, auteur + temps, barre. Mordeth a d'abord choisi C, puis vu D : « ça rend pas aussi bien » sous le chat ; **il penche finalement pour la A** (2026-11-27,
-    « peut-être plutôt la A ») : à confirmer avant de coder. Rien n'est codé.
+    415 × 875) : titre, auteur + temps, barre. Mordeth a d'abord choisi C, puis vu D : « ça rend pas aussi bien » sous le chat ; **il choisit la A** (2026-11-27), avec des retouches faites dans la
+    maquette : le TEMPS à la place de « En écoute » ; la plaque fait partie du grand cadre (le trait du bas se sépare en deux branches,
+    au-dessus et au-dessous, qui se rejoignent : SVG, voir `musique-scene.html` › variante A) ; les cases des derniers descendent
+    (GRANDE.derniers → y 954 · h 81 : un écart sous la plaque, leur bas = le bas du chat, y 1035). Plaque ajustée à la longueur du titre.
+    Rien n'est codé dans les scènes.
   - **Ce qu'il demande** :
     - en bas de ces 4 scènes, un petit bandeau « musique en cours » : **titre et auteur qu'il écrit lui-même**, et une **barre de
       progression** ;
@@ -173,3 +176,4 @@
 - **2026-11-26** — Lecteur de musique : 3 maquettes du bandeau (A plaque, B case, C bande) dans `design/maquettes-musique.html`, avec les questions pour Mordeth. En attente de son choix.
 - **2026-11-27** — Lecteur de musique : réponses de Mordeth (bouton par musique + bouton général, continue entre les scènes, une seule liste, aléatoire avec interrupteur). Il choisit la maquette C, sauf si une case sous le chat lui plaît plus : maquette **D** ajoutée. Plan technique noté (une même source `sources/musique.html` dans les 4 scènes). À trancher : C ou D.
 - **2026-11-27** — Lecteur de musique : la D (case sous le chat) ne lui plaît pas autant que prévu ; il penche pour la **A** (plaque posée sur le bas du grand cadre). À confirmer.
+- **2026-11-27** — Lecteur de musique : **maquette A choisie**, retouchée selon ses remarques (temps à la place de « En écoute », plaque intégrée au grand cadre par deux branches du trait, cases des derniers baissées et alignées sur le bas du chat). Prochaine étape : construire le lecteur.
