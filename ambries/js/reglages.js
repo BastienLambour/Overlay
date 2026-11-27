@@ -315,13 +315,96 @@ window.MES_REGLAGES = ${formater(perso)};
       if (c.type === 'liste') return el.value.split('\n').map(s => s.trim()).filter(Boolean);
       if (c.type === 'paires') return el.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const [a, ...b] = s.split('|'); return [a.trim(), b.join('|').trim()]; });
       if (c.type === 'twitch') return el.value.trim().toLowerCase().replace(/^.*twitch\.tv\//, '').replace(/[^a-z0-9_]/g, '');
+      if (c.type === 'lignes') return lireLignes(c, el);
       return el.value;
+    }
+
+    // --- Champ « lignes » : une liste d'objets (ex. config.js › musique.liste), une ligne par élément, une colonne par clé ---
+    // { cle, type: 'lignes', colonnes: [{ cle: 'active', type: 'case', label }, { cle: 'titre', label, exemple, large }, …],
+    //   nouvelle: { active: true } (une ligne ajoutée), ecouter: 'fichier' (▶ joue le fichier écrit dans cette colonne),
+    //   dossier: 'musiques', extensions: ['mp3', …] (bouton qui ajoute les fichiers de ce dossier de l'overlay, colonne `ecouter`) }
+    // Chaque ligne garde l'objet d'origine (ses clés, dans leur ordre) : seules les colonnes affichées changent.
+    function ligneHTML(c, o = {}) {
+      return `<tr data-origine="${echapper(JSON.stringify(o))}">${c.colonnes.map(col => col.type === 'case'
+        ? `<td><label class="rg-bascule"><input type="checkbox" data-col="${col.cle}" ${(o[col.cle] ?? col.defaut ?? true) ? 'checked' : ''} aria-label="${echapper(col.label)}"><i></i></label></td>`
+        : `<td${col.large ? ' class="rg-large"' : ''}><input type="text" data-col="${col.cle}" value="${echapper(o[col.cle] ?? '')}" placeholder="${echapper(col.exemple || '')}" spellcheck="false" aria-label="${echapper(col.label)}"></td>`).join('')}
+        <td class="rg-actions">${c.ecouter ? '<button type="button" class="rg-ligne-ecouter" title="Écouter">▶</button>' : ''}<button type="button" class="rg-ligne-retirer" title="Retirer de la liste">×</button></td></tr>`;
+    }
+    function lignesHTML(c, lib) {
+      const liste = Array.isArray(lire(valeurs, c.cle)) ? lire(valeurs, c.cle) : [];
+      return `<div class="rg-champ rg-large rg-lignes" data-cle="${c.cle}">${lib}
+        <div class="rg-defile" id="${idChamp(c.cle)}"><table class="rg-scenes"><thead><tr>${c.colonnes.map(col => `<th${col.aide ? ` title="${echapper(col.aide)}"` : ''}>${echapper(col.label || col.cle)}</th>`).join('')}<th></th></tr></thead>
+        <tbody>${liste.map(o => ligneHTML(c, o)).join('')}</tbody></table></div>
+        <div class="rg-nouvelle"><button type="button" class="rg-ligne-ajouter" data-pour="${c.cle}">＋ Ajouter une ligne</button>
+          ${c.dossier ? `<button type="button" class="rg-ligne-dossier" data-pour="${c.cle}">📂 Ajouter les fichiers du dossier ${echapper(c.dossier)}/</button>` : ''}</div>
+        <small class="rg-lignes-message"></small></div>`;
+    }
+    function lireLignes(c, el) {
+      return [...el.querySelectorAll('tbody tr')].map(tr => {
+        let o = {}; try { o = JSON.parse(tr.dataset.origine || '{}'); } catch (e) { o = {}; }
+        c.colonnes.forEach(col => { const i = tr.querySelector(`[data-col="${col.cle}"]`); if (i) o[col.cle] = col.type === 'case' ? i.checked : i.value.trim(); });
+        return o;
+      }).filter(o => c.colonnes.some(col => col.type !== 'case' && o[col.cle]));     // une ligne vide ne compte pas
+    }
+    const champLignes = cle => tousLesChamps().find(c => c.cle === cle && c.type === 'lignes');
+    // Ajoute des lignes à la fin du tableau (sans recharger le formulaire)
+    function ajouterLignes(c, objets) {
+      const tbody = document.querySelector(`#${idChamp(c.cle)} tbody`);
+      objets.forEach(o => tbody.insertAdjacentHTML('beforeend', ligneHTML(c, { ...(c.nouvelle || {}), ...o })));
+      ajusterTableaux(); relire();
+      return tbody.lastElementChild;
+    }
+    // 📂 Les fichiers du dossier (ex. musiques/) qui ne sont pas encore dans la liste : une ligne chacun, titre = nom du fichier
+    async function ajouterDuDossier(c, message) {
+      const dire = t => { message.textContent = t; };
+      if (!window.showDirectoryPicker) return dire(`Ce bouton marche avec Edge ou Chrome. Sinon, écris le nom de chaque fichier : ${c.dossier}/ma-musique.mp3`);
+      let dossier = await garde();
+      try {
+        if (dossier && (await dossier.queryPermission({ mode: 'readwrite' })) !== 'granted'
+          && (await dossier.requestPermission({ mode: 'readwrite' })) !== 'granted') dossier = null;
+      } catch (e) { dossier = null; }
+      if (!dossier) {
+        try { dossier = await showDirectoryPicker({ mode: 'readwrite' }); }
+        catch (e) { return dire(e.name === 'AbortError' ? 'Annulé.' : `Choisis d'abord le dossier de l'overlay : clique « Enregistrer mes réglages », puis reviens ici.`); }
+        let lu = null;
+        try { lu = executer(await (await (await dossier.getFileHandle('config.js')).getFile()).text()); } catch (e) { lu = null; }
+        if (!lu || (lu.id && enregistre.id && lu.id !== enregistre.id)) return dire(`Ce n'est pas le dossier de ${nom} : choisis celui qui contient reglages.html.`);
+        await garde(dossier);
+      }
+      let sous;
+      try { sous = await dossier.getDirectoryHandle(c.dossier); }
+      catch (e) { return dire(`Pas de dossier ${c.dossier}/ dans l'overlay : crée-le, mets-y tes fichiers, puis reclique.`); }
+      const ext = (c.extensions || []).map(x => x.toLowerCase());
+      const deja = new Set(lireLignes(c, document.getElementById(idChamp(c.cle))).map(o => String(o[c.ecouter] || '').replace(/\\/g, '/').toLowerCase()));
+      const nouveaux = [];
+      for await (const [n, h] of sous.entries()) {
+        if (h.kind !== 'file' || (ext.length && !ext.includes(n.split('.').pop().toLowerCase()))) continue;
+        const fichier = `${c.dossier}/${n}`;
+        if (!deja.has(fichier.toLowerCase())) nouveaux.push(fichier);
+      }
+      nouveaux.sort((a, b) => a.localeCompare(b, 'fr'));
+      const titreDe = f => f.split('/').pop().replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+      if (nouveaux.length) ajouterLignes(c, nouveaux.map(f => ({ [c.ecouter]: f, ...(c.colonnes.some(col => col.cle === 'titre') ? { titre: titreDe(f) } : {}) })));
+      dire(nouveaux.length ? `${nouveaux.length} fichier${nouveaux.length > 1 ? 's' : ''} ajouté${nouveaux.length > 1 ? 's' : ''} : corrige les titres si besoin, puis Enregistrer.`
+        : `Aucun nouveau fichier dans ${c.dossier}/ (${ext.join(', ')}).`);
+    }
+    let ecouteLigne = null;                                       // le fichier en cours d'écoute (▶ d'une ligne) : un 2e clic l'arrête
+    function ecouterLigne(c, tr, bouton) {
+      const f = (tr.querySelector(`[data-col="${c.ecouter}"]`) || {}).value || '';
+      if (ecouteLigne) { ecouteLigne.audio.pause(); ecouteLigne.bouton.textContent = '▶'; const meme = ecouteLigne.bouton === bouton; ecouteLigne = null; if (meme) return; }
+      if (!f.trim()) return statut('Écris d\'abord le nom du fichier.', 'rg-attention');
+      const adresse = /^[a-z]:[\\/]/i.test(f) ? 'file:///' + f.replace(/\\/g, '/') : new URL(f.trim().replace(/\\/g, '/'), location.href).href;
+      const audio = new Audio(adresse);
+      ecouteLigne = { audio, bouton }; bouton.textContent = '■';
+      audio.onended = () => { bouton.textContent = '▶'; ecouteLigne = null; };
+      audio.play().catch(() => { bouton.textContent = '▶'; ecouteLigne = null; statut(`Impossible de lire « ${f} » : le fichier est-il bien dans le dossier de l'overlay ?`, 'rg-attention'); });
     }
 
     function champHTML(c) {
       const v = lire(valeurs, c.cle), id = idChamp(c.cle);
       const aide = c.aide ? `<small>${echapper(c.aide)}</small>` : '';
       const lib = `<span class="rg-lib"><b>${echapper(c.label)}</b>${aide}</span>`;   // le nom (et son aide) à gauche, le champ à droite
+      if (c.type === 'lignes') return lignesHTML(c, lib);
       let saisie;
       switch (c.type) {
         case 'case': return `<label class="rg-champ rg-case" data-cle="${c.cle}">${lib}<span class="rg-bascule"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><i></i></span></label>`;
@@ -672,47 +755,78 @@ window.MES_REGLAGES = ${formater(perso)};
       return ` 🎬 Mais ${quoi} : dans OBS › Outils › Scripts, clique ${boutons}.`;
     }
 
-    async function enregistrer(seulement = null, reussite = '✅ Enregistré dans mes-reglages.js. Dans OBS : clic droit sur les sources › Actualiser.') {
+    async function enregistrer(seulement = null, reussite = '✅ Enregistré dans mes-reglages.js. Dans OBS : clic droit sur les sources › Actualiser.', seulementTelecharger = false) {
       if (!Array.isArray(seulement)) seulement = null;   // appel depuis un bouton : l'argument est l'événement
       const liste = relire().filter(c => !seulement || seulement.includes(c.chemin));
       if (!liste.length) return statut('Rien à enregistrer.', '');
       const perso = persoApres(liste);
       const texte = fichierPerso(perso, nom);
-      if (window.showDirectoryPicker) {
-        try {
-          let dossier = await garde();
-          if (dossier && (await dossier.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await dossier.requestPermission({ mode: 'readwrite' })) !== 'granted') dossier = null;
-          if (!dossier) {
-            statut('Choisis le DOSSIER de l\'overlay (celui qui contient reglages.html et config.js), puis « Sélectionner le dossier ».', 'rg-attention');
-            dossier = await showDirectoryPicker({ mode: 'readwrite' });
-          }
-          // Le bon dossier ? Son config.js doit être celui de cet overlay
-          let lu = null;
-          try { lu = executer(await (await (await dossier.getFileHandle('config.js')).getFile()).text()); } catch (e) { lu = null; }
-          if (!lu || (lu.id && enregistre.id && lu.id !== enregistre.id)) {
+      const verif = executerPerso(texte);                             // on relit le résultat avant d'écrire
+      if (JSON.stringify(verif) !== JSON.stringify(perso)) return statut('⚠️ Enregistrement impossible : vérification ratée.', 'rg-attention');
+      const reussi = () => {
+        liste.forEach(c => ecrireCle(enregistre, c.chemin, copie({ v: c.valeur }).v));
+        const reste = relire().length;
+        afficherPerso(perso);
+        statut(reussite + rappelRefaire(liste) + (reste ? ` (${reste} autre${reste > 1 ? 's' : ''} réglage${reste > 1 ? 's' : ''} pas encore enregistré${reste > 1 ? 's' : ''})` : ''), 'rg-ok');
+      };
+      if (window.showDirectoryPicker && !seulementTelecharger) {
+        // 1. Le dossier retenu, s'il marche encore. Sinon on l'OUBLIE (bug Chrome 2026-11 : après une mise à jour, Chrome
+        //    ne reconnaissait plus le dossier retenu ; l'ancien code le gardait et échouait à chaque clic, sans fenêtre)
+        const retenu = await garde();
+        if (retenu) {
+          try { await ecrireDans(retenu, texte); return reussi(); }
+          catch (e) {
+            if (e.mauvaisDossier) return statut(e.message, 'rg-attention');
+            console.warn('[Réglages] Le dossier retenu ne marche plus, on le redemande :', e);
             await garde(null);
-            return statut(`⚠️ Ce dossier n'est pas celui de ${nom}${lu && lu.id ? ` (c'est celui de « ${lu.id} »)` : ' (pas de config.js dedans)'}. Réessaie en choisissant le dossier qui contient reglages.html.`, 'rg-attention');
           }
-          const verif = executerPerso(texte);                         // on relit le résultat avant d'écrire
-          if (JSON.stringify(verif) !== JSON.stringify(perso)) throw new Error('vérification ratée');
-          const f = await dossier.getFileHandle('mes-reglages.js', { create: true });
-          const w = await f.createWritable(); await w.write(texte); await w.close();
-          await garde(dossier);
-          liste.forEach(c => ecrireCle(enregistre, c.chemin, copie({ v: c.valeur }).v));
-          const reste = relire().length;
-          afficherPerso(perso);
-          return statut(reussite + rappelRefaire(liste) + (reste ? ` (${reste} autre${reste > 1 ? 's' : ''} réglage${reste > 1 ? 's' : ''} pas encore enregistré${reste > 1 ? 's' : ''})` : ''), 'rg-ok');
+        }
+        // 2. Choisir le dossier. Chrome n'ouvre sa fenêtre que juste après un clic : si sa question sur le dossier retenu
+        //    a « usé » ce clic, on demande de recliquer (le dossier retenu est oublié, le prochain clic ouvre la fenêtre)
+        let dossier = null;
+        try {
+          statut('Choisis le DOSSIER de l\'overlay (celui qui contient reglages.html et config.js), puis « Sélectionner le dossier ».', 'rg-attention');
+          dossier = await showDirectoryPicker({ mode: 'readwrite' });
         } catch (e) {
-          if (e.name === 'AbortError') return statut('Enregistrement annulé.', 'rg-attention');
+          if (e.name === 'AbortError') return statut('Enregistrement annulé (aucun dossier choisi). Si tu avais bien choisi le dossier, appuie sur Ctrl+Maj+S : la page télécharge mes-reglages.js.', 'rg-attention');
           console.error('[Réglages]', e);
-          if (!/showDirectoryPicker|SecurityError|NotAllowed/.test(e.name + e.message)) return statut('⚠️ Enregistrement impossible : ' + e.message, 'rg-attention');
+          if (retenu && e.name === 'SecurityError') return statut('🔁 Le navigateur a oublié le dossier de l\'overlay : reclique sur « Enregistrer », puis choisis le dossier (celui qui contient reglages.html).', 'rg-attention');
+        }
+        if (dossier) {
+          try { await ecrireDans(dossier, texte); return reussi(); }
+          catch (e) {
+            if (e.mauvaisDossier) return statut(e.message, 'rg-attention');
+            console.error('[Réglages]', e);
+            return telecharger(texte, liste, `⚠️ Le navigateur a refusé d'écrire dans le dossier (${e.name} : ${e.message}). `);
+          }
         }
       }
-      // Navigateur sans accès aux fichiers (Firefox…) : on télécharge mes-reglages.js
+      // Navigateur sans accès aux fichiers (Firefox…), ou accès refusé : on télécharge mes-reglages.js
+      telecharger(texte, liste);
+    }
+
+    // Écrit mes-reglages.js dans ce dossier, après avoir vérifié l'accès et que c'est bien celui de cet overlay ; le retient
+    async function ecrireDans(dossier, texte) {
+      if ((await dossier.queryPermission({ mode: 'readwrite' })) !== 'granted'
+        && (await dossier.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new DOMException('accès au dossier refusé', 'NotAllowedError');
+      // Le bon dossier ? Son config.js doit être celui de cet overlay (une lecture REFUSÉE n'est pas un mauvais dossier : elle remonte)
+      let lu = null;
+      try { lu = executer(await (await (await dossier.getFileHandle('config.js')).getFile()).text()); }
+      catch (e) { if (e.name !== 'NotFoundError' && e.name !== 'TypeError' && e.name !== 'SyntaxError') throw e; lu = null; }
+      if (!lu || (lu.id && enregistre.id && lu.id !== enregistre.id)) {
+        await garde(null);
+        throw Object.assign(new Error(`⚠️ Ce dossier n'est pas celui de ${nom}${lu && lu.id ? ` (c'est celui de « ${lu.id} »)` : ' (pas de config.js dedans)'}. Réessaie en choisissant le dossier qui contient reglages.html.`), { mauvaisDossier: true });
+      }
+      const f = await dossier.getFileHandle('mes-reglages.js', { create: true });
+      const w = await f.createWritable(); await w.write(texte); await w.close();
+      await garde(dossier);
+    }
+
+    function telecharger(texte, liste, avant = '') {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([texte], { type: 'text/javascript' }));
       a.download = 'mes-reglages.js'; a.click();
-      statut('⬇️ mes-reglages.js a été téléchargé : mets-le dans le dossier de l\'overlay, à côté de config.js (remplace l\'ancien). Avec Edge ou Chrome, la page l\'enregistre directement.' + rappelRefaire(liste), 'rg-ok');
+      statut(avant + '⬇️ mes-reglages.js a été téléchargé : mets-le dans le dossier de l\'overlay, à côté de config.js (remplace l\'ancien). Avec Edge ou Chrome, la page l\'enregistre directement.' + rappelRefaire(liste), avant ? 'rg-attention' : 'rg-ok');
     }
 
     // --- En haut : tes réglages perso (combien, et où) ---
@@ -797,6 +911,16 @@ window.MES_REGLAGES = ${formater(perso)};
         if (origine.dataset.defaut) origine.parentElement.querySelector('input[type=color]').value = origine.dataset.defaut;
         return relire();
       }
+      // Champ « lignes » : ajouter, retirer, écouter, ajouter les fichiers d'un dossier
+      const actionLigne = e.target.closest && e.target.closest('.rg-ligne-ajouter, .rg-ligne-dossier, .rg-ligne-retirer, .rg-ligne-ecouter');
+      if (actionLigne) {
+        e.preventDefault();
+        const bloc = actionLigne.closest('.rg-lignes'), c = champLignes(bloc.dataset.cle), tr = actionLigne.closest('tr');
+        if (actionLigne.classList.contains('rg-ligne-ajouter')) { const l = ajouterLignes(c, [{}]); const i = l.querySelector('input[type=text]'); if (i) i.focus(); return; }
+        if (actionLigne.classList.contains('rg-ligne-dossier')) return ajouterDuDossier(c, bloc.querySelector('.rg-lignes-message'));
+        if (actionLigne.classList.contains('rg-ligne-retirer')) { tr.remove(); return relire(); }
+        return ecouterLigne(c, tr, actionLigne);
+      }
       const ecoute = e.target.closest && e.target.closest('.rg-ecouter');
       if (ecoute) {
         e.preventDefault();
@@ -850,7 +974,8 @@ window.MES_REGLAGES = ${formater(perso)};
     document.addEventListener('input', relire);
     document.addEventListener('change', relire);
     addEventListener('beforeunload', e => { if (changements().length) e.preventDefault(); });
-    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); enregistrer(); } });
+    // Ctrl+S : enregistrer ; Ctrl+Maj+S : télécharger mes-reglages.js (secours si le navigateur refuse l'accès au dossier)
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); enregistrer(null, undefined, e.shiftKey); } });
     document.getElementById('rg-enregistrer').onclick = () => enregistrer();
     document.getElementById('rg-annuler').onclick = () => { valeurs = copie(enregistre); construire(); relire(); };
     construire();
