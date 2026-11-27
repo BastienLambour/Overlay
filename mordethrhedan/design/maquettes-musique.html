@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Lecteur de musique</h1>
-  <p class="intro">Trois façons de poser le bandeau « musique en cours » (titre et auteur écrits par toi, barre de progression) en bas des
+  <p class="intro">Quatre façons de poser le bandeau « musique en cours » (titre et auteur écrits par toi, barre de progression) en bas des
     4 scènes Démarrage, Pause, Fin et Cam seule. Ce sont des <b>maquettes</b> : rien ne joue encore. Choisis une scène pour comparer.</p>
   <div class="scenes" id="scenes">
     <button data-scene="cam-seule" aria-pressed="true">Cam seule</button>
@@ -37,9 +37,10 @@
   </div>
 
   <section>
-    <h2><span>A</span>La plaque posée sur le cadre</h2>
-    <p class="aide">Un petit encadré à cheval sur le bas du grand cadre, le même que celui du pseudo dans la scène Jeu. Il cache très peu de la cam
-      et la ligne des derniers ne bouge pas. La barre de progression est un trait fin sous le titre.</p>
+    <h2><span>A</span>La plaque dans le cadre — CHOISIE</h2>
+    <p class="aide">Choisie par Mordeth, retouchée le 2026-11-27 : le trait du bas du grand cadre se sépare en deux branches qui passent
+      au-dessus et au-dessous de la plaque, puis se rejoignent (plus de contour à part). Le temps remplace « En écoute ». Les 4 cases des derniers
+      descendent un peu : un petit écart sous la plaque, et leur bas tombe juste au niveau du bas du chat. La plaque s'ajuste à la longueur du titre.</p>
     <div class="vue"><iframe data-variante="A" title="Maquette A"></iframe></div>
   </section>
   <section>
@@ -54,17 +55,23 @@
       s'affiche à droite. La plus lisible, mais elle cache le bas de la cam sur « Cam seule » (environ 75 px).</p>
     <div class="vue"><iframe data-variante="C" title="Maquette C"></iframe></div>
   </section>
+  <section>
+    <h2><span>D</span>Une case sous le chat</h2>
+    <p class="aide">Demandée par Mordeth le 2026-11-27 : une 5e case sous le chat, à la hauteur de la ligne des derniers. Le chat raccourcit
+      un peu (115 px), la cam et les 4 cases ne bougent pas. Titre en haut, auteur et temps en dessous, barre de progression en bas.
+      Un titre trop long pour la case est coupé (…).</p>
+    <div class="vue"><iframe data-variante="D" title="Maquette D"></iframe></div>
+  </section>
 
   <section class="questions">
-    <h2>Questions pour Mordeth</h2>
-    <ol>
-      <li>Quelle maquette, A, B ou C ? (on peut mélanger : par exemple la place de A avec le temps affiché de C)</li>
-      <li>« Couper » et « activer / désactiver » : pour chaque musique, pour toute la musique, ou les deux ?</li>
-      <li>En passant d'une de ces scènes à une autre (Démarrage → Cam seule), la musique continue-t-elle là où elle en était ?</li>
-      <li>Une seule liste pour les 4 scènes, ou une liste par scène ?</li>
-      <li>Les musiques passent dans l'ordre ou au hasard ?</li>
-      <li>Les 2 images jointes à sa demande : nous ne les avons pas reçues, peux-tu nous les renvoyer ?</li>
-    </ol>
+    <h2>Les réponses de Mordeth (2026-11-27)</h2>
+    <ul>
+      <li><b>Maquette</b> : C, sauf si la D (case sous le chat) lui plaît plus. <b>Reste à choisir entre C et D.</b></li>
+      <li><b>Boutons</b> : un pour activer / désactiver chaque musique de la liste, et un général pour lancer / couper la lecture.</li>
+      <li><b>Changement de scène</b> : la musique continue sans interruption.</li>
+      <li><b>Une seule liste</b> pour les 4 scènes.</li>
+      <li><b>Ordre aléatoire</b>, avec si possible un interrupteur « aléatoire » oui / non.</li>
+    </ul>
   </section>
 </main>
 <script>

@@ -4,6 +4,7 @@
    Un réglage absent d'ici apparaît quand même, dans « Autres réglages ».
    Types : texte · twitch · nombre · case · liste (une ligne = un élément) ·
            paires (« A | B » par ligne) · choix · secret · heure · couleur · son
+           · lignes (une liste d'objets en tableau éditable : colonnes, ＋/×, ▶ écouter, 📂 fichiers d'un dossier ; voir js/reglages.js › ligneHTML)
            (section « scenes: true » : le tableau des options des scènes, construit depuis config.js › options)
    ===================================================================== */
 window.ReglagesChamps = {
@@ -53,6 +54,19 @@ window.ReglagesChamps = {
       { cle: 'derniers.raid', type: 'texte', label: 'Titre de la case « raid »' },
       { cle: 'derniers.serie', type: 'texte', label: 'Titre de la case « série de visionnage »' },
       { cle: 'derniers.vide', type: 'texte', label: 'Affiché tant qu\'il n\'y a personne' },
+    ] },
+    { titre: 'Musiques', icone: '🎵', aide: 'La musique des scènes Démarrage, Pause, Fin et Cam seule (source sources/musique.html, la même dans les 4 : elle continue d’une scène à l’autre). Mets tes fichiers (mp3, ogg, wav, m4a) dans le dossier musiques/ de l’overlay, puis « Ajouter les fichiers du dossier musiques/ ». Pendant le live, le pupitre (pupitre-musique.html, un dock d’OBS) lance, coupe et passe à la suivante.', champs: [
+      { cle: 'musique.actif', type: 'case', label: 'Jouer la musique', aide: 'Décoché = pas de musique (le pupitre peut aussi la lancer ou la couper en direct).' },
+      { cle: 'musique.aleatoire', type: 'case', label: 'Au hasard', aide: 'Décoché = dans l’ordre de la liste ci-dessous.' },
+      { cle: 'musique.volume', type: 'nombre', label: 'Volume (de 0 à 1)', min: 0, max: 1, pas: 0.05, aide: '0,5 = à moitié. Se règle aussi dans le pupitre et dans le mixeur d’OBS.' },
+      { cle: 'musique.liste', type: 'lignes', label: 'Les musiques', aide: 'Une ligne par musique. « Jouée » éteint = sautée. Le titre et l’auteur sont ceux affichés dans la plaque, écris-les comme tu veux. ▶ pour écouter, × pour retirer de la liste (le fichier reste dans le dossier).',
+        colonnes: [
+          { cle: 'active', type: 'case', label: 'Jouée' },
+          { cle: 'titre', label: 'Titre affiché', exemple: 'Cristaux de minuit' },
+          { cle: 'auteur', label: 'Auteur', exemple: 'Synthwave Lab' },
+          { cle: 'fichier', label: 'Fichier', exemple: 'musiques/ma-musique.mp3', large: true, aide: 'Le chemin depuis le dossier de l’overlay, ex. musiques/ma-musique.mp3' },
+        ],
+        nouvelle: { active: true }, ecouter: 'fichier', dossier: 'musiques', extensions: ['mp3', 'ogg', 'wav', 'm4a', 'flac', 'opus'] },
     ] },
     { titre: 'Le chat', icone: '💬', champs: [
       { cle: 'chat.maxMessages', type: 'nombre', label: 'Nombre de messages affichés', min: 1 },
@@ -120,6 +134,8 @@ window.ReglagesChamps = {
     ['🔔 Alertes', 'sources/alertes.html?test=1'],
     ['⏱️ Démarrage', 'scenes/demarrage.html?test=1'],
     ['☕ Pause', 'scenes/pause.html?test=1'],
+    ['🎵 Musique (la plaque, et ta liste)', 'sources/musique.html?test=1'],
+    ['🎛️ Pupitre musique', 'pupitre-musique.html'],
     ['💬 Cam seule', 'scenes/cam-seule.html?test=1'],
     ['🖥 Contenu', 'scenes/contenu.html?test=1'],
     ['🎮 Jeu', 'scenes/jeu.html?test=1'],

@@ -6,6 +6,7 @@
    n'est pas affiché ; un réglage de config.js absent d'ici apparaît dans « Autres réglages ».
    Types : texte · twitch · nombre · case · liste (une ligne = un élément) ·
            paires (« A | B » par ligne) · choix · secret · heure · couleur · son
+           · lignes (une liste d'objets en tableau éditable : colonnes, ＋/×, ▶ écouter, 📂 fichiers d'un dossier ; voir js/reglages.js › ligneHTML)
            (section « scenes: true » : le tableau des options des scènes, construit depuis config.js › options)
            (section « tableau: { lignes, colonnes } » : des réglages qui se répètent, en tableau ; lignes = [['cle.de.base', 'Nom affiché'], …],
             colonnes = [{ cle, type: 'case'|'nombre'|'texte'|'choix', label, min, max, large, options: [[valeur, libellé]…] }, …] ; chaque cellule = la clé « cle.de.base.<cle> »)

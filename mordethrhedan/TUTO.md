@@ -12,7 +12,7 @@ Chaque page a sa **fiche** : tu peux suivre une fiche seule, sans lire le reste.
 1. Ce qu'il y a dans le dossier
 2. Avant de commencer (config, la police Dyer, réglages OBS, les 3 gestes de base)
 3. Les scènes, fiche par fiche : Démarrage · Pause · Fin · Cam seule · Contenu · Jeu · Speedrun
-4. Les sources à la carte : Alertes · Chat · Objectif · Cadre néon · Compte à rebours · Fond · Cadre de la cam
+4. Les sources à la carte : Alertes · Chat · Objectif · Cadre néon · Compte à rebours · Fond · Cadre de la cam · Musique
 5. Les transitions : Balayage · Volets
 6. Brancher le chat et les alertes (StreamElements, journal, objectif, sons des alertes)
 7. Habiller la chaîne Twitch
@@ -35,10 +35,12 @@ mordethrhedan/
 ├── TUTO.md / TUTO.pdf   ← ce tutoriel
 ├── TUTO-JDR.md / .pdf  ← le tuto de la scène JDR (parties de jeu de rôle)
 ├── pupitre-jdr.html    ← le pupitre JDR : les PV pendant la partie, dans un dock d'OBS (voir TUTO-JDR)
+├── pupitre-musique.html ← le pupitre de la musique : lancer, couper, suivante, dans un dock d'OBS (voir 4.8)
 ├── CONCEPT.md / .pdf    ← le résumé du projet (DA, choix, ce qu'il reste à faire)
 ├── scenes/              ← les overlays de scène (une page = une scène OBS)
 ├── sources/             ← les éléments à poser où tu veux (alertes, chat, cadre…)
 ├── sons/                ← tes propres sons d'alerte, si tu veux (facultatif, voir 6.8)
+├── musiques/            ← tes musiques pour Démarrage, Pause, Fin et Cam seule (facultatif, voir 4.8)
 ├── transitions/         ← les transitions (+ videos/ : prêtes pour OBS)
 ├── chaine/              ← kit de chaîne Twitch (kit.html + export/ : les PNG)
 ├── assets/polices/      ← les polices (locales, sans internet), dont Dyer
@@ -188,6 +190,8 @@ Trois dispositions, toutes avec le **même fond** qui se voit là où tu n'as mi
 > 💎 **Le fond, tout en bas de chaque scène** : ajoute `sources/fond.html` en **dernière** position (geste A). Il est **synchronisé** avec celui de l'overlay (même motif, mêmes éclats au même instant) : là où tu ne mets pas de source, on voit le fond, parfaitement raccord.
 
 > 🏷️ **La ligne des derniers événements** (dernier follow, dernier sub, dernier raid, série de visionnage) se remplit toute seule : voir **6.1 bis**.
+
+> 🎵 **La musique** de Démarrage, Pause, Fin et Cam seule : UNE source « Musique », ajoutée dans ces 4 scènes **juste sous les alertes** (au-dessus de l'overlay). Elle continue d'une scène à l'autre : voir **4.8**.
 
 ### 3.1 ⏳ Démarrage — `scenes/demarrage.html` (disposition Grande)
 
@@ -386,6 +390,54 @@ L'image arrive dans `assets/cadres/cadre-380x290.png` (ajoute `verre` après la 
 
 **À quoi ça sert** : le cadre néon de la webcam de la scène Jeu **et ton pseudo** (dans son petit encadré sur le grand cadre), en source séparée, pour les mettre dans un **groupe** avec la webcam et les masquer d'un raccourci (fiche 3.6). Ses coins sont bouchés : la webcam, rectangulaire, ne dépasse pas du cadre arrondi.
 **Options** : `?cam=bas-droite` (même coin que la scène Jeu ; par défaut celui des réglages) · `?x=56&y=72&l=320&h=300` (taille libre) · `?pseudo=0` (sans le pseudo) · `?apercu=1`
+
+### 4.8 🎵 Musique — `sources/musique.html`
+
+**À quoi ça sert** : jouer tes musiques pendant Démarrage, Pause, Fin et Cam seule, **sans coupure** quand tu passes de l'une à l'autre, et montrer
+le titre, l'auteur, le temps et une barre de progression dans une petite plaque, en bas du grand cadre (le trait du cadre s'ouvre autour d'elle).
+Dans les autres scènes (Jeu, Contenu…), la musique se met en pause, et reprend où elle en était quand tu reviens.
+
+**A. Tes musiques**
+1. Mets tes fichiers (mp3, ogg, wav ou m4a) dans le dossier **`musiques/`** de l'overlay. Les mises à jour de l'overlay n'y touchent jamais.
+2. Ouvre `reglages.html` › **Musiques** › **📂 Ajouter les fichiers du dossier musiques/** : une ligne par fichier.
+3. Pour chaque ligne : écris le **titre** et l'**auteur** affichés en live (comme tu veux), ▶ pour écouter, « Jouée » éteint pour la sauter.
+4. Choisis **Au hasard** (ou dans l'ordre) et le **volume**, puis **💾 Enregistrer mes réglages**.
+
+> ⚠️ Sur Twitch, ne passe que des musiques que tu as le droit de diffuser (sinon, la rediffusion peut être rendue muette).
+
+**B. La source, dans la scène Démarrage**
+1. Sélectionne la scène **Démarrage**.
+2. Geste A avec `sources/musique.html`, nom **« Musique »**. Dans ses propriétés :
+   - **Contrôler l'audio via OBS** : **coché** (le son passe par le mixeur d'OBS : tu règles son volume là, comme un micro) ;
+   - **Éteindre la source quand elle n'est pas visible** : **décoché** ;
+   - **Actualiser le navigateur quand la scène devient active** : **décoché** (sinon la musique repartirait de zéro).
+3. Place-la **juste sous les alertes**, au-dessus de l'overlay : la plaque se pose sur le trait du grand cadre.
+   Ordre : `Alertes` · `Musique` · `Overlay` · `Ta source` · `Fond`.
+
+**C. La MÊME source dans Pause, Fin et Cam seule** (c'est ce qui fait que la musique continue)
+1. Sélectionne la scène **Pause**.
+2. **+ › Navigateur** › en bas, **Ajouter une source existante** › choisis **Musique** › OK. Ne crée PAS une nouvelle source.
+3. Mets-la au même endroit dans la liste : juste sous les alertes.
+4. Pareil pour **Fin** et **Cam seule**.
+
+**D. Le pupitre, pour la piloter pendant le live**
+1. OBS › **Docks › Docks de navigateur personnalisés**.
+2. Nom : **Musique** · Adresse : `file:///` suivi du chemin de `pupitre-musique.html` (ex. `file:///C:/Overlays/mordethrhedan/pupitre-musique.html`) › **Appliquer**.
+3. Le dock montre la musique en cours, et :
+   - **Couper la musique / Lancer la musique** : tout couper ou relancer ;
+   - **Suivante** : passer à la musique suivante ;
+   - **Aléatoire** : au hasard (allumé) ou dans l'ordre (éteint) ;
+   - le **volume** ;
+   - un interrupteur par musique : la couper pour ce live (elle reste coupée jusqu'à ce que tu la rallumes ; **↺ Revenir aux réglages** oublie ces choix).
+4. Après un changement de la liste dans `reglages.html` : clic droit sur le dock › **Actualiser**.
+
+**E. Vérifier**
+1. Passe sur **Pause** : la musique démarre, la plaque apparaît en bas du grand cadre.
+2. Passe sur **Cam seule** : la musique continue sans coupure.
+3. Passe sur **Jeu** : plus de musique. Reviens sur **Pause** : elle reprend où elle en était.
+4. Sans musique dans la liste, `sources/musique.html?test=1` montre une fausse musique (« Cristaux de minuit »), sans son : pratique pour voir la plaque.
+
+**Options** : `?test=1` · `?couleur=rouge`
 
 ---
 
@@ -690,6 +742,9 @@ Les scripts se servent de **Microsoft Edge** en coulisses (déjà installé avec
 ---
 
 ## 10. Dépannage
+
+**La musique ne joue pas, ou repart de zéro à chaque changement de scène**
+→ Ouvre le pupitre (dock **Musique**) : s'il dit « la source ne joue pas », la source **Musique** n'est pas dans la scène affichée. Dans chaque scène, il faut la **même** source (**Ajouter une source existante**, fiche 4.8 C), pas une copie. Dans ses propriétés : **Actualiser le navigateur quand la scène devient active** et **Éteindre la source quand elle n'est pas visible** DÉcochés, **Contrôler l'audio via OBS** coché (puis regarde son volume dans le mixeur d'OBS). Une musique qui ne se lance pas : ▶ dans `reglages.html` › **Musiques** pour l'écouter (le fichier est-il bien dans `musiques/` ?) ; une musique illisible est sautée.
 
 **`reglages.html` n'enregistre plus (par exemple après une mise à jour de Chrome)**
 → Lis le message à droite du bouton. « Le navigateur a oublié le dossier de l'overlay » : reclique sur **Enregistrer**, choisis le dossier de l'overlay (celui qui contient `reglages.html`) et accepte qu'il soit modifié. Si ça bloque encore : **Ctrl+Maj+S** télécharge `mes-reglages.js` ; mets-le dans le dossier de l'overlay, à la place de l'ancien. Avec Firefox, c'est toujours ce téléchargement. Puis **Actualiser** les sources dans OBS.

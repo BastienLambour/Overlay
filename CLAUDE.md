@@ -18,7 +18,7 @@ G:\Projets\Overlay\
 ├── _modele/             ← fichiers COMMUNS, à copier tels quels dans chaque overlay
 ├── patagrain/           ← médiéval bouffon + JDR (port 5500)
 ├── johnvongurt/         ← espace / mission control, le frère (port 5501)
-├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502)
+├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502) ; lecteur de musique : js/musique.js, sources/musique.html, pupitre-musique.html, musiques/
 └── ambries/             ← néon mauve comics/humour, au stade du moodboard (port 5503)
 codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexVTT a repris le dessin) ; sort encore _modele/css/squelette.css (le bouffon)
 ```
@@ -141,7 +141,9 @@ Conventions :
   (à relancer après toute retouche de `enregistrer` / `ecrireDans`). Encadré en haut : nombre de réglages perso. « 📥 Reprendre les réglages d'un
   ancien config.js » : migration unique des réglages d'avant `mes-reglages.js` (différence avec les défauts actuels →
   formulaire → Enregistrer). Propre à l'overlay :
-  `js/reglages-champs.js` (libellés, aides, rangement, liens de test ; gabarit dans `_modele/js/`). Chaque overlay y
+  `js/reglages-champs.js` (libellés, aides, rangement, liens de test ; gabarit dans `_modele/js/`). Type de champ `lignes` (2026-11-27) : une liste d'objets en
+  tableau éditable (`colonnes`, ＋ ajouter / × retirer, `ecouter: 'fichier'` = bouton ▶, `dossier: 'musiques'` + `extensions` = bouton qui ajoute les
+  fichiers de ce dossier de l'overlay par le dossier retenu) ; chaque ligne garde les clés de son objet d'origine (comparaison JSON). Chaque overlay y
   fournit `apercuAlerte(type, { titre, nom, message })` (+ `styles` / `scripts` de ses vraies alertes) : l'aperçu du
   vocabulaire des alertes a le vrai rendu de l'overlay, pas une carte générique. `logo` (image en haut) si l'overlay en a un. Tout réglage de
   config.js non décrit apparaît dans « Autres réglages ».
