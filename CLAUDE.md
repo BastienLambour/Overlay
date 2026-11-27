@@ -296,9 +296,11 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   branche `BRANCHE` seulement → `mettre-a-jour.mjs` (fetch + reset --hard + construire si nouveau commit). Minuteur horaire en secours.
 - `installer.sh` (Debian/Ubuntu, root, relançable ; lit par défaut `git@gitlab.com:Bastien.Lambour/overlays.git`, branche `main`) : Node 18+, Git, utilisateur `overlays`, clé de déploiement LECTURE SEULE,
   tout dans `/var/www/overlays` : `depot/` (privé, 750) et `site/` (SEUL dossier servi ; la racine en 711), `/etc/overlays.env`
-  (SECRET, BRANCHE, SORTIE=/var/www/overlays/site, ADRESSE), site https://overlays.bastien-lambour.fr (DOMAINE) avec le certificat
-  existant `/etc/ssl/private/bastien-lambour.fr.cer` (vérifié : il doit couvrir le nom) ; UN fichier Nginx, aucun autre site touché
-  (le VPS héberge d'autres sites !), retiré si `nginx -t` refuse ; services systemd
+  (SECRET, BRANCHE, SORTIE=/var/www/overlays/site, ADRESSE), site https://overlays.bastien-lambour.fr (DOMAINE) avec les SNIPPETS
+  communs d'Infra (`snippets/ssl-<domaine>.conf` = Let's Encrypt, `snippets/http-vers-https.conf`), vérifié : le certificat du snippet doit
+  couvrir le nom ; sans snippets, repli sur `/etc/ssl/private/bastien-lambour.fr.cer` (+ chaîne complétée) ; UN fichier Nginx au NOM DU
+  SITE `sites-available/<DOMAINE>` (identique à `G:/Projets/Infra/nginx/vps-perso/overlays.bastien-lambour.fr`), l'ancien `overlays`
+  retiré, aucun autre site touché (le VPS héberge d'autres sites !), retiré (ancien remis) si `nginx -t` refuse ; test `serveur/tester-nginx.sh` ; services systemd
   `overlays-webhook` + `overlays-maj.timer`, Nginx (ou Caddy s'il est là). Testé en conteneur (systemd simulé, vrai Nginx).
 - `voix/` : l'ancien bot Discord « voix » est RETIRÉ (code effacé le 2026-10-21, `location /voix` retiré d'installer.sh) ; reste
   `voix/RETIRER-LE-BOT.md` (l'effacer d'un VPS : services, /etc/overlays-voix.env, node_modules, l'appli Discord). Fait chez l'utilisateur.

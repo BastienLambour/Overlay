@@ -60,8 +60,9 @@ Tout le travail récent devient ainsi le `main` de GitLab. Ensuite : tu travaill
 
 ## 2. Le sous-domaine (une fois)
 
-Le site sera sur **https://overlays.bastien-lambour.fr**, avec le même certificat que tes autres sites
-(`/etc/ssl/private/bastien-lambour.fr.cer`). Chez ton hébergeur de nom de domaine, ajoute un enregistrement DNS :
+Le site sera sur **https://overlays.bastien-lambour.fr**, avec le même certificat que tes autres sites : celui de
+Let's Encrypt, que le VPS renouvelle tout seul, passé par le réglage commun `/etc/nginx/snippets/ssl-bastien-lambour.fr.conf`
+(projet Infra). Sans ce réglage commun, le script se rabat sur le fichier `/etc/ssl/private/bastien-lambour.fr.cer`. Chez ton hébergeur de nom de domaine, ajoute un enregistrement DNS :
 
 | Type | Nom | Valeur |
 |---|---|---|
@@ -70,8 +71,8 @@ Le site sera sur **https://overlays.bastien-lambour.fr**, avec le même certific
 (Si tu as déjà un enregistrement « `*` » vers le VPS, il n'y a rien à faire.) Vérifie depuis ton PC : `ping overlays.bastien-lambour.fr`
 doit répondre 217.154.115.223.
 
-Le script vérifie que le certificat couvre bien ce nom (un certificat « `*.bastien-lambour.fr` ») ; sinon il s'arrête
-sans rien toucher à Nginx. Autre nom : `DOMAINE=autre.bastien-lambour.fr bash installer.sh`.
+Le script vérifie que le certificat couvre bien ce nom ; sinon il s'arrête sans rien toucher à Nginx. Avec Let's Encrypt,
+chaque nom est listé dans le certificat : un **nouveau** nom s'y ajoute d'abord (projet Infra, `HARMONISATION.md` § 4.5). Autre nom : `DOMAINE=autre.bastien-lambour.fr bash installer.sh`.
 
 ## 3. Installer le serveur (une fois, environ 5 minutes)
 
@@ -93,10 +94,12 @@ Il avance tout seul et s'arrête **une fois** : il affiche une **clé de déploi
 
 Reviens au terminal, appuie sur **Entrée** : le script continue. À la fin, il affiche **l'adresse du webhook** et **le secret**.
 
-**Nginx : rien à écrire toi-même.** Le script ajoute UN fichier, `/etc/nginx/sites-available/overlays` (+ son lien dans
-`sites-enabled`), sur le même modèle que tes autres sites : le port 80 renvoie vers https, le site sur le 443 avec ton
-certificat, `/webhook` transmis au récepteur. **Il ne touche à aucun autre site.** Si `nginx -t` refuse, il retire son
-fichier et s'arrête : tes sites continuent comme avant.
+**Nginx : rien à écrire toi-même.** Le script ajoute UN fichier au nom du site, `/etc/nginx/sites-available/overlays.bastien-lambour.fr`
+(+ son lien dans `sites-enabled`), sur le même modèle que tes autres sites : le port 80 renvoie vers https (sauf les
+vérifications Let's Encrypt), le site sur le 443 avec le certificat commun, `/webhook` transmis au récepteur. Une copie de
+référence de ce fichier est dans le projet Infra (`nginx/vps-perso/overlays.bastien-lambour.fr`). **Il ne touche à aucun
+autre site.** Une installation d'avant le 27/11/2026 avait appelé ce fichier `overlays` : il est retiré et remplacé. Si
+`nginx -t` refuse, il retire son fichier (et remet l'ancien s'il y en avait un) et s'arrête : tes sites continuent comme avant.
 
 ## 4. Brancher le webhook GitLab (une fois)
 
@@ -144,6 +147,9 @@ Ensuite, à chaque nouvelle version : bouton **Mettre à jour l'overlay** dans c
 
 ## Si le webhook GitLab dit « unable to get local issuer certificate »
 
+Avec le certificat commun de Let's Encrypt (le cas normal), ça n'arrive pas : la chaîne est complète. Ce qui suit ne
+vaut que si le script s'est rabattu sur un fichier de certificat (`CERTIFICAT=…`).
+
 Le fichier du certificat ne contient que le certificat, sans son **intermédiaire**. Les navigateurs complètent souvent
 tout seuls, mais pas GitLab, curl ni PowerShell. `installer.sh` complète la chaîne tout seul (il télécharge
 l'intermédiaire à l'adresse écrite dans le certificat) et l'écrit À PART dans `/etc/ssl/private/overlays-chaine.pem` :
@@ -167,4 +173,8 @@ l'adresse vient du `version.json` de chaque mise à jour.
   restent identiques à l'octet près, le site est servi en HTTPS, le port 80 redirige, un certificat qui ne couvre pas le
   nom est refusé ; le webhook GitHub et GitLab (secret faux refusé, mauvaise branche ignorée, « ping ») ; un nouveau commit
   poussé → seul l'overlay modifié change de version ; zips identiques à l'octet près une fois décompressés.
+- Le 2026-11-27, l'écriture du fichier Nginx (`serveur/tester-nginx.sh`, dans un faux `/etc`, sur Windows ou Linux) :
+  avec le certificat commun, le fichier est identique à la copie de référence d'Infra, qu'il y ait eu un ancien fichier
+  `overlays` (retiré) ou non ; un `nginx -t` qui refuse remet l'ancien fichier. Le même test échoue avec l'installeur
+  d'avant. Lancer : `bash serveur/tester-nginx.sh serveur/installer.sh G:/Projets/Infra/nginx/vps-perso/overlays.bastien-lambour.fr`.
 - **Pas testé** : sur ton vrai VPS, avec le vrai GitLab (clé de déploiement, webhook), avec systemd.

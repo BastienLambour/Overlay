@@ -52,7 +52,20 @@ command -v apt-get >/dev/null || stop "Ce script est prévu pour Debian ou Ubunt
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 # HTTPS si le certificat est là ET couvre ce domaine (ex. un certificat « *.bastien-lambour.fr »)
 HTTPS=0
-if [ -n "$DOMAINE" ] && [ -f "$CERTIFICAT" ] && [ -f "$CLE" ]; then
+# Les sites du VPS partagent des « snippets » Nginx (Infra, HARMONISATION.md § 2.2) : ssl-<domaine>.conf (le
+# certificat, renouvelé par certbot) et http-vers-https.conf (le port 80, vérifications Let's Encrypt comprises).
+# S'ils sont là, on s'en sert comme les autres sites : rien à vérifier ni à compléter côté certificat.
+SNIPPET_SSL="/etc/nginx/snippets/ssl-${DOMAINE#*.}.conf"
+SNIPPET_80=/etc/nginx/snippets/http-vers-https.conf
+SNIPPETS=0
+if [ -n "$DOMAINE" ] && [ -f "$SNIPPET_SSL" ] && [ -f "$SNIPPET_80" ]; then
+  CERT_SNIPPET="$(sed -n 's/^[[:space:]]*ssl_certificate[[:space:]]\+\([^;]*\);.*/\1/p' "$SNIPPET_SSL" | head -1)"
+  NOMS="$(openssl x509 -in "$CERT_SNIPPET" -noout -ext subjectAltName 2>/dev/null | tr ',' '\n' | sed -n 's/.*DNS:\(.*\)/\1/p')"
+  printf '%s\n' "$NOMS" | grep -qxF -e "$DOMAINE" -e "*.${DOMAINE#*.}" \
+    || stop "Le certificat de $SNIPPET_SSL ($CERT_SNIPPET) ne couvre pas $DOMAINE : il faut d'abord ajouter ce nom au certificat (Infra, HARMONISATION.md § 4.5)."
+  SNIPPETS=1; HTTPS=1
+fi
+if [ "$SNIPPETS" = 0 ] && [ -n "$DOMAINE" ] && [ -f "$CERTIFICAT" ] && [ -f "$CLE" ]; then
   NOMS="$(openssl x509 -in "$CERTIFICAT" -noout -ext subjectAltName 2>/dev/null | tr ',' '\n' | sed -n 's/.*DNS:\(.*\)/\1/p')"
   if printf '%s\n' "$NOMS" | grep -qxF -e "$DOMAINE" -e "*.${DOMAINE#*.}"; then HTTPS=1
   else stop "Le certificat $CERTIFICAT ne couvre pas $DOMAINE (il couvre : $(echo "$NOMS" | xargs)). Choisis un autre nom (DOMAINE=…), ou donne un autre certificat (CERTIFICAT=… CLE=…)."; fi
@@ -227,10 +240,22 @@ EOF
 else
   command -v nginx >/dev/null || apt-get install -y -qq nginx >/dev/null
   # Où Nginx range ses sites : sites-available + sites-enabled (Debian/Ubuntu), sinon conf.d
+  # Le fichier porte le nom complet du site, comme les autres (Infra, HARMONISATION.md § 2.3) ; « overlays » sans domaine.
+  NOM="${DOMAINE:-overlays}"
   if [ -d /etc/nginx/sites-enabled ] && grep -rqs 'sites-enabled' /etc/nginx/nginx.conf; then
-    FICHIER=/etc/nginx/sites-available/overlays; LIEN=/etc/nginx/sites-enabled/overlays
+    FICHIER=/etc/nginx/sites-available/$NOM; LIEN=/etc/nginx/sites-enabled/$NOM
+    ANCIEN=/etc/nginx/sites-available/overlays; ANCIEN_LIEN=/etc/nginx/sites-enabled/overlays
   else
-    FICHIER=/etc/nginx/conf.d/overlays.conf; LIEN=""
+    FICHIER=/etc/nginx/conf.d/$NOM.conf; LIEN=""
+    ANCIEN=/etc/nginx/conf.d/overlays.conf; ANCIEN_LIEN=""
+  fi
+  # Une installation d'avant le 2026-11-27 a laissé le fichier sous l'ancien nom « overlays » : on le retire,
+  # sinon Nginx aurait deux confs pour la même adresse. On le garde à côté tant que la nouvelle n'est pas acceptée.
+  SAUVE_ANCIEN=""
+  if [ "$ANCIEN" != "$FICHIER" ] && [ -f "$ANCIEN" ]; then
+    SAUVE_ANCIEN="$(mktemp)"; cp -p "$ANCIEN" "$SAUVE_ANCIEN"
+    rm -f "$ANCIEN" ${ANCIEN_LIEN:+"$ANCIEN_LIEN"}
+    ok "Ancien fichier Nginx retiré : $ANCIEN (remplacé par $FICHIER)"
   fi
   V6=""; [ -f /proc/net/if_inet6 ] && V6=1   # écouter aussi en IPv6 seulement si la machine l'a
   # Ce que font les deux versions (http ou https) : le site, /webhook transmis au récepteur, pas de cache sur les versions
@@ -250,7 +275,28 @@ else
     location / {
         try_files \$uri \$uri/ =404;
     }"
-  if [ -n "$DOMAINE" ] && [ "$HTTPS" = 1 ]; then
+  if [ "$SNIPPETS" = 1 ]; then
+    # Comme les autres sites du VPS : les snippets communs (certificat et port 80)
+    cat > "$FICHIER" <<EOF
+# Overlays : $DOMAINE (écrit par serveur/installer.sh — relance-le plutôt que de modifier ce fichier)
+server {
+    listen 80;
+${V6:+    listen [::]:80;}
+    server_name $DOMAINE;
+    include snippets/http-vers-https.conf;
+}
+
+server {
+    listen 443 ssl;
+${V6:+    listen [::]:443 ssl;}
+    server_name $DOMAINE;
+
+    include snippets/${SNIPPET_SSL##*/};
+
+$EMPLACEMENTS
+}
+EOF
+  elif [ -n "$DOMAINE" ] && [ "$HTTPS" = 1 ]; then
     # La chaîne du certificat : le certificat + son (ses) intermédiaire(s). Sans, les navigateurs se débrouillent
     # souvent, mais pas GitLab, curl ni PowerShell (« unable to get local issuer certificate »). Si le fichier
     # n'a que le certificat, on va chercher les intermédiaires à l'adresse écrite dedans (« CA Issuers »), et
@@ -311,7 +357,7 @@ EOF
     DEFAUT=""
     if [ -z "$DOMAINE" ]; then
       # Seulement si le VPS n'a AUCUN autre site : on retire la page « Welcome to nginx » d'origine
-      AUTRES=0; for s in /etc/nginx/sites-enabled/*; do [ -e "$s" ] && [ "${s##*/}" != overlays ] && AUTRES=$((AUTRES + 1)); done
+      AUTRES=0; for s in /etc/nginx/sites-enabled/*; do [ -e "$s" ] && [ "${s##*/}" != "$NOM" ] && AUTRES=$((AUTRES + 1)); done
       if [ -L /etc/nginx/sites-enabled/default ] && [ "$AUTRES" = 1 ]; then rm -f /etc/nginx/sites-enabled/default; fi
       if ! grep -rls 'default_server' /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ 2>/dev/null | grep -vq 'overlays'; then DEFAUT=" default_server"; fi
     fi
@@ -330,8 +376,13 @@ EOF
   if ! nginx -t >/dev/null 2>&1; then
     nginx -t 2>&1 | tail -5
     rm -f "$FICHIER" ${LIEN:+"$LIEN"}
+    if [ -n "$SAUVE_ANCIEN" ]; then   # on remet l'ancien fichier : le site reste comme avant
+      cp -p "$SAUVE_ANCIEN" "$ANCIEN"; [ -n "$ANCIEN_LIEN" ] && ln -sfn "$ANCIEN" "$ANCIEN_LIEN"; rm -f "$SAUVE_ANCIEN"
+      stop "Nginx refuse la nouvelle configuration (ci-dessus). L'ancien fichier $ANCIEN est remis : rien n'a changé pour tes sites."
+    fi
     stop "Nginx refuse la configuration (ci-dessus). Le fichier des overlays a été retiré : tes autres sites ne sont pas touchés."
   fi
+  [ -n "$SAUVE_ANCIEN" ] && rm -f "$SAUVE_ANCIEN"
   systemctl enable --now nginx >/dev/null 2>&1
   systemctl reload nginx
   ok "Nginx : $FICHIER (tes autres sites ne sont pas modifiés)"
