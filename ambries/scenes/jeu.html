@@ -46,7 +46,18 @@
 
   if (!sansCam) Composants.cadre(ecran, CAM, { petit: true, nom: false });
   Composants.chat(ecran, CHAT, { flottant: true, disparition: 45 });
-  Composants.bandeau(ecran, { x: 560, y: 990, l: 800, h: 64 }, { compact: true });
+  // La barre (dernier témoin + objectif) : collée sous le cadre de la cam, de la même largeur que son tube néon
+  // (le tube déborde de 7 px autour de la zone). Si la cam est trop bas pour ça (position perso), la barre passe au-dessus.
+  // Sans webcam : la barre reprend sa place en bas au milieu.
+  const H_BARRE = 64, DEBORD = 7;
+  let barre = { x: 560, y: 990, l: 800, h: H_BARRE };
+  if (!sansCam) {
+    const dessous = CAM.y + CAM.h + DEBORD - 4;                 // -4 : la barre se pose sur le trait du bas du tube
+    barre = { x: CAM.x - DEBORD, l: CAM.l + 2 * DEBORD, h: H_BARRE,
+              y: dessous + H_BARRE <= 1080 ? dessous : CAM.y - DEBORD + 4 - H_BARRE };
+  }
+  const elBarre = Composants.bandeau(ecran, barre, { compact: true });
+  if (!sansCam) elBarre.classList.add(barre.y > CAM.y ? 'sous-cam' : 'sur-cam');
 
   Commun.demarrer();
   Evenements.demarrer();

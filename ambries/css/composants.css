@@ -71,6 +71,15 @@ html.transparent, html.transparent body, html.transparent #ecran { background: t
 .bandeau .avatar-neon { margin: 6px 10px 6px 6px; }
 .bandeau.compact .bandeau-item { padding: 0 20px; }
 .bandeau.compact .bandeau-item b { font-size: 22px; }
+/* Scène Jeu : la barre collée sous (ou sur) le cadre de la petite cam, comme un onglet du même tube néon */
+.bandeau.sous-cam { border-radius: 0 0 24px 24px; }
+.bandeau.sur-cam { border-radius: 24px 24px 0 0; }
+.bandeau.sous-cam .bandeau-item, .bandeau.sur-cam .bandeau-item { padding: 0 12px; gap: 8px; }
+.bandeau.sous-cam .bandeau-item .ic, .bandeau.sur-cam .bandeau-item .ic { width: 26px; height: 26px; }
+.bandeau.sous-cam .bandeau-item b, .bandeau.sur-cam .bandeau-item b { font-size: 19px; }
+.bandeau.sous-cam .bandeau-item small, .bandeau.sur-cam .bandeau-item small { font-size: 11px; letter-spacing: .06em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bandeau.sous-cam .avatar-neon, .bandeau.sur-cam .avatar-neon { margin: 6px 2px 6px 6px; }
 
 /* ---------- Objectif : la tête d'Ambries avance ---------- */
 .objectif { position: absolute; }

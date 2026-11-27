@@ -252,7 +252,7 @@ Pour que le script reconnaisse ta webcam, **son nom doit contenir « cam »** (e
 
 ### 3.6 🎮 Jeu — `scenes/jeu.html`
 
-**À quoi ça sert** : le jeu en plein écran, une petite cam néon dans un coin, le chat en bulles qui s'effacent toutes seules après 45 secondes, un bandeau discret.
+**À quoi ça sert** : le jeu en plein écran, une petite cam néon dans un coin, le chat en bulles qui s'effacent toutes seules après 45 secondes, et une petite barre (dernier témoin + objectif) **collée sous le cadre de la cam**, de la même largeur : elle suit la cam dans son coin (si la cam est trop bas, elle passe au-dessus ; sans webcam, elle revient en bas au milieu).
 
 **Dans OBS :**
 1. **Scènes › +** : « Jeu ».

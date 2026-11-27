@@ -6,12 +6,8 @@
 ## Demandes en cours
 
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
-> Mis à jour le 2026-11-26.
+> Mis à jour le 2026-11-27.
 
-- **Demande : la barre (objectifs, dernier abonné…) en plus petit, sous la webcam** (Ambries, 2026-11-26) : EN ATTENTE
-  DE SA RÉPONSE. Maquette prête : `design/maquette-barre-cam.html` (ses vraies scènes Jeu, Contenu, Cam seule ; variante A
-  une ligne / B deux lignes ; grande barre gardée ou retirée). Questions (écrites dans la maquette) : sur quelles scènes ?
-  A ou B ? quelles infos (2 au maximum) ? la grande barre du bas reste-t-elle ? Puis coder (Contenu : le chat descend un peu).
 - **À vérifier chez Ambries** (correctif « cleaja89 » du 2026-11-26) : dans OBS, ouvrir `sources/bandeau.html?journal=1` et lire
   « 🏷️ Derniers noms de la chaîne » : le dernier abonné doit être le vrai. Sinon, recopier ce que dit le journal.
 
@@ -135,3 +131,4 @@
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
 - **2026-11-26** — Retours d'Ambries notés dans « Demandes en cours » : la barre du bas reste sur « cleaja89 » (dernier abonné pas à jour), et la barre en plus petit sous la webcam.
 - **2026-11-26** — **Bug « cleaja89 » corrigé** : la barre ne retenait que les noms reçus en direct par une page ouverte ; rien n'allait chercher le dernier abonné chez StreamElements (cause confirmée en relisant `js/evenements.js`, et reproduite par un test). Désormais `js/evenements.js` (commun aux 4 overlays) lit au branchement les derniers noms que StreamElements a retenus (dernier témoin, dernier abonné, dernier don ou bits), les suit à chaque changement, et toutes les scènes ouvertes se les partagent. Test : `node outils/tester-evenements.mjs` (faux StreamElements) ; pas encore vu avec le vrai compte d'Ambries. Maquette de la petite barre sous la cam prête (`design/maquette-barre-cam.html`), en attente de ses choix.
+- **2026-11-27** — **Barre sous la cam (scène Jeu)**, réponse d'Ambries : la petite barre (dernier témoin + objectif avec sa jauge) est collée sous le cadre de la cam, de la même largeur, et suit la cam dans son coin ; plus de barre en bas au milieu (sauf sans webcam). Cam trop bas (position perso) : la barre passe au-dessus. Les autres scènes gardent leur grande barre. Vérifié en captures (4 coins, sans cam, position perso) ; pas dans OBS.
