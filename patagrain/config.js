@@ -88,6 +88,23 @@ window.CONFIG = {
     "Ce soir : {titreDuJour}",
   ],
   dureeMessage: 7,
+  // --- Musique des scènes Démarrage, Pause, Fin et Cam seule (FACULTATIVE : actif) ---
+  // Jouée par la source sources/musique.html, la MÊME dans ces 4 scènes (voir TUTO, fiche « Musique ») : elle
+  // continue d'une scène à l'autre, et s'arrête dans les autres scènes. Le titre, l'auteur, le temps et une barre
+  // de progression s'affichent dans une plaque. Pendant le live : le pupitre (pupitre-musique.html, un dock d'OBS).
+  musique: {
+    actif: false,               // true = la musique joue ; false = pas de musique (le pupitre peut aussi la lancer)
+    aleatoire: true,            // true = au hasard ; false = dans l'ordre de la liste
+    volume: 0.5,                // de 0 (muet) à 1 (le plus fort)
+    // La plaque : centrée sur x, son milieu à la hauteur y, au plus largeurMax de large (pixels de l'écran 1920 × 1080).
+    // Dans OBS, la source peut aussi être déplacée scène par scène.
+    plaque: { x: 960, y: 1053, largeurMax: 1000 },
+    // Tes musiques : mets les fichiers (mp3, ogg, wav, m4a) dans le dossier musiques/ de l'overlay, puis
+    // reglages.html › Musiques › « Ajouter les fichiers du dossier musiques/ » (la durée se relève toute seule).
+    // Une musique = { active: true, titre: "…", auteur: "…", fichier: "musiques/xxx.mp3", duree: 192.4 } (active: false = sautée).
+    liste: [],
+  },
+
   chat: {
     titre: "La taverne",
     maxMessages: 14,

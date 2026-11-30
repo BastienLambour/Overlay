@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pupitre musique</title>
+<link rel="stylesheet" href="css/theme.css">
+<!--
+  PUPITRE MUSIQUE : pendant le live, lancer / couper la musique, passer à la suivante, aléatoire, volume,
+  et couper une musique de la liste pour ce live.
+  À ouvrir DANS OBS comme un dock : Docks › Docks de navigateur personnalisés › nom « Musique »,
+  adresse file:///…/pupitre-musique.html (voir TUTO, fiche « Musique »).
+  Il parle à la source sources/musique.html par la mémoire du navigateur d'OBS (js/musique.js).
+  La liste des musiques se règle dans reglages.html › Musiques (après un changement : clic droit sur ce dock › Actualiser).
+-->
+<style>
+  :root { color-scheme: dark; --a: var(--accent, #1EE88A); }
+  body { margin: 0; background: #101316; color: #E8ECF2; font: 14px/1.35 system-ui, 'Segoe UI', sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; padding: 10px; background: #171B20; border-bottom: 2px solid var(--a); }
+  h1 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--a); }
+  .en-cours { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .en-cours small { font-weight: 400; color: #9AA3B2; }
+  .temps { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: #9AA3B2; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .barre { flex: 1; height: 4px; border-radius: 4px; background: #2A303B; overflow: hidden; }
+  .barre i { display: block; height: 100%; width: 0; background: var(--a); }
+  .boutons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 8px; padding: 7px 10px; background: #2A303B; color: #E8ECF2;
+    display: inline-flex; align-items: center; gap: 6px; }
+  button:hover { background: #363D4A; } button:active { transform: translateY(1px); }
+  button svg { width: 16px; height: 16px; }
+  button.oui { background: var(--a); color: #0C0E12; }
+  #lecture { flex: 1 1 120px; justify-content: center; }
+  #lecture.coupee { background: #4A2328; color: #FFD0D0; }
+  .volume { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; color: #9AA3B2; }
+  .volume svg { width: 16px; height: 16px; flex: none; }
+  .volume input { flex: 1; accent-color: var(--a); }
+  .alerte { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: #3A2E12; color: #FFE08A; font-size: 12px; }
+  .alerte:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #22272F; }
+  li.joue { background: color-mix(in srgb, var(--a) 14%, transparent); box-shadow: inset 4px 0 0 var(--a); }
+  li.off .titre { color: #6B7280; text-decoration: line-through; }
+  .titre { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .titre small { font-weight: 400; color: #9AA3B2; }
+  .bascule { width: 34px; height: 20px; border-radius: 20px; padding: 0; background: #3A404B; position: relative; }
+  .bascule::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #C9CED6; transition: left .15s; }
+  .bascule.oui { background: var(--a); } .bascule.oui::after { left: 17px; background: #0C0E12; }
+  .vide { padding: 14px 10px; color: #9AA3B2; }
+  footer { padding: 10px; color: #6B7280; font-size: 12px; }
+  footer button { font-size: 12px; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Musique</h1>
+  <div class="en-cours" id="en-cours">—</div>
+  <div class="temps"><span id="position">0:00</span><span class="barre"><i id="barre"></i></span><span id="duree">0:00</span></div>
+  <div class="boutons">
+    <button id="lecture" title="Lancer ou couper toute la musique"></button>
+    <button id="suivante" title="Passer à la musique suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>Suivante</button>
+    <button id="aleatoire" title="Au hasard (allumé) ou dans l'ordre de la liste (éteint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>Aléatoire</button>
+    <label class="volume" title="Volume de la musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>
+      <input type="range" id="volume" min="0" max="1" step="0.05"><span id="volume-texte"></span></label>
+  </div>
+  <div class="alerte" id="alerte"></div>
+</header>
+<ul id="liste"></ul>
+<footer>Les musiques coupées ici le restent jusqu'à ce que tu les rallumes. La liste se règle dans reglages.html › Musiques.
+  <br><button id="remettre" title="Oublie les choix faits ici (lecture, aléatoire, volume, musiques coupées) : on revient à reglages.html">↺ Revenir aux réglages</button></footer>
+
+<script src="config.js"></script>
+<script src="mes-reglages.js"></script>
+<script src="js/couleurs.js"></script>
+<script src="js/commun.js"></script>
+<script src="js/musique.js"></script>
+<script>
+  // La couleur d'accent de l'overlay (config.js › couleur)
+  // Mordethrhedan : la couleur néon choisie (les autres overlays n'en ont pas)
+  if (Commun.appliquerCouleur) Commun.appliquerCouleur(Commun.params.get('couleur') || (window.CONFIG || {}).couleur);
+  const $ = id => document.getElementById(id);
+  const echapper = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LECTURE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Lancer la musique';
+  const COUPER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Couper la musique';
+  const liste = Musique.liste();
+  $('liste').innerHTML = liste.length ? liste.map((m, i) => `<li data-i="${i}"><button class="bascule" title="Jouer / ne pas jouer cette musique"></button>
+      <span class="titre">${echapper(m.titre)}${m.auteur ? ` <small>· ${echapper(m.auteur)}</small>` : ''}</span></li>`).join('')
+    : '<li class="vide" style="display:block">Aucune musique : mets tes fichiers dans le dossier <b>musiques/</b>, puis <b>reglages.html › Musiques</b> › « Ajouter les fichiers du dossier musiques/ » et Enregistrer. Ensuite : clic droit sur ce dock › Actualiser.</li>';
+
+  function peindre() {
+    const r = Musique.reglages(), s = Musique.etat();
+    $('lecture').innerHTML = r.lecture ? COUPER : LECTURE;
+    $('lecture').classList.toggle('coupee', !r.lecture);
+    $('aleatoire').classList.toggle('oui', r.aleatoire);
+    if (document.activeElement !== $('volume')) $('volume').value = r.volume;
+    $('volume-texte').textContent = Math.round(r.volume * 100) + ' %';
+    const recent = s.maj && Date.now() - s.maj < 3000;
+    $('en-cours').innerHTML = recent && s.fichier ? `${echapper(s.titre)}${s.auteur ? ` <small>· ${echapper(s.auteur)}</small>` : ''}` : r.lecture ? '—' : 'Musique coupée';
+    $('position').textContent = Musique.temps(recent ? s.position : 0);
+    $('duree').textContent = Musique.temps(recent ? s.duree : 0);
+    $('barre').style.width = recent && s.duree ? Math.min(100, 100 * s.position / s.duree) + '%' : '0';
+    $('alerte').textContent = !r.lecture ? ''
+      : !recent ? 'La source « Musique » ne joue pas en ce moment : elle n\'est pas dans la scène affichée (elle joue dans Démarrage, Pause, Fin et Cam seule), ou elle n\'est pas encore ajoutée dans OBS.'
+      : s.fichier && !s.duree && s.dureeNote ? `Durée de cette musique inconnue pour l'instant : elle s'affichera après une écoute complète. (Calcul impossible : ${s.dureeNote})` : '';
+    document.querySelectorAll('#liste li[data-i]').forEach(li => {
+      const m = liste[li.dataset.i], coupee = m.active === false || r.coupees.includes(m.fichier);
+      li.classList.toggle('off', coupee);
+      li.classList.toggle('joue', !!(recent && s.fichier === m.fichier));
+      const b = li.querySelector('.bascule'); b.classList.toggle('oui', !coupee); b.disabled = m.active === false;
+      if (m.active === false) b.title = 'Désactivée dans reglages.html › Musiques';
+    });
+  }
+
+  $('lecture').onclick = () => { Musique.commander({ lecture: !Musique.reglages().lecture }); peindre(); };
+  $('suivante').onclick = () => { Musique.commander({ suivante: (Musique.pupitre().suivante || 0) + 1, lecture: true }); peindre(); };
+  $('aleatoire').onclick = () => { Musique.commander({ aleatoire: !Musique.reglages().aleatoire }); peindre(); };
+  $('volume').oninput = e => { Musique.commander({ volume: Number(e.target.value) }); peindre(); };
+  $('remettre').onclick = () => { const p = Musique.pupitre(); Musique.commander({ lecture: null, aleatoire: null, volume: null, coupees: null, suivante: p.suivante }); peindre(); };
+  $('liste').addEventListener('click', e => {
+    const li = e.target.closest('li[data-i]'); if (!li || !e.target.closest('.bascule')) return;
+    const m = liste[li.dataset.i]; if (m.active === false) return;
+    const coupees = new Set(Musique.reglages().coupees);
+    coupees.has(m.fichier) ? coupees.delete(m.fichier) : coupees.add(m.fichier);
+    Musique.commander({ coupees: [...coupees] }); peindre();
+  });
+  addEventListener('storage', peindre);
+  setInterval(peindre, 500);
+  peindre();
+</script>
+</body>
+</html>

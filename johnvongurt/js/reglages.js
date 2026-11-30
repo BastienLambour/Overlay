@@ -323,17 +323,21 @@ window.MES_REGLAGES = ${formater(perso)};
     // { cle, type: 'lignes', colonnes: [{ cle: 'active', type: 'case', label }, { cle: 'titre', label, exemple, large }, …],
     //   nouvelle: { active: true } (une ligne ajoutée), ecouter: 'fichier' (▶ joue le fichier écrit dans cette colonne),
     //   dossier: 'musiques', extensions: ['mp3', …] (bouton qui ajoute les fichiers de ce dossier de l'overlay, colonne `ecouter`) }
+    //   duree: 'duree' (avec ecouter : colonne « Durée » remplie toute seule, en lisant chaque fichier, y compris les lignes
+    //   déjà là ; enregistrée dans cette clé, en secondes : le lecteur de musique l'affiche même quand OBS ne la connaît pas)
     // Chaque ligne garde l'objet d'origine (ses clés, dans leur ordre) : seules les colonnes affichées changent.
     function ligneHTML(c, o = {}) {
-      return `<tr data-origine="${echapper(JSON.stringify(o))}">${c.colonnes.map(col => col.type === 'case'
+      const d = c.duree ? Number(o[c.duree]) : 0;
+      return `<tr data-origine="${echapper(JSON.stringify(o))}"${d > 0 ? ` data-duree="${d}"` : ''}>${c.colonnes.map(col => col.type === 'case'
         ? `<td><label class="rg-bascule"><input type="checkbox" data-col="${col.cle}" ${(o[col.cle] ?? col.defaut ?? true) ? 'checked' : ''} aria-label="${echapper(col.label)}"><i></i></label></td>`
         : `<td${col.large ? ' class="rg-large"' : ''}><input type="text" data-col="${col.cle}" value="${echapper(o[col.cle] ?? '')}" placeholder="${echapper(col.exemple || '')}" spellcheck="false" aria-label="${echapper(col.label)}"></td>`).join('')}
+        ${c.duree ? `<td class="rg-duree" title="Relevée toute seule en lisant le fichier">${d > 0 ? tempsDe(d) : '…'}</td>` : ''}
         <td class="rg-actions">${c.ecouter ? '<button type="button" class="rg-ligne-ecouter" title="Écouter">▶</button>' : ''}<button type="button" class="rg-ligne-retirer" title="Retirer de la liste">×</button></td></tr>`;
     }
     function lignesHTML(c, lib) {
       const liste = Array.isArray(lire(valeurs, c.cle)) ? lire(valeurs, c.cle) : [];
       return `<div class="rg-champ rg-large rg-lignes" data-cle="${c.cle}">${lib}
-        <div class="rg-defile" id="${idChamp(c.cle)}"><table class="rg-scenes"><thead><tr>${c.colonnes.map(col => `<th${col.aide ? ` title="${echapper(col.aide)}"` : ''}>${echapper(col.label || col.cle)}</th>`).join('')}<th></th></tr></thead>
+        <div class="rg-defile" id="${idChamp(c.cle)}"><table class="rg-scenes"><thead><tr>${c.colonnes.map(col => `<th${col.aide ? ` title="${echapper(col.aide)}"` : ''}>${echapper(col.label || col.cle)}</th>`).join('')}${c.duree ? '<th>Durée</th>' : ''}<th></th></tr></thead>
         <tbody>${liste.map(o => ligneHTML(c, o)).join('')}</tbody></table></div>
         <div class="rg-nouvelle"><button type="button" class="rg-ligne-ajouter" data-pour="${c.cle}">＋ Ajouter une ligne</button>
           ${c.dossier ? `<button type="button" class="rg-ligne-dossier" data-pour="${c.cle}">📂 Ajouter les fichiers du dossier ${echapper(c.dossier)}/</button>` : ''}</div>
@@ -343,6 +347,7 @@ window.MES_REGLAGES = ${formater(perso)};
       return [...el.querySelectorAll('tbody tr')].map(tr => {
         let o = {}; try { o = JSON.parse(tr.dataset.origine || '{}'); } catch (e) { o = {}; }
         c.colonnes.forEach(col => { const i = tr.querySelector(`[data-col="${col.cle}"]`); if (i) o[col.cle] = col.type === 'case' ? i.checked : i.value.trim(); });
+        if (c.duree) { const d = Number(tr.dataset.duree); if (d > 0) o[c.duree] = d; else delete o[c.duree]; }
         return o;
       }).filter(o => c.colonnes.some(col => col.type !== 'case' && o[col.cle]));     // une ligne vide ne compte pas
     }
@@ -351,8 +356,45 @@ window.MES_REGLAGES = ${formater(perso)};
     function ajouterLignes(c, objets) {
       const tbody = document.querySelector(`#${idChamp(c.cle)} tbody`);
       objets.forEach(o => tbody.insertAdjacentHTML('beforeend', ligneHTML(c, { ...(c.nouvelle || {}), ...o })));
-      ajusterTableaux(); relire();
+      ajusterTableaux(); relire(); mesurerDurees(c);
       return tbody.lastElementChild;
+    }
+    // ⏱ La durée de chaque fichier, lue par le navigateur de la page (Chrome ou Edge la connaissent, même quand OBS ne la
+    // connaît pas) : une ligne après l'autre, seulement celles qui n'en ont pas ; ensuite « Enregistrer » la garde.
+    function tempsDe(s) { return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+    const adresseFichier = f => /^[a-z]:[\\/]/i.test(f) ? 'file:///' + f.replace(/\\/g, '/') : new URL(f.trim().replace(/\\/g, '/'), location.href).href;
+    function dureeFichier(f) {
+      return new Promise(fin => {
+        const a = new Audio(); let fait = false;
+        const finir = d => { if (fait) return; fait = true; clearTimeout(trop); a.removeAttribute('src'); a.load(); fin(d); };
+        const trop = setTimeout(() => finir(0), 15000);
+        const lue = () => { if (Number.isFinite(a.duration) && a.duration > 0) finir(a.duration); };
+        a.muted = true; a.preload = 'metadata';
+        // Durée « infinie » : on demande la fin du fichier, le navigateur la trouve alors
+        a.addEventListener('loadedmetadata', () => { if (Number.isFinite(a.duration) && a.duration > 0) lue(); else a.currentTime = 1e7; });
+        a.addEventListener('durationchange', lue);
+        a.addEventListener('error', () => finir(0));
+        a.src = adresseFichier(f);
+      });
+    }
+    let mesures = Promise.resolve();
+    function mesurerDurees(c) {
+      if (!c || !c.duree || !c.ecouter) return mesures;
+      mesures = mesures.then(async () => {
+        let n = 0, ratees = 0;
+        for (const tr of document.querySelectorAll(`#${idChamp(c.cle)} tbody tr`)) {
+          const f = ((tr.querySelector(`[data-col="${c.ecouter}"]`) || {}).value || '').trim();
+          if (!f || Number(tr.dataset.duree) > 0 || tr.dataset.dureeEssayee === f) continue;
+          tr.dataset.dureeEssayee = f;
+          const d = await dureeFichier(f), td = tr.querySelector('.rg-duree');
+          if (d > 0) { tr.dataset.duree = Math.round(d * 10) / 10; n++; if (td) { td.textContent = tempsDe(d); td.title = 'Relevée toute seule en lisant le fichier'; } }
+          else { ratees++; if (td) { td.textContent = '?'; td.title = 'Durée introuvable : le fichier est-il bien dans le dossier de l’overlay ?'; } }
+        }
+        const message = document.querySelector(`.rg-lignes[data-cle="${c.cle}"] .rg-lignes-message`);
+        if (n) { relire(); if (message) message.textContent = `⏱ Durée relevée pour ${n} fichier${n > 1 ? 's' : ''} : clique « Enregistrer mes réglages » pour la garder.`; }
+        else if (ratees && message) message.textContent = `⏱ Durée introuvable pour ${ratees} fichier${ratees > 1 ? 's' : ''} (« ? ») : vérifie le nom et le dossier, ▶ pour écouter.`;
+      });
+      return mesures;
     }
     // 📂 Les fichiers du dossier (ex. musiques/) qui ne sont pas encore dans la liste : une ligne chacun, titre = nom du fichier
     async function ajouterDuDossier(c, message) {
@@ -688,6 +730,7 @@ window.MES_REGLAGES = ${formater(perso)};
       apercus();
       majScenes();
       ajusterTableaux();
+      tousLesChamps().filter(c => c.type === 'lignes' && c.duree).forEach(mesurerDurees);
     }
 
     // Les tableaux trop larges pour l'écran passent en fiches (reglages.html › .rg-cartes) : chaque case reçoit le nom de sa
@@ -902,6 +945,15 @@ window.MES_REGLAGES = ${formater(perso)};
       addEventListener('pointerup', fin);
     });
     document.addEventListener('change', e => { if (e.target.id === 'rg-semaine') semaineChoisie = e.target.value; });
+    // Champ « lignes » avec durée : un nom de fichier changé → l'ancienne durée est oubliée et la nouvelle relevée
+    document.addEventListener('change', e => {
+      const i = e.target, bloc = i.closest && i.closest('.rg-lignes'), c = bloc && champLignes(bloc.dataset.cle);
+      if (!c || !c.duree || i.dataset.col !== c.ecouter) return;
+      const tr = i.closest('tr'), td = tr.querySelector('.rg-duree');
+      delete tr.dataset.duree; delete tr.dataset.dureeEssayee;
+      if (td) td.textContent = '…';
+      mesurerDurees(c);
+    });
     document.addEventListener('click', e => {
       if (e.target.id === 'rg-fabriquer-planning') { e.preventDefault(); return fabriquerPlanning(); }
       const origine = e.target.closest && e.target.closest('.rg-origine');

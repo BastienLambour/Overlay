@@ -1,0 +1,15 @@
+TES MUSIQUES
+============
+
+La musique des scènes Démarrage, Pause, Fin et Cam seule.
+
+1. Dépose tes fichiers ici, dans ce dossier musiques/ (mp3, ogg, wav ou m4a).
+   Exemple : musiques/cristaux-de-minuit.mp3
+2. Ouvre reglages.html › « Musiques » › « Ajouter les fichiers du dossier musiques/ » :
+   une ligne par fichier. Écris le titre et l'auteur affichés en live, ▶ pour écouter.
+   La durée de chaque musique se relève toute seule (colonne « Durée »).
+   Coche « Jouer la musique », puis Enregistrer.
+3. Dans OBS : la source « Musique » (sources/musique.html) les joue. Voir le TUTO, fiche « Musique ».
+
+Les mises à jour de l'overlay ne touchent jamais à ce dossier : tes musiques restent.
+Attention aux droits : sur Twitch, ne passe que des musiques que tu as le droit de diffuser.

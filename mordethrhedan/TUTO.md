@@ -399,7 +399,9 @@ Dans les autres scènes (Jeu, Contenu…), la musique se met en pause, et repren
 
 **A. Tes musiques**
 1. Mets tes fichiers (mp3, ogg, wav ou m4a) dans le dossier **`musiques/`** de l'overlay. Les mises à jour de l'overlay n'y touchent jamais.
-2. Ouvre `reglages.html` › **Musiques** › **📂 Ajouter les fichiers du dossier musiques/** : une ligne par fichier.
+2. Ouvre `reglages.html` (dans Edge ou Chrome) › **Musiques** › **📂 Ajouter les fichiers du dossier musiques/** : une ligne par fichier.
+   La **durée** de chaque musique se relève toute seule (colonne « Durée ») : la plaque l'affiche ensuite, même quand OBS ne la connaît pas.
+   Les musiques déjà dans la liste sont relues aussi : ouvre `reglages.html`, attends que leur durée s'affiche, puis Enregistrer.
 3. Pour chaque ligne : écris le **titre** et l'**auteur** affichés en live (comme tu veux), ▶ pour écouter, « Jouée » éteint pour la sauter.
 4. Choisis **Au hasard** (ou dans l'ordre) et le **volume**, puis **💾 Enregistrer mes réglages**.
 
@@ -435,7 +437,14 @@ Dans les autres scènes (Jeu, Contenu…), la musique se met en pause, et repren
 1. Passe sur **Pause** : la musique démarre, la plaque apparaît en bas du grand cadre.
 2. Passe sur **Cam seule** : la musique continue sans coupure.
 3. Passe sur **Jeu** : plus de musique. Reviens sur **Pause** : elle reprend où elle en était.
-4. Sans musique dans la liste, `sources/musique.html?test=1` montre une fausse musique (« Cristaux de minuit »), sans son : pratique pour voir la plaque.
+4. `sources/musique.html?test=1` montre une fausse musique (« Cristaux de minuit »), sans son, même musique coupée : pratique pour voir la plaque.
+
+**Si ça ne marche pas**
+- **Le son grésille ou change de hauteur quand une fenêtre passe devant OBS** : c'est un bug d'OBS (sous Windows 11) avec « Contrôler l'audio
+  via OBS ». Soit tu évites de recouvrir OBS, soit tu décoches la case : le son passe alors par « Audio du bureau », et son volume se règle
+  dans le pupitre (plus dans le mixeur).
+- **La durée reste « –:–– »** : ouvre `reglages.html` › Musiques (la durée se relève), puis Enregistrer. Une durée introuvable s'affiche « ? » :
+  vérifie le nom du fichier, ▶ pour écouter. Le pupitre dit aussi pourquoi le lecteur n'a pas pu la calculer.
 
 **Options** : `?test=1` · `?couleur=rouge`
 

@@ -75,7 +75,8 @@
 <script src="js/musique.js"></script>
 <script>
   // La couleur d'accent de l'overlay (config.js › couleur)
-  Commun.appliquerCouleur(Commun.params.get('couleur') || (window.CONFIG || {}).couleur);
+  // Mordethrhedan : la couleur néon choisie (les autres overlays n'en ont pas)
+  if (Commun.appliquerCouleur) Commun.appliquerCouleur(Commun.params.get('couleur') || (window.CONFIG || {}).couleur);
   const $ = id => document.getElementById(id);
   const echapper = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LECTURE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Lancer la musique';

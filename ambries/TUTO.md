@@ -12,7 +12,7 @@ Chaque page a sa **fiche** : tu peux suivre une fiche seule, sans lire le reste.
 1. Ce qu'il y a dans le dossier
 2. Avant de commencer (config, réglages OBS, les 3 gestes de base)
 3. Les scènes, fiche par fiche : Démarrage · Pause · Fin · Cam seule · Contenu · Jeu
-4. Les sources à la carte : Alertes · Chat · Bandeau · Objectif · Cadre cam
+4. Les sources à la carte : Alertes · Chat · Bandeau · Objectif · Cadre cam · Musique
 5. Les transitions : Splash · Gouttes · Pop art
 6. Brancher le chat et les alertes (StreamElements, journal, objectif, sons des alertes)
 7. Habiller la chaîne Twitch
@@ -343,6 +343,69 @@ Les personnages se règlent dans `reglages.html` › **Scène JDR** ; leurs PV s
 2. Geste A avec `sources/cam.html` **au-dessus** de la webcam, puis geste C avec les mêmes chiffres : `?x=1456&y=735&l=400&h=225`.
 
 **Options** : `?nom=0` (sans plaque de nom) · `?titre=Coucou` (petit sticker au-dessus) · `?apercu=1`
+
+---
+
+### 4.6 🎵 Musique — `sources/musique.html` (facultative)
+
+**À quoi ça sert** : jouer tes musiques pendant Démarrage, Pause, Fin et Cam seule, **sans coupure** quand tu passes de l'une à l'autre, et
+montrer le titre, l'auteur, le temps et une barre de progression dans une petite plaque en bas de l'écran.
+Dans les autres scènes (Jeu, Contenu…), la musique se met en pause, et reprend où elle en était quand tu reviens.
+La musique est **éteinte au départ** : tu l'allumes dans `reglages.html` (étape A).
+
+**A. Tes musiques**
+1. Mets tes fichiers (mp3, ogg, wav ou m4a) dans le dossier **`musiques/`** de l'overlay. Les mises à jour de l'overlay n'y touchent jamais.
+2. Ouvre `reglages.html` (dans Edge ou Chrome) › **Musiques** › **📂 Ajouter les fichiers du dossier musiques/** : une ligne par fichier.
+   La **durée** de chaque musique se relève toute seule (colonne « Durée ») : la plaque l'affiche ensuite, même quand OBS ne la connaît pas.
+3. Pour chaque ligne : écris le **titre** et l'**auteur** affichés en live (comme tu veux), ▶ pour écouter, « Jouée » éteint pour la sauter.
+4. Coche **Jouer la musique**, choisis **Au hasard** (ou dans l'ordre) et le **volume**, puis **💾 Enregistrer mes réglages**.
+
+> ⚠️ Sur Twitch, ne passe que des musiques que tu as le droit de diffuser (sinon, la rediffusion peut être rendue muette).
+
+**B. La source, dans la scène Démarrage**
+1. Sélectionne la scène **Démarrage**.
+2. Geste A avec `sources/musique.html`, nom **« Musique »**, 1920 × 1080. Dans ses propriétés :
+   - **Contrôler l'audio via OBS** : **coché** (le son passe par le mixeur d'OBS : tu règles son volume là, comme un micro) ;
+   - **Éteindre la source quand elle n'est pas visible** : **décoché** ;
+   - **Actualiser le navigateur quand la scène devient active** : **décoché** (sinon la musique repartirait de zéro).
+3. Place-la **juste sous les alertes**, au-dessus de l'overlay.
+
+**C. La MÊME source dans Pause, Fin et Cam seule** (c'est ce qui fait que la musique continue)
+1. Sélectionne la scène **Pause**.
+2. **+ › Navigateur** › en bas, **Ajouter une source existante** › choisis **Musique** › OK. Ne crée PAS une nouvelle source.
+3. Mets-la au même endroit dans la liste : juste sous les alertes.
+4. Pareil pour **Fin** et **Cam seule**.
+
+**La place de la plaque** : en bas, au centre, dans Démarrage, Pause et Fin. Dans **Cam seule**, elle passe sur le bandeau : dans cette scène, monte la source tout en haut (Position Y : −965), entre ton nom et « En direct ». Pour la changer partout : `reglages.html` › Musiques › Réglages avancés (milieu X, hauteur Y).
+Pour la changer dans **une seule scène** : dans cette scène, clic droit sur **Musique** › **Transformer › Modifier la transformation** › Position
+(chaque scène garde sa propre place, même avec la même source).
+
+**D. Le pupitre, pour la piloter pendant le live**
+1. OBS › **Docks › Docks de navigateur personnalisés**.
+2. Nom : **Musique** · Adresse : `file:///` suivi du chemin de `pupitre-musique.html` (ex. `file:///C:/Overlays/ambries/pupitre-musique.html`) › **Appliquer**.
+3. Le dock montre la musique en cours, et :
+   - **Couper la musique / Lancer la musique** : tout couper ou relancer ;
+   - **Suivante** : passer à la musique suivante ;
+   - **Aléatoire** : au hasard (allumé) ou dans l'ordre (éteint) ;
+   - le **volume** ;
+   - un interrupteur par musique : la couper pour ce live (elle reste coupée jusqu'à ce que tu la rallumes ; **↺ Revenir aux réglages** oublie ces choix).
+4. Après un changement de la liste dans `reglages.html` : clic droit sur le dock › **Actualiser**.
+
+**E. Vérifier**
+1. Passe sur **Pause** : la musique démarre, la plaque apparaît.
+2. Passe sur **Cam seule** : la musique continue sans coupure.
+3. Passe sur **Jeu** : plus de musique. Reviens sur **Pause** : elle reprend où elle en était.
+4. `sources/musique.html?test=1` montre une fausse musique (« Cristaux de minuit »), sans son, même musique éteinte : pratique pour voir la plaque.
+
+**Si ça ne marche pas**
+- **Le son grésille ou change de hauteur quand une fenêtre passe devant OBS** : c'est un bug d'OBS (sous Windows 11) avec « Contrôler l'audio
+  via OBS ». Soit tu évites de recouvrir OBS, soit tu décoches la case : le son passe alors par « Audio du bureau », et son volume se règle
+  dans le pupitre (plus dans le mixeur).
+- **La durée reste « –:–– »** : ouvre `reglages.html` › Musiques (la durée se relève), puis Enregistrer. Une durée introuvable s'affiche « ? » :
+  vérifie le nom du fichier, ▶ pour écouter. Le pupitre dit aussi pourquoi le lecteur n'a pas pu la calculer.
+- **Pas de musique** : le pupitre dit si la source ne joue pas (elle n'est pas dans la scène affichée). Vérifie « Jouer la musique » dans `reglages.html`.
+
+**Options** : `?test=1` · `?muet=1` (sans le son)
 
 ---
 

@@ -8,7 +8,9 @@
    musique coupée dans les réglages, fausse musique de ?test=1, la page du pupitre, la section Musiques des réglages.
    Capture : CAPTURES=<dossier> (la scène Cam seule avec la source Musique par-dessus, le pupitre, les réglages).
 
-   Utilisation (dossier de l'overlay) :   node outils/tester-musique.mjs
+   Lecteur et pupitre COMMUNS (_modele/) : le test passe sur chaque overlay (plaque posée sur un cadre chez
+   Mordethrhedan, plaque libre ailleurs), et vérifie aussi que reglages.html relève la durée de chaque musique.
+   Utilisation (racine du dépôt) :   node outils/tester-musique.mjs [overlay…]   (sans nom : les 4)
    Nécessite : Microsoft Edge (ou NAVIGATEUR=<chemin d'un Chromium>).
    ===================================================================== */
 import { spawn } from 'node:child_process';
@@ -17,10 +19,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ID = (/id:\s*"([^"]+)"/.exec(readFileSync(join(RACINE, 'config.js'), 'utf8')) || [])[1];
-const CAPTURES = process.env.CAPTURES || '';
-if (CAPTURES) mkdirSync(CAPTURES, { recursive: true });
+const DEPOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const dossiers = process.argv.slice(2).length ? process.argv.slice(2) : ['ambries', 'johnvongurt', 'mordethrhedan', 'patagrain'];
+let RACINE = '', ID = '', ETAT = '', SOURCE = '';
+const CAPTURES_RACINE = process.env.CAPTURES || '';
+let CAPTURES = '';
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- Des WAV de test (bip doux, durée au choix), dans un dossier temporaire ----------
@@ -42,7 +45,8 @@ if (!EDGE) { console.error('Microsoft Edge introuvable.'); process.exit(1); }
 const PORT = 9343;
 const profil = mkdtempSync(join(tmpdir(), 'overlay-test-musique-profil-'));
 const edge = spawn(EDGE, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profil}`, '--allow-file-access-from-files',
-  '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
+  '--autoplay-policy=no-user-gesture-required', '--mute-audio',
+  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
 let cible;
 for (let i = 0; i < 50 && !cible; i++) { await attendre(200); try { cible = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page'); } catch {} }
 if (!cible) { console.error('Impossible de piloter Edge.'); edge.kill(); process.exit(1); }
@@ -66,17 +70,18 @@ const joues = () => journal.filter(l => l.startsWith('[Musique] joue')).map(l =>
 // Attend que la condition soit vraie (au plus max ms) : un premier chargement d'Edge peut être lent
 const attendreQue = async (fn, max = 8000) => { const fin = Date.now() + max; while (Date.now() < fin && !(await fn())) await attendre(100); };
 const nomCourt = f => f && f.split(/[\\/]/).pop();
-const ETAT = `JSON.parse(localStorage.getItem('overlay-${ID}-musique-etat') || '{}')`;
 const PLAQUE = `(() => { const g = document.querySelector('.mu-groupe'); return { visible: !!g && g.classList.contains('visible'),
   titre: (document.querySelector('.mu-titre') || {}).textContent || '', temps: (document.querySelector('.mu-temps') || {}).textContent || '' }; })()`;
 const commander = o => evaluer(`Musique.commander(${JSON.stringify(o)}), true`);
 
-// Ouvre une adresse ; musique = ce que mes-reglages.js donnerait ; vider = mémoire du navigateur remise à zéro ;
+// Ouvre une adresse ; musique = ce que mes-reglages.js donnerait (mesReglages : tout le fichier) ; le vrai mes-reglages.js
+// d'un overlay (réglages perso de l'utilisateur, sur son disque) est ignoré : ses réglages ne faussent pas le test ; vider = mémoire du navigateur remise à zéro ;
 // avant = du code lancé avant les scripts de la page
 async function aller(adr, opts = {}) {
   if (script) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
   const src = `(() => { ${opts.vider !== false ? 'try { localStorage.clear(); } catch (e) {}' : ''}
-    ${opts.musique ? `window.MES_REGLAGES = ${JSON.stringify({ id: ID, musique: opts.musique })};` : ''} ${opts.avant || ''} })()`;
+    Object.defineProperty(window, 'MES_REGLAGES', { value: ${JSON.stringify(opts.mesReglages || (opts.musique ? { id: ID, musique: opts.musique } : { id: ID }))}, writable: false });
+    ${opts.avant || ''} })()`;
   script = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: src })).identifier;
   erreurs.length = 0; journal.length = 0;
   const charge = new Promise(r => { const f = m => { if (m.method === 'Page.loadEventFired') { ecouteurs.splice(ecouteurs.indexOf(f), 1); r(); } }; ecouteurs.push(f); });
@@ -93,8 +98,16 @@ async function scenario(nom, fn) {
   if (!ok) rates++;
   console.log(`  ${ok ? '✓' : '✗'} ${nom}${ok ? '' : `\n      ${detail}\n      journal : ${journal.slice(-8).join(' / ')}`}`);
 }
-const SOURCE = url('sources/musique.html');
-console.log('sources/musique.html');
+for (const dossier of dossiers) {
+RACINE = join(DEPOT, dossier);
+ID = (/id:\s*"([^"]+)"/.exec(readFileSync(join(RACINE, 'config.js'), 'utf8')) || [])[1];
+ETAT = `JSON.parse(localStorage.getItem('overlay-${ID}-musique-etat') || '{}')`;
+SOURCE = url('sources/musique.html');
+CAPTURES = CAPTURES_RACINE ? join(CAPTURES_RACINE, dossier) : '';
+if (CAPTURES) mkdirSync(CAPTURES, { recursive: true });
+console.log(`
+=== ${dossier} ===
+sources/musique.html`);
 
 await scenario('Dans l\'ordre : la musique désactivée est sautée, la liste reboucle', async () => {
   await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [piste(A, 'Alpha'), piste(B, 'Bravo', false), piste(Cc, 'Charlie')] } });
@@ -200,6 +213,13 @@ await scenario('Durée impossible à calculer : retenue à la fin d\'une écoute
   const memoire = await evaluer(`JSON.parse(localStorage.getItem('overlay-${ID}-musique-durees') || '{}')`);
   return (joues().length >= 2 && Math.abs(memoire[A] - 1.2) < 0.3 && /\/ 0:01$/.test(p.temps) && e.duree > 1) || { joues: joues().length, memoire, etat: e, plaque: p };
 });
+await scenario('Durée notée avec la musique (par reglages.html) : affichée dès la 1re écoute, même quand OBS ne la connaît pas', async () => {
+  await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [{ ...piste(LONG, 'Longue'), duree: 488 }] },
+    avant: FAUX_TEMPS + 'window.__duree = Infinity; window.fetch = () => Promise.reject(new Error("fichier illisible (test)"));' });
+  await attendre(700);
+  const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
+  return (/\/ 8:08$/.test(p.temps) && e.duree === 488) || { etat: e, plaque: p };
+});
 await scenario('Le temps qui s\'élargit (1:50 → 9:39, chiffres de largeurs différentes) ne sort pas de la plaque et ne mange pas le titre', async () => {
   await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [{ ...piste(LONG, 'Endless (ft. Emi Evans)'), auteur: 'Aragami 2' }] },
     avant: FAUX_TEMPS + 'window.__duree = 599; window.__position = 1;' });
@@ -220,14 +240,14 @@ await scenario('Le temps qui s\'élargit (1:50 → 9:39, chiffres de largeurs di
 });
 
 // ---------- La scène Cam seule avec la source Musique par-dessus (capture) ----------
-if (CAPTURES) {
+if (CAPTURES) for (const scene of ['demarrage', 'pause', 'fin', 'cam-seule']) {
   const montage = join(TMP, 'montage.html');   // la scène, et la source Musique par-dessus, comme dans OBS
-  writeFileSync(montage, `<!DOCTYPE html><body style="margin:0;background:#000">` + [url('scenes/cam-seule.html', '?test=1'), url('sources/musique.html', '?test=1')]
+  writeFileSync(montage, `<!DOCTYPE html><body style="margin:0;background:#000">` + [url(`scenes/${scene}.html`, '?test=1'), url('sources/musique.html', '?test=1')]
     .map(u => `<iframe src="${u}" style="position:absolute;inset:0;width:1920px;height:1080px;border:0" allowtransparency="true"></iframe>`).join(''));
   await aller(pathToFileURL(montage).href, { musique: { actif: true, liste: [] } });
-  await attendre(4000);
+  await attendre(3000);
   const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(join(CAPTURES, 'scene-cam-seule-avec-musique.png'), Buffer.from(data, 'base64'));
+  writeFileSync(join(CAPTURES, `scene-${scene}-avec-musique.png`), Buffer.from(data, 'base64'));
 }
 
 // ---------- Le pupitre ----------
@@ -247,7 +267,7 @@ await scenario('Le pupitre affiche la liste et écrit ses ordres', async () => {
 
 // ---------- reglages.html › Musiques ----------
 console.log('reglages.html › Musiques');
-const FAUX_DOSSIER = `window.showDirectoryPicker = async () => ({ kind: 'directory', name: 'mordethrhedan',
+const FAUX_DOSSIER = `window.showDirectoryPicker = async () => ({ kind: 'directory', name: '${dossier}',
   async queryPermission() { return 'granted'; }, async requestPermission() { return 'granted'; },
   async getFileHandle(n) { if (n !== 'config.js') throw new DOMException('absent', 'NotFoundError'); return { async getFile() { return new Blob([${JSON.stringify(readFileSync(join(RACINE, 'config.js'), 'utf8'))}]); } }; },
   async getDirectoryHandle(n) { if (n !== 'musiques') throw new DOMException('absent', 'NotFoundError');
@@ -262,16 +282,31 @@ await scenario('Section Musiques : ajouter les fichiers du dossier, titres, enre
     const { data } = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(CAPTURES, 'reglages-musiques.png'), Buffer.from(data, 'base64')); }
   // Retirer la 2e ligne, écrire un auteur, enregistrer (sans accès au dossier : téléchargement intercepté)
   await evaluer(`delete window.showDirectoryPicker; document.querySelectorAll('.rg-lignes tbody tr')[1].querySelector('.rg-ligne-retirer').click();
-    const i = document.querySelector('.rg-lignes tbody tr [data-col="auteur"]'); i.value = 'Mordeth'; i.dispatchEvent(new Event('input', { bubbles: true }));
+    const i = document.querySelector('.rg-lignes tbody tr [data-col="auteur"]'); i.value = 'Un auteur'; i.dispatchEvent(new Event('input', { bubbles: true }));
     document.getElementById('rg-enregistrer').click(); true`);
   await attendre(600);
   const texte = await evaluer(`window.__telecharge || ''`);
   const w = {}; Function('window', texte)(w);
   const l = ((w.MES_REGLAGES || {}).musique || {}).liste || [];
   return titre && lignes.join(' / ') === 'a-premiere||musiques/a-premiere.ogg / b deuxieme||musiques/b_deuxieme.mp3'
-    && l.length === 1 && l[0].fichier === 'musiques/a-premiere.ogg' && l[0].auteur === 'Mordeth' && l[0].active === true
+    && l.length === 1 && l[0].fichier === 'musiques/a-premiere.ogg' && l[0].auteur === 'Un auteur' && l[0].active === true
     || { titre, lignes, liste: l, texte: texte.slice(0, 300) };
 });
+
+await scenario('Durée relevée toute seule pour une musique déjà dans la liste, puis enregistrée', async () => {
+  await aller(url('reglages.html'), { avant: FAUX_DOSSIER, mesReglages: { id: ID, musique: { liste: [piste(LONG, 'Longue'), piste(join(TMP, 'absente.mp3'), 'Absente')] } } });
+  await attendreQue(async () => await evaluer(`[...document.querySelectorAll('.rg-lignes .rg-duree')].every(td => td.textContent !== '…')`), 8000);
+  const cases = await evaluer(`[...document.querySelectorAll('.rg-lignes .rg-duree')].map(td => td.textContent)`);
+  const message = await evaluer(`document.querySelector('.rg-lignes-message').textContent`);
+  await evaluer(`delete window.showDirectoryPicker; document.getElementById('rg-enregistrer').click(); true`);
+  await attendreQue(async () => !!(await evaluer(`window.__telecharge || ''`)), 3000);
+  const texte = await evaluer(`window.__telecharge || ''`);
+  const w = {}; Function('window', texte)(w);
+  const l = ((w.MES_REGLAGES || {}).musique || {}).liste || [];
+  return (cases.join(',') === '0:08,?' && /Durée relevée pour 1 fichier/.test(message) && l.length === 2 && l[0].duree === 8 && l[1].duree === undefined)
+    || { cases, message, liste: l };
+});
+}   // fin de la boucle des overlays
 
 ws.close(); edge.kill(); await attendre(500);
 try { rmSync(profil, { recursive: true, force: true }); rmSync(TMP, { recursive: true, force: true }); } catch {}

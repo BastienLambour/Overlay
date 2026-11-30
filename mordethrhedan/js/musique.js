@@ -1,5 +1,7 @@
 /* =====================================================================
-   MORDETHRHEDAN — La musique des scènes Démarrage, Pause, Fin et Cam seule (objet global `Musique`).
+   FICHIER COMMUN (_modele/js/musique.js, recopié à l'identique dans chaque overlay)
+   La musique des scènes Démarrage, Pause, Fin et Cam seule (objet global `Musique`). Facultative :
+   config.js › musique.actif (reglages.html › Musiques).
 
    • Jouée par sources/musique.html, ajoutée À L'IDENTIQUE dans ces 4 scènes (« Ajouter une source existante » dans
      OBS) : c'est la même page dans les 4, OBS ne la recharge pas en changeant de scène, la musique continue.
@@ -11,10 +13,12 @@
      couper une musique de la liste pour ce live.
    • Si la source est rechargée (actualisation par le script OBS après un réglage), elle reprend la même musique
      au même endroit (état de moins de 20 s).
-   • La plaque : le titre, l'auteur, le temps et une barre de progression, dans le bas du grand cadre ; le trait du
-     cadre s'y sépare en deux branches, au-dessus et au-dessous (maquette A choisie par Mordeth le 2026-11-27).
-   • La durée : si le navigateur ne la connaît pas (certains MP3 dans OBS), le lecteur décode le fichier une fois et la
-     garde (« overlay-<id>-musique-durees ») ; sinon la plaque affiche –:––.
+   • La plaque : le titre, l'auteur, le temps et une barre de progression. Posée sur un cadre de la scène (le trait
+     s'y sépare en deux branches : Mordethrhedan, maquette A choisie le 2026-11-27), ou libre, à la place donnée par
+     config.js › musique.plaque { x, y, largeurMax } et habillée par css/musique.css (les autres overlays).
+   • La durée, dans cet ordre : celle du navigateur ; celle relevée par reglages.html et enregistrée avec la musique
+     (`duree`, en secondes) ; celle déjà calculée ici ; sinon le lecteur décode le fichier une fois et la garde
+     (« overlay-<id>-musique-durees ») ; sinon elle est retenue à la fin d'une écoute complète. En attendant : –:––.
    • ?muet=1 : sans le son (aperçu dans index.html).
    • ?test=1 sans musique lisible : une fausse musique (« Cristaux de minuit »), sans son, pour voir la plaque.
    ===================================================================== */
@@ -54,22 +58,30 @@ window.Musique = (() => {
   const jouables = (r = reglages()) => liste().filter(m => m.active !== false && !r.coupees.includes(m.fichier));
   const temps = s => { s = Number.isFinite(s) ? Math.max(0, Math.floor(s)) : 0; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-  // ---------- La plaque, dans le bas du grand cadre ----------
+  // ---------- La plaque : titre, auteur, temps, barre de progression ----------
+  // Deux formes :
+  //  • place = { cadre, E } : posée sur le bas de ce cadre, dont le trait se sépare en deux branches au-dessus et
+  //    au-dessous (Mordethrhedan : le grand cadre de ses scènes) ;
+  //  • sinon, une plaque LIBRE (habillage : css/musique.css) : centrée sur x, son milieu à la hauteur y, largeur au plus
+  //    largeurMax (config.js › musique.plaque, en pixels de l'écran 1920 × 1080 ; place passe avant).
   // Lucide « music »
   const NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-  function plaque(ecran, cadre, E = 5) {
-    const ep = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--epaisseur')) || 5;
-    const yl = cadre.y + cadre.h + E - ep / 2;                   // milieu du trait du bas du cadre
-    const demi = 24, courbe = 20;                                // demi-hauteur de la plaque, longueur d'une courbe de branche
-    const yHaut = yl - demi, yBas = yl + demi, centre = cadre.x + cadre.l / 2, largeurMax = cadre.l - 240;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'mu-branche'); svg.setAttribute('viewBox', '0 0 1920 1080');
+  function plaque(ecran, place = {}) {
+    const cadre = place.cadre, E = place.E ?? 5;
+    const ep = cadre ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--epaisseur')) || 5 : 0;
+    const libre = { x: 960, y: 1010, largeurMax: 1100, ...(M.plaque || {}), ...place };
+    const demi = cadre ? 24 : 26, courbe = cadre ? 20 : 0;      // demi-hauteur de la plaque, longueur d'une courbe de branche
+    const yl = cadre ? cadre.y + cadre.h + E - ep / 2 : Number(libre.y);   // milieu de la plaque (avec un cadre : du trait du bas)
+    const yHaut = yl - demi, yBas = yl + demi;
+    const centre = cadre ? cadre.x + cadre.l / 2 : Number(libre.x), largeurMax = cadre ? cadre.l - 240 : Number(libre.largeurMax);
+    const svg = cadre ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null;
+    if (svg) { svg.setAttribute('class', 'mu-branche'); svg.setAttribute('viewBox', '0 0 1920 1080'); }
     const boite = document.createElement('div');
     boite.className = 'mu-plaque';
     boite.innerHTML = `${NOTE}<span class="mu-temps"></span><b><span class="mu-titre"></span><i class="mu-auteur"></i></b><div class="mu-barre"><i></i></div>`;
     const groupe = document.createElement('div');
-    groupe.className = 'mu-groupe';
-    groupe.append(svg, boite);
+    groupe.className = 'mu-groupe' + (cadre ? ' mu-sur-cadre' : ' mu-libre');
+    groupe.append(...(svg ? [svg] : []), boite);
     ecran.appendChild(groupe);
     const $ = s => boite.querySelector(s);
     // Quelques pixels de plus que le texte : un arrondi de mesure ne mange jamais la fin du titre
@@ -79,6 +91,7 @@ window.Musique = (() => {
       const largeur = Math.min(boite.scrollWidth + MARGE, largeurMax);
       const G = Math.round(centre - largeur / 2 - 2 * courbe), D = Math.round(centre + largeur / 2 + 2 * courbe);
       Object.assign(boite.style, { left: (G + 2 * courbe) + 'px', width: largeur + 'px', top: (yHaut + ep / 2) + 'px', height: (yBas - yHaut - ep) + 'px' });
+      if (!svg) return;
       const branche = y => `M${G},${yl} C${G + courbe},${yl} ${G + courbe},${y} ${G + 2 * courbe},${y} H${D - 2 * courbe} C${D - courbe},${y} ${D - courbe},${yl} ${D},${yl}`;
       const plein = `${branche(yHaut)} C${D - courbe},${yl} ${D - courbe},${yBas} ${D - 2 * courbe},${yBas} H${G + 2 * courbe} C${G + courbe},${yBas} ${G + courbe},${yl} ${G},${yl} Z`;
       svg.innerHTML = `<path class="mu-plein" d="${plein}"/>` + [yHaut, yBas].map(y => `<path class="mu-sombre" d="${branche(y)}"/>`).join('')
@@ -100,7 +113,7 @@ window.Musique = (() => {
       montrer(m) {
         $('.mu-titre').textContent = m.titre;
         $('.mu-auteur').textContent = m.auteur ? ` · ${m.auteur}` : '';
-        caserTemps(`0:00 / ${m.duree ? temps(m.duree) : '–:––'}`, true);
+        caserTemps(`0:00 / ${Number(m.duree) > 0 ? temps(Number(m.duree)) : '–:––'}`, true);
         groupe.classList.add('visible');
       },
       cacher() { groupe.classList.remove('visible'); },
@@ -116,8 +129,9 @@ window.Musique = (() => {
   }
 
   // ---------- Le lecteur (dans sources/musique.html) ----------
-  function lecteur(ecran, cadre, E) {
-    const vue = plaque(ecran, cadre, E);
+  // Musique.lecteur(ecran, place) : place comme pour la plaque ({ cadre, E } ou rien pour la plaque libre).
+  function lecteur(ecran, place = {}) {
+    const vue = plaque(ecran, place);
     const audio = new Audio();
     audio.preload = 'auto';
     if (params.has('muet')) audio.muted = true;                     // ?muet=1 : sans le son (aperçu de la vitrine)
@@ -144,13 +158,16 @@ window.Musique = (() => {
       return j.find(m => m.fichier === f);
     }
 
-    // La durée : celle du navigateur ; sinon (certains MP3 dans OBS, durée « infinie ») le lecteur décode le fichier une
+    // La durée : celle du navigateur ; sinon celle notée avec la musique par reglages.html ; sinon (certains MP3 dans OBS,
+    // durée « infinie », musique écrite à la main) le lecteur décode le fichier une
     // fois, à 8 000 Hz pour rester léger, et garde le résultat dans la mémoire du navigateur (« overlay-<id>-musique-durees »)
     // Si le décodage échoue (sa raison est montrée au pupitre), la durée est retenue à la fin de la première écoute complète.
     const CLE_DUREES = `overlay-${ID}-musique-durees`, enCalcul = new Set(), raisons = {};
     const retenirDuree = (m, d) => ecrireCle(CLE_DUREES, { ...lireCle(CLE_DUREES), [m.fichier]: Math.round(d * 10) / 10 });
     function dureeDe(m) {
       if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+      const notee = m && Number(m.duree);                         // relevée par reglages.html (dans Chrome ou Edge) et enregistrée avec la musique
+      if (notee > 0) return notee;
       const d = m && lireCle(CLE_DUREES)[m.fichier];
       if (Number.isFinite(d) && d > 0) return d;
       if (m && m.fichier && audio.readyState >= 1) calculerDuree(m);
@@ -255,7 +272,8 @@ window.Musique = (() => {
 
     // Démarrage : reprendre la musique d'avant une actualisation (moins de 20 s), sinon la première
     const r = reglages();
-    if (!r.lecture) { journal('musique coupée (réglages ou pupitre)'); vue.cacher(); }
+    // ?test=1 avec la musique coupée : la fausse musique quand même, pour voir la plaque (vitrine, réglage de sa place)
+    if (!r.lecture) { journal('musique coupée (réglages ou pupitre)'); if (TEST) demo(); else vue.cacher(); }
     else {
       const s = etat(), m = s.fichier && Date.now() - (s.maj || 0) < 20000 && jouables(r).find(x => x.fichier === s.fichier);
       if (m) jouer(m, (s.position || 0) + (s.lecture ? (Date.now() - s.maj) / 1000 : 0));

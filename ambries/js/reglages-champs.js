@@ -54,6 +54,22 @@ window.ReglagesChamps = {
       { cle: 'fin.sousTitre', type: 'texte', label: 'Sous-titre' },
       { cle: 'fin.message', type: 'texte', label: 'Message', large: true },
     ] },
+    { titre: 'Musiques', icone: '🎵', aide: 'La musique des scènes Démarrage, Pause, Fin et Cam seule (source sources/musique.html, la même dans les 4 : elle continue d’une scène à l’autre). Mets tes fichiers (mp3, ogg, wav, m4a) dans le dossier musiques/ de l’overlay, puis « Ajouter les fichiers du dossier musiques/ » : la durée de chaque musique se relève toute seule. Pendant le live, le pupitre (pupitre-musique.html, un dock d’OBS) lance, coupe et passe à la suivante.', champs: [
+      { cle: 'musique.actif', type: 'case', label: 'Jouer la musique', aide: 'Décoché = pas de musique (le pupitre peut aussi la lancer ou la couper en direct).' },
+      { cle: 'musique.aleatoire', type: 'case', label: 'Au hasard', aide: 'Décoché = dans l’ordre de la liste ci-dessous.' },
+      { cle: 'musique.volume', type: 'nombre', label: 'Volume (de 0 à 1)', min: 0, max: 1, pas: 0.05, aide: '0,5 = à moitié. Se règle aussi dans le pupitre et dans le mixeur d’OBS.' },
+      { cle: 'musique.liste', type: 'lignes', label: 'Les musiques', aide: 'Une ligne par musique. « Jouée » éteint = sautée. Le titre et l’auteur sont ceux affichés dans la plaque, écris-les comme tu veux. La durée se relève toute seule. ▶ pour écouter, × pour retirer de la liste (le fichier reste dans le dossier).',
+        colonnes: [
+          { cle: 'active', type: 'case', label: 'Jouée' },
+          { cle: 'titre', label: 'Titre affiché', exemple: 'Cristaux de minuit' },
+          { cle: 'auteur', label: 'Auteur', exemple: 'Synthwave Lab' },
+          { cle: 'fichier', label: 'Fichier', exemple: 'musiques/ma-musique.mp3', large: true, aide: 'Le chemin depuis le dossier de l’overlay, ex. musiques/ma-musique.mp3' },
+        ],
+        nouvelle: { active: true }, ecouter: 'fichier', duree: 'duree', dossier: 'musiques', extensions: ['mp3', 'ogg', 'wav', 'm4a', 'flac', 'opus'] },
+      { cle: 'musique.plaque.x', type: 'nombre', label: 'Plaque : milieu (X)', min: 0, max: 1920, avance: true, aide: 'En pixels depuis la gauche de l’écran (1920 de large). 960 = au centre. Dans OBS, tu peux aussi déplacer la source scène par scène.' },
+      { cle: 'musique.plaque.y', type: 'nombre', label: 'Plaque : hauteur (Y)', min: 0, max: 1080, avance: true, aide: 'Le milieu de la plaque, en pixels depuis le haut de l’écran (1080 de haut).' },
+      { cle: 'musique.plaque.largeurMax', type: 'nombre', label: 'Plaque : largeur maximale', min: 300, max: 1900, avance: true, aide: 'Un titre plus long est coupé par « … ».' },
+    ] },
     { titre: 'Le chat', icone: '💬', champs: [
       { cle: 'chat.titre', type: 'texte', label: 'Titre de la carte du chat' },
       { cle: 'chat.maxMessages', type: 'nombre', label: 'Nombre de messages affichés', min: 1 },

@@ -1,0 +1,30 @@
+/* =====================================================================
+   FICHIER COMMUN (_modele/css/musique.css, recopié à l'identique dans chaque overlay)
+   La plaque LIBRE du lecteur de musique (js/musique.js, sources/musique.html) : titre, auteur, temps et barre de
+   progression, aux couleurs du thème. Place : config.js › musique.plaque { x, y, largeurMax }.
+   Un overlay qui veut l'habiller autrement redéfinit les --mu-* dans son css/theme.css (ou ses classes .mu-* dans
+   css/composants.css). Mordethrhedan n'utilise pas ce fichier : sa plaque est posée sur son grand cadre.
+   ===================================================================== */
+:root {
+  --mu-accent: var(--accent, #FFFFFF);
+  --mu-texte: var(--texte, var(--trait, #FFFFFF));
+  --mu-texte-doux: var(--texte-doux, var(--doux, rgba(255, 255, 255, .7)));
+  --mu-fond: var(--fond, #000000);
+  --mu-bord: 3px;
+  --mu-rayon: 14px;
+  --mu-police: var(--f-texte, sans-serif);
+  --mu-police-temps: var(--f-mono, var(--mu-police));
+}
+.mu-groupe { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.mu-groupe.visible { opacity: 1; }
+.mu-libre .mu-plaque {
+  position: absolute; display: flex; align-items: center; gap: 14px; padding: 0 18px 8px; white-space: nowrap;
+  color: var(--mu-texte); background: var(--mu-fond); border: var(--mu-bord) solid var(--mu-accent); border-radius: var(--mu-rayon);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 18px color-mix(in srgb, var(--mu-accent) 35%, transparent);
+}
+.mu-libre .mu-plaque svg { flex: none; width: 26px; height: 26px; color: var(--mu-accent); }
+.mu-libre .mu-temps { flex: none; font: 600 21px var(--mu-police-temps); color: var(--mu-accent); font-variant-numeric: tabular-nums; }
+.mu-libre .mu-plaque b { min-width: 0; font: 700 26px/1.15 var(--mu-police); overflow: hidden; text-overflow: ellipsis; }
+.mu-libre .mu-auteur { font-style: normal; font-weight: 600; color: var(--mu-texte-doux); }
+.mu-libre .mu-barre { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--mu-accent) 25%, transparent); overflow: hidden; }
+.mu-libre .mu-barre i { position: absolute; inset: 0; background: var(--mu-accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s linear; }

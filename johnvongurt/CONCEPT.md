@@ -15,6 +15,8 @@
   En attente de l'utilisateur.
 - Côté frère : nom de chaîne et identifiant Twitch, choix définitifs (thème, accent, police), StreamElements, kit à valider.
   Options sans date : fin en amerrissage, collection de scènes OBS à importer.
+- **Lecteur de musique : LIVRÉ éteint le 2026-11-30** (le lecteur de Mordethrhedan, rendu commun ; TUTO fiche 4.6). À faire valider
+  par l'utilisateur puis le streamer : l'allumer ou non, et la place de la plaque (en haut au centre (y 62), le bas de ses scènes étant pris par le pied de page ; dans Cam seule elle frôle l'étiquette « Mission control »). Pas testé dans OBS chez cet overlay.
 
 ## La chaîne
 
@@ -128,3 +130,4 @@
 - **2026-11-10** — Organisateur des overlays : section « Demandes en cours » ajoutée en haut du fichier (reprise des points laissés en suspens par les anciennes conversations).
 - **2026-11-26** — `reglages.html` (fichier commun) : si le navigateur ne reconnaît plus le dossier de l'overlay retenu (vu dans Chrome après une mise à jour, chez Mordethrhedan), la page l'oublie et redemande le dossier au lieu d'échouer à chaque clic ; Ctrl+Maj+S télécharge `mes-reglages.js` en secours. TUTO § 10 à jour.
 - **2026-11-27** — `reglages.html` (fichier commun) : nouveau type de champ « lignes » (un tableau éditable, ajouté pour la liste des musiques de Mordethrhedan). Rien ne change ici tant qu'aucun réglage ne l'utilise.
+- **2026-11-30** — **Lecteur de musique** (commun aux 4 overlays, demande de l'utilisateur : « tous les overlays auront un lecteur, activable ou pas ») : `js/musique.js`, `sources/musique.html`, `css/musique.css`, `pupitre-musique.html`, dossier `musiques/`, section « Musiques » de `reglages.html` (la durée de chaque musique se relève toute seule). **Éteint par défaut** (`musique.actif: false`). Plaque libre aux couleurs du thème, en haut au centre (y 62), le bas de ses scènes étant pris par le pied de page ; dans Cam seule elle frôle l'étiquette « Mission control ». Vitrine : aperçu « Musique (sur Pause) ». Testé dans Edge (`node outils/tester-musique.mjs`, racine) ; **pas dans OBS**.

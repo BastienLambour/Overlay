@@ -32,7 +32,7 @@
 <script>
   Commun.demarrer();
   // La plaque se pose sur le bas du grand cadre des scènes Démarrage, Pause, Fin et Cam seule
-  Musique.lecteur(document.getElementById('ecran'), Scenes.GRANDE.cadre, Composants.E);
+  Musique.lecteur(document.getElementById('ecran'), { cadre: Scenes.GRANDE.cadre, E: Composants.E });
 </script>
 </body>
 </html>

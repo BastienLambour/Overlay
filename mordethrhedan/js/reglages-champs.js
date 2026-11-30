@@ -66,7 +66,7 @@ window.ReglagesChamps = {
           { cle: 'auteur', label: 'Auteur', exemple: 'Synthwave Lab' },
           { cle: 'fichier', label: 'Fichier', exemple: 'musiques/ma-musique.mp3', large: true, aide: 'Le chemin depuis le dossier de l’overlay, ex. musiques/ma-musique.mp3' },
         ],
-        nouvelle: { active: true }, ecouter: 'fichier', dossier: 'musiques', extensions: ['mp3', 'ogg', 'wav', 'm4a', 'flac', 'opus'] },
+        nouvelle: { active: true }, ecouter: 'fichier', duree: 'duree', dossier: 'musiques', extensions: ['mp3', 'ogg', 'wav', 'm4a', 'flac', 'opus'] },
     ] },
     { titre: 'Le chat', icone: '💬', champs: [
       { cle: 'chat.maxMessages', type: 'nombre', label: 'Nombre de messages affichés', min: 1 },

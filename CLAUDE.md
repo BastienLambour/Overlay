@@ -14,11 +14,12 @@ G:\Projets\Overlay\
 ├── outils/serveur-apercu.mjs ← serveur d'aperçu SANS CACHE utilisé par launch.json
 ├── outils/tester-evenements.mjs ← test de js/evenements.js (faux StreamElements), sur _modele/ et les 4 overlays
 ├── outils/tester-enregistrement.mjs ← test du bouton « Enregistrer » de reglages.html (accès aux fichiers simulé dans Edge)
+├── outils/tester-musique.mjs ← test du lecteur de musique, du pupitre et de la durée relevée par reglages.html, sur les 4 overlays
 ├── serveur/             ← DISTRIBUTION : VPS qui publie un zip par overlay + bouton « Mettre à jour » (serveur/LISEZMOI.md)
 ├── _modele/             ← fichiers COMMUNS, à copier tels quels dans chaque overlay
 ├── patagrain/           ← médiéval bouffon + JDR (port 5500)
 ├── johnvongurt/         ← espace / mission control, le frère (port 5501)
-├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502) ; lecteur de musique : js/musique.js, sources/musique.html, pupitre-musique.html, musiques/
+├── mordethrhedan/       ← néon + fond cristal à facettes (port 5502) ; sa plaque de musique se pose sur le grand cadre (sources/musique.html propre)
 └── ambries/             ← néon mauve comics/humour, au stade du moodboard (port 5503)
 codex-stream/            ← ancienne boîte à outils de stream, FIGÉE (CodexVTT a repris le dessin) ; sort encore _modele/css/squelette.css (le bouffon)
 ```
@@ -203,6 +204,19 @@ Si on les améliore, on modifie `_modele/` puis on recopie partout.
   (channel lu dans le jeton) ; première synchro sans alerte ; DERNIERS NOMS de la barre (`etat.follow`, `.abonne`, `.soutien`) lus aussi dans la session (`follower-latest`, `subscriber-latest`, `tip-latest`, `cheer-latest`, au branchement et par `channel.session.update`) et partagés entre les scènes ouvertes (événement `storage`) ; test sans navigateur : `node outils/tester-evenements.mjs` (faux StreamElements) ; reconnexion 5 s → 1 min. Streamer.bot a été RETIRÉ (2026-10-02) ;
   `reglages.js` oublie les anciennes clés `streamerbot` et `streamlabs` (OBSOLETES) ; `demarrer()` ne se lance qu'une fois par page (mordethrhedan : `js/derniers.js` l'écoute pour la ligne du bas). `?journal=1` : panneau à l'écran (état de la connexion + derniers événements avec
   leurs données brutes) — OBS n'a pas de F12, c'est LE moyen de diagnostiquer une alerte.
+- **Musique (facultative, `config.js › musique.actif`, les 4 overlays depuis le 2026-11-30)** — `js/musique.js` (objet `Musique`),
+  `pupitre-musique.html` (dock OBS, à la racine), `musiques/LISEZMOI.txt`, et pour la plaque LIBRE `sources/musique.html` + `css/musique.css`
+  (Mordethrhedan garde sa `sources/musique.html` : plaque posée sur son grand cadre, `Musique.lecteur(ecran, { cadre, E })`, styles dans
+  son `css/composants.css`). La même source dans Démarrage, Pause, Fin et Cam seule (« Ajouter une source existante ») : la musique continue,
+  pause ailleurs (`obsSourceActiveChanged`). `config.js › musique { actif, aleatoire, volume, plaque { x, y, largeurMax }, liste [{ active,
+  titre, auteur, fichier, duree }] }` ; place par défaut choisie par overlay selon ses scènes (Ambries bas, John Von Gurt haut, Patagrain tout en
+  bas). DURÉE, dans cet ordre : celle du navigateur ; `duree` relevée par `reglages.html` (champ `lignes` avec `duree: 'duree'` : colonne
+  « Durée » remplie en lisant chaque fichier, lignes déjà là comprises — OBS sert les fichiers locaux sans leur taille, les MP3 y ont souvent
+  une durée « infinie ») ; celle calculée par le lecteur (fetch + décodage à 8 kHz, mémoire `overlay-<id>-musique-durees`) ; celle retenue à
+  la fin d'une écoute complète ; sinon –:––, et le pupitre dit pourquoi. `?test=1` : fausse musique, même musique coupée. Test :
+  `node outils/tester-musique.mjs [overlay…]` (ignore le vrai mes-reglages.js ; Edge sans ralentissement des minuteries).
+  Bug d'OBS connu (Windows 11) : avec « Contrôler l'audio via OBS », le son d'une source navigateur grésille quand OBS est recouvert (confirmé
+  par Mordeth le 2026-11-30) ; parade : décocher la case (son par « Audio du bureau »). Dit dans la fiche Musique des TUTO.
 - `js/couleurs.js` : fusionne d'abord `mes-reglages.js` (window.MES_REGLAGES) par-dessus `config.js` (objets clé par
   clé, listes et valeurs remplacées ; ignoré si son `id` est celui d'un autre overlay), puis applique `couleurs` aux variables CSS du thème (ambiances Halloween, Noël… via
   `reglages.html` › Couleurs). Chargé juste après `config.js` sur CHAQUE page (sauf le moodboard). Les images (logo SVG en
