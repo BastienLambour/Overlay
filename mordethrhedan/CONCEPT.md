@@ -6,7 +6,7 @@
 ## Demandes en cours
 
 > Le backlog de l'overlay : chaque conversation qui traite une demande la retire d'ici en finissant (voir `CLAUDE.md` › Organisation des conversations).
-> Mis à jour le 2026-11-27.
+> Mis à jour le 2026-11-30.
 
 - **Essayer la scène JDR dans OBS**, à faire par l'utilisateur : est-ce que les clics du pupitre (dock OBS) changent les cadres
   de la scène ? Si non → chantier « pupitre JDR ↔ scène dans OBS » (dans `_modele/`, pour les 4 overlays).
@@ -16,10 +16,11 @@
 - **Relance automatique des écrans animés** (comme chez John Von Gurt) : la généraliser ici ? En attente de l'utilisateur.
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
-- **Lecteur de musique : LIVRÉ le 2026-11-27, à essayer dans OBS** (TUTO, fiche 4.8). Pas testé dans OBS : la même source dans les 4
+- **Lecteur de musique : LIVRÉ le 2026-11-27, en cours d'essai dans OBS par Mordeth** (TUTO, fiche 4.8 ; la plaque s'affiche et joue
+  dans OBS, ses deux remarques du 2026-11-30 sont corrigées). Reste à confirmer dans OBS : la même source dans les 4
   scènes (« Ajouter une source existante »), la pause quand on quitte ces scènes (événement `obsSourceActiveChanged` d'OBS), le pupitre
   (dock) qui pilote la source par la mémoire du navigateur d'OBS (même question que le pupitre JDR), le son dans le mixeur. Testé dans Edge
-  (`node outils/tester-musique.mjs`, 12 scénarios). Ses 2 images ne sont jamais arrivées (plus nécessaires : la maquette A est validée).
+  (`node outils/tester-musique.mjs`, 14 scénarios). Ses 2 images ne sont jamais arrivées (plus nécessaires : la maquette A est validée).
 
 ## La chaîne
 
@@ -153,3 +154,4 @@
 - **2026-11-27** — Lecteur de musique : la D (case sous le chat) ne lui plaît pas autant que prévu ; il penche pour la **A** (plaque posée sur le bas du grand cadre). À confirmer.
 - **2026-11-27** — Lecteur de musique : **maquette A choisie**, retouchée selon ses remarques (temps à la place de « En écoute », plaque intégrée au grand cadre par deux branches du trait, cases des derniers baissées et alignées sur le bas du chat). Prochaine étape : construire le lecteur.
 - **2026-11-27** — **Lecteur de musique livré** (maquette A) : `sources/musique.html` (la même dans les 4 scènes), `js/musique.js`, `pupitre-musique.html` (dock OBS), reglages.html › Musiques (nouveau type de champ commun « lignes » : un tableau éditable, ▶ écouter, « Ajouter les fichiers du dossier musiques/ »), dossier `musiques/` (jamais livré ni écrasé), cases des derniers descendues. TUTO fiche 4.8 + dépannage. Testé dans Edge (12 scénarios) ; **pas dans OBS**.
+- **2026-11-30** — Lecteur de musique, deux remarques de Mordeth (captures dans OBS) **corrigées** dans `js/musique.js` : (1) la durée s'affichait « Infinity:NaN » : pour certains MP3, le navigateur annonce une durée « infinie » ; elle est maintenant ignorée et la plaque affiche `–:––` (le pupitre aussi) ; (2) la fin du titre était mangée (« ARAGAMI… ») selon le temps affiché : les chiffres de la police Dyer n'ont pas la même largeur (un « 1 » fait la moitié d'un « 9 ») et la plaque n'était recalculée que quand le nombre de caractères changeait ; désormais la case du temps ne fait que s'élargir pendant une musique, la plaque suit, avec 8 px de marge. Deux scénarios ajoutés à `outils/tester-musique.mjs` (ils échouaient avant la correction) ; 14/14 dans Edge. **Pas revérifié dans OBS** : à Mordeth de mettre à jour l'overlay.

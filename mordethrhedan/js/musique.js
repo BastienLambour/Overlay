@@ -50,7 +50,7 @@ window.Musique = (() => {
     coupees: Array.isArray(p.coupees) ? p.coupees : [],
   });
   const jouables = (r = reglages()) => liste().filter(m => m.active !== false && !r.coupees.includes(m.fichier));
-  const temps = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const temps = s => { s = Number.isFinite(s) ? Math.max(0, Math.floor(s)) : 0; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
   // ---------- La plaque, dans le bas du grand cadre ----------
   // Lucide « music »
@@ -70,9 +70,11 @@ window.Musique = (() => {
     groupe.append(svg, boite);
     ecran.appendChild(groupe);
     const $ = s => boite.querySelector(s);
+    // Quelques pixels de plus que le texte : un arrondi de mesure ne mange jamais la fin du titre
+    const MARGE = 8;
     function dessiner() {
       boite.style.width = 'auto';
-      const largeur = Math.min(boite.scrollWidth, largeurMax);
+      const largeur = Math.min(boite.scrollWidth + MARGE, largeurMax);
       const G = Math.round(centre - largeur / 2 - 2 * courbe), D = Math.round(centre + largeur / 2 + 2 * courbe);
       Object.assign(boite.style, { left: (G + 2 * courbe) + 'px', width: largeur + 'px', top: (yHaut + ep / 2) + 'px', height: (yBas - yHaut - ep) + 'px' });
       const branche = y => `M${G},${yl} C${G + courbe},${yl} ${G + courbe},${y} ${G + 2 * courbe},${y} H${D - 2 * courbe} C${D - courbe},${y} ${D - courbe},${yl} ${D},${yl}`;
@@ -80,20 +82,31 @@ window.Musique = (() => {
       svg.innerHTML = `<path class="mu-plein" d="${plein}"/>` + [yHaut, yBas].map(y => `<path class="mu-sombre" d="${branche(y)}"/>`).join('')
         + [yHaut, yBas].map(y => `<path class="mu-neon" d="${branche(y)}"/>`).join('');
     }
+    // Les chiffres de la police n'ont pas tous la même largeur (un « 1 » fait la moitié d'un « 9 ») :
+    // pendant une musique, la case du temps ne fait que s'élargir, et la plaque suit. Le titre ne bouge plus à chaque seconde.
+    function caserTemps(texte, depuisZero) {
+      const t = $('.mu-temps');
+      if (depuisZero) t.style.minWidth = '';
+      t.textContent = texte;
+      const largeur = t.offsetWidth + 1;
+      if (!depuisZero && largeur <= parseFloat(t.style.minWidth || 0) + 1) return;
+      t.style.minWidth = largeur + 'px';
+      dessiner();
+    }
     let duree = 0;
     return {
       montrer(m) {
         $('.mu-titre').textContent = m.titre;
         $('.mu-auteur').textContent = m.auteur ? ` · ${m.auteur}` : '';
-        $('.mu-temps').textContent = `0:00 / ${temps(m.duree)}`;
-        dessiner();
+        caserTemps(`0:00 / ${m.duree ? temps(m.duree) : '–:––'}`, true);
         groupe.classList.add('visible');
       },
       cacher() { groupe.classList.remove('visible'); },
       progression(position, d) {
-        if (d && Math.abs(d - duree) > 0.5) { duree = d; }
+        // Le navigateur dit parfois que la durée est « infinie » (certains MP3) : on l'ignore et on affiche –:––
+        if (Number.isFinite(d) && d > 0 && Math.abs(d - duree) > 0.5) { duree = d; }
         const texte = `${temps(position)} / ${duree ? temps(duree) : '–:––'}`;
-        const t = $('.mu-temps'); if (t.textContent !== texte) { const avant = t.textContent.length; t.textContent = texte; if (texte.length !== avant) dessiner(); }
+        const t = $('.mu-temps'); if (t.textContent !== texte) caserTemps(texte, false);
         $('.mu-barre i').style.transform = `scaleX(${duree ? Math.min(1, position / duree) : 0})`;
       },
       remettre() { duree = 0; },
@@ -207,7 +220,7 @@ window.Musique = (() => {
       if (!actif) return;
       dernierEcrit = Date.now();
       ecrireCle(CLE_ETAT, courant && !faux
-        ? { fichier: courant.fichier, titre: courant.titre, auteur: courant.auteur, position: audio.currentTime, duree: audio.duration || 0, lecture: !audio.paused, maj: dernierEcrit }
+        ? { fichier: courant.fichier, titre: courant.titre, auteur: courant.auteur, position: audio.currentTime, duree: Number.isFinite(audio.duration) ? audio.duration : 0, lecture: !audio.paused, maj: dernierEcrit }
         : { fichier: '', lecture: false, maj: dernierEcrit, test: !!faux });
     }, 250);
 

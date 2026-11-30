@@ -172,6 +172,34 @@ await scenario('?test=1 sans musique : la fausse musique « Cristaux de minuit �
   const p = await evaluer(PLAQUE);
   return (p.visible && p.titre === 'Cristaux de minuit' && /^0:01 \/ 3:05$/.test(p.temps)) || p;
 });
+// Durée et position imposées au lecteur : window.__duree et window.__position (si définies) remplacent celles du fichier
+const FAUX_TEMPS = `(() => { const P = HTMLMediaElement.prototype, d = Object.getOwnPropertyDescriptor(P, 'duration'), c = Object.getOwnPropertyDescriptor(P, 'currentTime');
+  Object.defineProperty(P, 'duration', { configurable: true, get() { return window.__duree !== undefined ? window.__duree : d.get.call(this); } });
+  Object.defineProperty(P, 'currentTime', { configurable: true, get() { return window.__position !== undefined ? window.__position : c.get.call(this); }, set(v) { c.set.call(this, v); } }); })();`;
+await scenario('Durée inconnue (le navigateur dit « infinie ») : « –:–– », jamais Infinity ni NaN', async () => {
+  await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [piste(LONG, 'Longue')] }, avant: FAUX_TEMPS + 'window.__duree = Infinity;' });
+  await attendre(1300);
+  const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
+  return (/^0:01 \/ –:––$/.test(p.temps) && e.duree === 0) || { etat: e, plaque: p };
+});
+await scenario('Le temps qui s\'élargit (1:50 → 9:39, chiffres de largeurs différentes) ne sort pas de la plaque et ne mange pas le titre', async () => {
+  await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [{ ...piste(LONG, 'Endless (ft. Emi Evans)'), auteur: 'Aragami 2' }] },
+    avant: FAUX_TEMPS + 'window.__duree = 599; window.__position = 1;' });
+  await attendre(800);
+  const mesure = `(() => { const pl = document.querySelector('.mu-plaque').getBoundingClientRect(), t = document.querySelector('.mu-temps').getBoundingClientRect(),
+    b = document.querySelector('.mu-plaque b'); return { temps: document.querySelector('.mu-temps').textContent, dansLaPlaque: t.right <= pl.right && b.getBoundingClientRect().right <= pl.right,
+    titreEntier: b.scrollWidth <= b.clientWidth, gaucheTitre: Math.round(b.getBoundingClientRect().left) }; })()`;
+  const res = [];
+  for (const pos of [110, 351, 365, 579, 128]) {
+    await evaluer(`window.__position = ${pos}, true`); await attendre(400); res.push(await evaluer(mesure));
+    if (CAPTURES) {   // la plaque seule, à chaque temps
+      const r = await evaluer(`(({ x, y, width, height }) => ({ x, y, width, height }))(document.querySelector('.mu-plaque').getBoundingClientRect())`);
+      const { data } = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: r.x - 90, y: r.y - 20, width: r.width + 180, height: r.height + 40, scale: 1 } });
+      writeFileSync(join(CAPTURES, `plaque-${pos}.png`), Buffer.from(data, 'base64'));
+    }
+  }
+  return (res.every(r => r.dansLaPlaque && r.titreEntier) && new Set(res.map(r => r.gaucheTitre)).size <= 2) || res;
+});
 
 // ---------- La scène Cam seule avec la source Musique par-dessus (capture) ----------
 if (CAPTURES) {
