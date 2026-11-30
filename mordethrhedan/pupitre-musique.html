@@ -97,8 +97,9 @@
     $('position').textContent = Musique.temps(recent ? s.position : 0);
     $('duree').textContent = Musique.temps(recent ? s.duree : 0);
     $('barre').style.width = recent && s.duree ? Math.min(100, 100 * s.position / s.duree) + '%' : '0';
-    $('alerte').textContent = !r.lecture || recent ? ''
-      : 'La source « Musique » ne joue pas en ce moment : elle n\'est pas dans la scène affichée (elle joue dans Démarrage, Pause, Fin et Cam seule), ou elle n\'est pas encore ajoutée dans OBS.';
+    $('alerte').textContent = !r.lecture ? ''
+      : !recent ? 'La source « Musique » ne joue pas en ce moment : elle n\'est pas dans la scène affichée (elle joue dans Démarrage, Pause, Fin et Cam seule), ou elle n\'est pas encore ajoutée dans OBS.'
+      : s.fichier && !s.duree && s.dureeNote ? `Durée de cette musique inconnue pour l'instant : elle s'affichera après une écoute complète. (Calcul impossible : ${s.dureeNote})` : '';
     document.querySelectorAll('#liste li[data-i]').forEach(li => {
       const m = liste[li.dataset.i], coupee = m.active === false || r.coupees.includes(m.fichier);
       li.classList.toggle('off', coupee);

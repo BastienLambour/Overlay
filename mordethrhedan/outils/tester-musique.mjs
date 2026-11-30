@@ -189,7 +189,16 @@ await scenario('Durée impossible à trouver : « –:–– », jamais Infinity
     avant: FAUX_TEMPS + 'window.__duree = Infinity; window.fetch = () => Promise.reject(new Error("fichier illisible (test)"));' });
   await attendre(1300);
   const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
-  return (/^0:0\d \/ –:––$/.test(p.temps) && e.duree === 0) || { etat: e, plaque: p };
+  return (/^0:0\d \/ –:––$/.test(p.temps) && e.duree === 0 && /illisible/.test(e.dureeNote || '')) || { etat: e, plaque: p };
+});
+await scenario('Durée impossible à calculer : retenue à la fin d\'une écoute complète, affichée dès la suivante', async () => {
+  await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [piste(A, 'Alpha')] },
+    avant: FAUX_TEMPS + 'window.__duree = Infinity; window.fetch = () => Promise.reject(new Error("fichier illisible (test)"));' });
+  await attendreQue(async () => /\/ 0:01$/.test((await evaluer(PLAQUE)).temps) && (await evaluer(ETAT)).duree > 1, 6000);
+  await attendre(300);
+  const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
+  const memoire = await evaluer(`JSON.parse(localStorage.getItem('overlay-${ID}-musique-durees') || '{}')`);
+  return (joues().length >= 2 && Math.abs(memoire[A] - 1.2) < 0.3 && /\/ 0:01$/.test(p.temps) && e.duree > 1) || { joues: joues().length, memoire, etat: e, plaque: p };
 });
 await scenario('Le temps qui s\'élargit (1:50 → 9:39, chiffres de largeurs différentes) ne sort pas de la plaque et ne mange pas le titre', async () => {
   await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [{ ...piste(LONG, 'Endless (ft. Emi Evans)'), auteur: 'Aragami 2' }] },
