@@ -176,11 +176,20 @@ await scenario('?test=1 sans musique : la fausse musique « Cristaux de minuit �
 const FAUX_TEMPS = `(() => { const P = HTMLMediaElement.prototype, d = Object.getOwnPropertyDescriptor(P, 'duration'), c = Object.getOwnPropertyDescriptor(P, 'currentTime');
   Object.defineProperty(P, 'duration', { configurable: true, get() { return window.__duree !== undefined ? window.__duree : d.get.call(this); } });
   Object.defineProperty(P, 'currentTime', { configurable: true, get() { return window.__position !== undefined ? window.__position : c.get.call(this); }, set(v) { c.set.call(this, v); } }); })();`;
-await scenario('Durée inconnue (le navigateur dit « infinie ») : « –:–– », jamais Infinity ni NaN', async () => {
+await scenario('Durée « infinie » pour le navigateur (certains MP3 dans OBS) : le lecteur la calcule (0:08) et s\'en souvient', async () => {
   await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [piste(LONG, 'Longue')] }, avant: FAUX_TEMPS + 'window.__duree = Infinity;' });
+  await attendreQue(async () => /\/ 0:08$/.test((await evaluer(PLAQUE)).temps) && Math.round((await evaluer(ETAT)).duree) === 8, 5000);
+  await attendre(300);
+  const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
+  const memoire = await evaluer(`JSON.parse(localStorage.getItem('overlay-${ID}-musique-durees') || '{}')`);
+  return (/^0:0\d \/ 0:08$/.test(p.temps) && Math.round(e.duree) === 8 && Math.round(memoire[LONG]) === 8) || { etat: e, plaque: p, memoire };
+});
+await scenario('Durée impossible à trouver : « –:–– », jamais Infinity ni NaN', async () => {
+  await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [piste(LONG, 'Longue')] },
+    avant: FAUX_TEMPS + 'window.__duree = Infinity; window.fetch = () => Promise.reject(new Error("fichier illisible (test)"));' });
   await attendre(1300);
   const e = await evaluer(ETAT), p = await evaluer(PLAQUE);
-  return (/^0:01 \/ –:––$/.test(p.temps) && e.duree === 0) || { etat: e, plaque: p };
+  return (/^0:0\d \/ –:––$/.test(p.temps) && e.duree === 0) || { etat: e, plaque: p };
 });
 await scenario('Le temps qui s\'élargit (1:50 → 9:39, chiffres de largeurs différentes) ne sort pas de la plaque et ne mange pas le titre', async () => {
   await aller(SOURCE, { musique: { actif: true, aleatoire: false, liste: [{ ...piste(LONG, 'Endless (ft. Emi Evans)'), auteur: 'Aragami 2' }] },

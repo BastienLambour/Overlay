@@ -17,10 +17,16 @@
 - Côté streamer : refaire ses scènes OBS avec les fiches du TUTO (cam à 72 px du bord depuis le 2026-10-02), identifiant Twitch,
   StreamElements, kit à valider.
 - **Lecteur de musique : LIVRÉ le 2026-11-27, en cours d'essai dans OBS par Mordeth** (TUTO, fiche 4.8 ; la plaque s'affiche et joue
-  dans OBS, ses deux remarques du 2026-11-30 sont corrigées). Reste à confirmer dans OBS : la même source dans les 4
+  dans OBS, ses remarques du 2026-11-30 sont corrigées, sauf le son distordu, voir ci-dessous). Reste à confirmer dans OBS : la durée
+  calculée (le lecteur lit lui-même le fichier, voir le journal), la même source dans les 4
   scènes (« Ajouter une source existante »), la pause quand on quitte ces scènes (événement `obsSourceActiveChanged` d'OBS), le pupitre
   (dock) qui pilote la source par la mémoire du navigateur d'OBS (même question que le pupitre JDR), le son dans le mixeur. Testé dans Edge
-  (`node outils/tester-musique.mjs`, 14 scénarios). Ses 2 images ne sont jamais arrivées (plus nécessaires : la maquette A est validée).
+  (`node outils/tester-musique.mjs`, 16 scénarios). Ses 2 images ne sont jamais arrivées (plus nécessaires : la maquette A est validée).
+
+- **Musique distordue quand une fenêtre passe devant OBS** (Mordeth, 2026-11-30) : bug connu d'OBS sous Windows 11 avec
+  l'option « Contrôler l'audio via OBS » d'une source navigateur (forum OBS, pas de correctif officiel). À faire essayer
+  à Mordeth : décocher l'option sur la source Musique (le son passe alors par « Audio du bureau », volume par le pupitre).
+  Si ça marche → TUTO fiche 4.8 et dépannage à corriger (et vérifier si la source des alertes a le même souci).
 
 ## La chaîne
 
@@ -155,3 +161,4 @@
 - **2026-11-27** — Lecteur de musique : **maquette A choisie**, retouchée selon ses remarques (temps à la place de « En écoute », plaque intégrée au grand cadre par deux branches du trait, cases des derniers baissées et alignées sur le bas du chat). Prochaine étape : construire le lecteur.
 - **2026-11-27** — **Lecteur de musique livré** (maquette A) : `sources/musique.html` (la même dans les 4 scènes), `js/musique.js`, `pupitre-musique.html` (dock OBS), reglages.html › Musiques (nouveau type de champ commun « lignes » : un tableau éditable, ▶ écouter, « Ajouter les fichiers du dossier musiques/ »), dossier `musiques/` (jamais livré ni écrasé), cases des derniers descendues. TUTO fiche 4.8 + dépannage. Testé dans Edge (12 scénarios) ; **pas dans OBS**.
 - **2026-11-30** — Lecteur de musique, deux remarques de Mordeth (captures dans OBS) **corrigées** dans `js/musique.js` : (1) la durée s'affichait « Infinity:NaN » : pour certains MP3, le navigateur annonce une durée « infinie » ; elle est maintenant ignorée et la plaque affiche `–:––` (le pupitre aussi) ; (2) la fin du titre était mangée (« ARAGAMI… ») selon le temps affiché : les chiffres de la police Dyer n'ont pas la même largeur (un « 1 » fait la moitié d'un « 9 ») et la plaque n'était recalculée que quand le nombre de caractères changeait ; désormais la case du temps ne fait que s'élargir pendant une musique, la plaque suit, avec 8 px de marge. Deux scénarios ajoutés à `outils/tester-musique.mjs` (ils échouaient avant la correction) ; 14/14 dans Edge. **Pas revérifié dans OBS** : à Mordeth de mettre à jour l'overlay.
+- **2026-11-30** — Demande de Mordeth : « trouver un moyen d'afficher la durée de la musique » (ses MP3 affichaient `–:––` : le navigateur d'OBS ne connaît pas leur durée). Le lecteur la **calcule** : il lit le fichier une fois (`fetch`), le décode à 8 000 Hz pour rester léger, et garde la durée dans la mémoire du navigateur (`overlay-<id>-musique-durees`) ; la plaque et le pupitre l'affichent. Si le fichier ne peut pas être lu ainsi : `–:––`. Deux scénarios dans `outils/tester-musique.mjs` (le premier échouait avant) ; 16/16 dans Edge. **Pas vérifié dans OBS** (que `fetch` y lise bien les fichiers de `musiques/`). Signalé aussi : la musique distordue quand une fenêtre passe devant OBS (voir « Demandes en cours »).

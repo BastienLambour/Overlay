@@ -13,6 +13,8 @@
      au même endroit (état de moins de 20 s).
    • La plaque : le titre, l'auteur, le temps et une barre de progression, dans le bas du grand cadre ; le trait du
      cadre s'y sépare en deux branches, au-dessus et au-dessous (maquette A choisie par Mordeth le 2026-11-27).
+   • La durée : si le navigateur ne la connaît pas (certains MP3 dans OBS), le lecteur décode le fichier une fois et la
+     garde (« overlay-<id>-musique-durees ») ; sinon la plaque affiche –:––.
    • ?muet=1 : sans le son (aperçu dans index.html).
    • ?test=1 sans musique lisible : une fausse musique (« Cristaux de minuit »), sans son, pour voir la plaque.
    ===================================================================== */
@@ -142,6 +144,28 @@ window.Musique = (() => {
       return j.find(m => m.fichier === f);
     }
 
+    // La durée : celle du navigateur ; sinon (certains MP3 dans OBS, durée « infinie ») le lecteur décode le fichier une
+    // fois, à 8 000 Hz pour rester léger, et garde le résultat dans la mémoire du navigateur (« overlay-<id>-musique-durees »)
+    const CLE_DUREES = `overlay-${ID}-musique-durees`, enCalcul = new Set();
+    function dureeDe(m) {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+      const d = m && lireCle(CLE_DUREES)[m.fichier];
+      if (Number.isFinite(d) && d > 0) return d;
+      if (m && m.fichier && audio.readyState >= 1) calculerDuree(m);
+      return 0;
+    }
+    async function calculerDuree(m) {
+      if (enCalcul.has(m.fichier)) return;
+      enCalcul.add(m.fichier);
+      try {
+        const r = await fetch(adresse(m.fichier));
+        if (!r.ok) throw new Error(`réponse ${r.status}`);
+        const son = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(await r.arrayBuffer());
+        ecrireCle(CLE_DUREES, { ...lireCle(CLE_DUREES), [m.fichier]: Math.round(son.duration * 10) / 10 });
+        journal('durée calculée', m.fichier, temps(son.duration));
+      } catch (e) { journal('durée introuvable', m.fichier, '—', e.message || e); }
+    }
+
     function jouer(m, depart = 0) {
       courant = m; faux = null;
       vue.remettre();
@@ -216,11 +240,11 @@ window.Musique = (() => {
     setInterval(() => {
       ordres();
       if (faux) { const pos = ((Date.now() - faux.debut) / 1000) % faux.duree; vue.progression(pos, faux.duree); }
-      else if (courant) vue.progression(audio.currentTime, audio.duration);
+      else if (courant) vue.progression(audio.currentTime, dureeDe(courant));
       if (!actif) return;
       dernierEcrit = Date.now();
       ecrireCle(CLE_ETAT, courant && !faux
-        ? { fichier: courant.fichier, titre: courant.titre, auteur: courant.auteur, position: audio.currentTime, duree: Number.isFinite(audio.duration) ? audio.duration : 0, lecture: !audio.paused, maj: dernierEcrit }
+        ? { fichier: courant.fichier, titre: courant.titre, auteur: courant.auteur, position: audio.currentTime, duree: dureeDe(courant), lecture: !audio.paused, maj: dernierEcrit }
         : { fichier: '', lecture: false, maj: dernierEcrit, test: !!faux });
     }, 250);
 
